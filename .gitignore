@@ -24,3 +24,8 @@ hs_err_pid*
 build/
 dist/
 release/
+.DS_Store
+.gradle/9.2.0/fileHashes/fileHashes.bin
+.gradle/9.2.0/fileHashes/fileHashes.lock
+.history/.gitignore_20260405233649
+.history/.gitignore_20260408151728
