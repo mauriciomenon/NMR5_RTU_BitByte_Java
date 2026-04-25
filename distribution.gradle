@@ -1,0 +1,207 @@
+// Packaging helpers using jpackage (requires JDK with jpackage on PATH)
+apply from: 'distribution-utils.gradle'
+apply from: 'release-notes.gradle'
+
+def appName = 'BiByte'
+def mainClassFqn = providers.gradleProperty('mainClassFqn')
+def appVersion = providers.gradleProperty('projVersion')
+def jarFile = { "${appName}-${appVersion.get()}.jar" }
+def osName = System.getProperty('os.name').toLowerCase()
+def osArch = System.getProperty('os.arch').toLowerCase()
+def isWindows = osName.contains('win')
+def isMac = osName.contains('mac')
+def isLinux = osName.contains('linux')
+def hostArch = osArch in ['x86_64', 'amd64'] ? 'amd64' : (osArch in ['aarch64', 'arm64'] ? 'arm64' : osArch.replaceAll(/[^A-Za-z0-9._-]/, '-'))
+def packageArch = { (findProperty('packageArch') ?: hostArch).toString() }
+def scriptFile = { String name -> layout.projectDirectory.file("scripts/${name}").asFile }
+def powershellCommand = { File script -> ['powershell', '-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File', script.path] }
+def nativeOutputDirs = [
+    windowsExe : layout.buildDirectory.dir('native/win/exe'),
+    windowsMsi : layout.buildDirectory.dir('native/win/msi'),
+    windowsSlim: layout.buildDirectory.dir('native/win/slim'),
+    mac        : layout.buildDirectory.dir('native/mac'),
+    linux      : layout.buildDirectory.dir('native/deb')
+]
+def releaseRootDir = layout.buildDirectory.dir('release')
+def releaseDir = layout.buildDirectory.dir(appVersion.map { "release/${it}" })
+def builtJarFile = layout.buildDirectory.file(appVersion.map { "libs/${appName}-${it}.jar" })
+def nativeReleaseOutputs = [
+    [path: nativeOutputDirs.windowsExe, releasePath: 'win'],
+    [path: nativeOutputDirs.windowsMsi, releasePath: 'win'],
+    [path: nativeOutputDirs.mac, releasePath: 'mac'],
+    [path: nativeOutputDirs.linux, releasePath: 'deb']
+]
+def configureNativePackageTask = { task, String descriptionText, destinationDir, String iconFile ->
+    task.group = 'distribution'
+    task.description = descriptionText
+    task.dependsOn(tasks.named('build'))
+    task.outputs.dir(destinationDir)
+    task.doFirst {
+        task.environment 'APP_NAME', appName
+        task.environment 'VERSION', appVersion.get()
+        task.environment 'MAIN_JAR', jarFile()
+        task.environment 'MAIN_CLASS', mainClassFqn.get()
+        task.environment 'ARCH', packageArch()
+        task.environment 'ICON', iconFile
+        task.environment 'DEST', destinationDir.get().asFile.path
+    }
+}
+
+tasks.register('packageWinExe', Exec) {
+    configureNativePackageTask(delegate, 'Build Windows EXE with jpackage on a Windows host.', nativeOutputDirs.windowsExe, 'process-icon1.ico')
+    onlyIf { isWindows }
+    commandLine powershellCommand(scriptFile('jpackage-win-exe.ps1'))
+}
+
+tasks.register('packageWinMsi', Exec) {
+    configureNativePackageTask(delegate, 'Build Windows MSI with jpackage on a Windows host.', nativeOutputDirs.windowsMsi, 'process-icon1.ico')
+    onlyIf { isWindows }
+    commandLine powershellCommand(scriptFile('jpackage-win.ps1'))
+}
+
+tasks.register('packageMacDmg', Exec) {
+    configureNativePackageTask(delegate, 'Build macOS DMG with jpackage on a macOS host.', nativeOutputDirs.mac, 'process-icon1.icns')
+    onlyIf { isMac }
+    commandLine 'bash', scriptFile('jpackage-mac.sh').path
+}
+
+tasks.register('packageDeb', Exec) {
+    configureNativePackageTask(delegate, 'Build Debian DEB with jpackage on a Linux host.', nativeOutputDirs.linux, 'process-icon1.png')
+    onlyIf { isLinux }
+    commandLine 'bash', scriptFile('jpackage-deb.sh').path
+}
+
+// Portable JRE + slim EXE (Windows, Launch4j)
+tasks.register('jlinkWin', Exec) {
+    group = 'distribution'
+    description = 'Create portable JRE in build/native/win/slim/jre (Windows) using jlink.'
+    onlyIf { isWindows }
+    def jreDir = nativeOutputDirs.windowsSlim.map { new File(it.asFile, 'jre') }
+    outputs.dir(jreDir)
+    doFirst {
+        environment 'JAVA_HOME', System.getenv('JAVA_HOME')
+        environment 'DEST', jreDir.get().path
+    }
+    commandLine powershellCommand(scriptFile('jlink-win.ps1'))
+}
+
+tasks.register('packageWinExeSlim', Exec) {
+    group = 'distribution'
+    description = 'Build slim Windows EXE via Launch4j using portable JRE (build/native/win/slim/jre).'
+    onlyIf { isWindows }
+    dependsOn(tasks.named('build'))
+    dependsOn(tasks.named('jlinkWin'))
+    outputs.dir(nativeOutputDirs.windowsSlim)
+    doFirst {
+        environment 'DEST', nativeOutputDirs.windowsSlim.get().asFile.path
+        environment 'VERSION', appVersion.get()
+    }
+    commandLine powershellCommand(scriptFile('launch4j-win.ps1'))
+}
+
+tasks.register('packageWinSlimAll') {
+    group = 'distribution'
+    description = 'One-shot: build, jlink (portable JRE), and Launch4j EXE (Windows).'
+    onlyIf { isWindows }
+    dependsOn(tasks.named('packageWinExeSlim'))
+}
+
+tasks.register('collectReleaseArtifacts', Sync) {
+    group = 'distribution'
+    description = 'Collect JAR and current-host native packages into build/release/<version>.'
+    dependsOn(tasks.named('build'))
+    dependsOn(tasks.named('packageWinExe'))
+    dependsOn(tasks.named('packageWinMsi'))
+    dependsOn(tasks.named('packageMacDmg'))
+    dependsOn(tasks.named('packageDeb'))
+    inputs.file(builtJarFile)
+    ['packageWinExe', 'packageWinMsi', 'packageMacDmg', 'packageDeb'].each { taskName ->
+        inputs.files(tasks.named(taskName).map { it.outputs.files }).optional()
+    }
+    into(releaseDir)
+    from(builtJarFile)
+    nativeReleaseOutputs.each { nativeOutput ->
+        from(nativeOutput.path) {
+            include { details -> details.file.name.contains(appVersion.get()) }
+            into nativeOutput.releasePath
+        }
+    }
+    doFirst {
+        if (!builtJarFile.get().asFile.exists()) {
+            throw new GradleException("Expected release JAR not found: ${builtJarFile.get().asFile}")
+        }
+    }
+}
+
+tasks.register('aliasLatestJar') {
+    group = 'distribution'
+    description = 'Update build/release/BiByte-latest.jar when the current version is newest.'
+    dependsOn(tasks.named('collectReleaseArtifacts'))
+    inputs.file(builtJarFile)
+    outputs.file(releaseRootDir.map { new File(it.asFile, 'BiByte-latest.jar') })
+    doLast {
+        def releaseRoot = releaseRootDir.get().asFile
+        def latestAlias = new File(releaseRoot, 'BiByte-latest.jar')
+        def knownVersions = releaseRoot.listFiles()?.findAll { it.directory }?.collect { it.name } ?: []
+        def currentVersion = appVersion.get()
+        def newestKnownVersion = knownVersions ? knownVersions.max { a, b -> compareVersions(a, b) } : currentVersion
+        def jarSource = builtJarFile.get().asFile
+        if (jarSource.exists() && compareVersions(currentVersion, newestKnownVersion) >= 0) {
+            copyFileTo(jarSource, latestAlias)
+        }
+    }
+}
+
+tasks.register('generateReleaseNotes') {
+    group = 'distribution'
+    description = 'Write release notes into build/release/<version>.'
+    dependsOn(tasks.named('collectReleaseArtifacts'))
+    inputs.property('appVersion', appVersion)
+    outputs.file(releaseDir.map { new File(it.asFile, 'RELEASE-NOTES.md') })
+    doLast {
+        def dir = releaseDir.get().asFile
+        dir.mkdirs()
+        new File(dir, 'RELEASE-NOTES-TEMPLATE.md').delete()
+        new File(dir, 'RELEASE-NOTES.md').text = releaseNotesText(appVersion.get())
+    }
+}
+
+tasks.register('generateReleaseChecksums') {
+    group = 'distribution'
+    description = 'Write SHA-256 checksums for build/release/<version> artifacts.'
+    dependsOn(tasks.named('collectReleaseArtifacts'))
+    inputs.files(providers.provider {
+        fileTree(releaseDir.get().asFile) {
+            exclude '**/*.md'
+            exclude 'SHA256SUMS.txt'
+        }
+    })
+    outputs.file(releaseDir.map { new File(it.asFile, 'SHA256SUMS.txt') })
+    doLast {
+        def dir = releaseDir.get().asFile
+        dir.mkdirs()
+        def checksumFile = new File(dir, 'SHA256SUMS.txt')
+        def files = []
+        dir.eachFileRecurse(groovy.io.FileType.FILES) { File source ->
+            if (source.name != checksumFile.name && !source.name.endsWith('.md')) {
+                files << source
+            }
+        }
+        def releasePath = dir.toPath()
+        checksumFile.text = files.sort { source ->
+            releasePath.relativize(source.toPath()).toString()
+        }.collect { source ->
+            def relativePath = releasePath.relativize(source.toPath()).toString().replace('\\', '/')
+            "${sha256(source)}  ${relativePath}"
+        }.join(System.lineSeparator()) + System.lineSeparator()
+    }
+}
+
+// Collect local release assets into build/release/<version>
+tasks.register('prepareRelease') {
+    group = 'distribution'
+    description = 'Collect JAR and native packages into build/release/<version> with BiByte-latest.jar copy.'
+    dependsOn(tasks.named('aliasLatestJar'))
+    dependsOn(tasks.named('generateReleaseChecksums'))
+    dependsOn(tasks.named('generateReleaseNotes'))
+}

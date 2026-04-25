@@ -1,28 +1,39 @@
 # Build a small Windows .exe wrapper using Launch4j.
-# Creates a temp config pointing to build\libs\BiByte-<VERSION>.jar and outputs to out\win.
+# Creates a temp config pointing to build\libs\BiByte-<VERSION>.jar and outputs to build\native\win\slim.
 # Uses a portable JRE folder named 'jre' next to the .exe if present.
 #
-# Usage (PowerShell): $env:VERSION="2.0.2"; ./scripts/launch4j-win.ps1
+# Usage (PowerShell): $env:VERSION="7.0.0"; ./scripts/launch4j-win.ps1
 
 $ErrorActionPreference = 'Stop'
 
-$VERSION = if ($env:VERSION) { $env:VERSION } else { 'dev' }
+if (-not $env:VERSION) { Write-Error "VERSION not set" }
+$VERSION = $env:VERSION
 $APP_NAME = 'BiByte'
 $JAR = "build\libs\$APP_NAME-$VERSION.jar"
-$OUTDIR = 'out\win'
+$OUTDIR = if ($env:DEST) { $env:DEST } else { 'build\native\win\slim' }
 $OUTEXE = "$OUTDIR\$APP_NAME-$VERSION.exe"
 $ICON = 'process-icon1.ico'
+
+function Resolve-AbsolutePath($Path) {
+  $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
+}
+
+function Escape-XmlText($Value) {
+  [System.Security.SecurityElement]::Escape($Value)
+}
 
 if (-not (Test-Path $JAR)) {
   Write-Error "Jar not found: $JAR. Run 'gradle build' or set VERSION correctly."
 }
 
 New-Item -ItemType Directory -Force -Path $OUTDIR | Out-Null
+$JAR_XML = Escape-XmlText (Resolve-AbsolutePath $JAR)
+$OUTEXE_XML = Escape-XmlText (Resolve-AbsolutePath $OUTEXE)
+$ICON_XML = Escape-XmlText (Resolve-AbsolutePath $ICON)
 
 $LAUNCH4J = ${env:LAUNCH4J_EXE}
 if (-not $LAUNCH4J) {
-  # Common default install path
-  $LAUNCH4J = "C:\\Program Files (x86)\\Launch4j\\launch4jc.exe"
+  Write-Error "LAUNCH4J_EXE not set"
 }
 
 if (-not (Test-Path $LAUNCH4J)) {
@@ -34,13 +45,13 @@ $xml = @"
 <launch4jConfig>
   <dontWrapJar>false</dontWrapJar>
   <headerType>gui</headerType>
-  <jar>$JAR</jar>
-  <outfile>$OUTEXE</outfile>
+  <jar>$JAR_XML</jar>
+  <outfile>$OUTEXE_XML</outfile>
   <priority>normal</priority>
-  <downloadUrl>http://java.com/download</downloadUrl>
+  <downloadUrl>https://java.com/download</downloadUrl>
   <customProcName>false</customProcName>
   <stayAlive>false</stayAlive>
-  <icon>$ICON</icon>
+  <icon>$ICON_XML</icon>
   <jre>
     <path>jre</path>
     <minVersion>1.8.0</minVersion>
@@ -48,9 +59,12 @@ $xml = @"
   </jre>
 </launch4jConfig>
 "@
-$xml | Set-Content -Path $temp.FullName -Encoding UTF8
 
-& "$LAUNCH4J" "$($temp.FullName)"
+try {
+  $xml | Set-Content -Path $temp.FullName -Encoding UTF8
+  & "$LAUNCH4J" "$($temp.FullName)"
+} finally {
+  Remove-Item -Force -ErrorAction SilentlyContinue $temp.FullName
+}
 
 Write-Host "Launch4j .exe generated: $OUTEXE"
-

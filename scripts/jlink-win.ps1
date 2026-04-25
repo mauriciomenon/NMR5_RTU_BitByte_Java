@@ -1,5 +1,5 @@
 # Build a portable JRE (Windows) for Launch4j/jpackage.
-# Output: out\win\jre
+# Output: build\native\win\slim\jre
 # Usage (PowerShell):
 #   $env:JAVA_HOME="C:\\Program Files\\Eclipse Adoptium\\jdk-25"; ./scripts/jlink-win.ps1
 
@@ -9,7 +9,7 @@ if (-not $env:JAVA_HOME) { Write-Error "JAVA_HOME not set" }
 $JMODS = Join-Path $env:JAVA_HOME 'jmods'
 if (-not (Test-Path $JMODS)) { Write-Error "jmods not found at $JMODS" }
 
-$DEST = 'out\\win\\jre'
+$DEST = if ($env:DEST) { $env:DEST } else { 'build\\native\\win\\slim\\jre' }
 New-Item -ItemType Directory -Force -Path $DEST | Out-Null
 
 $MODULES = @(
@@ -26,4 +26,3 @@ $MODULES = @(
   --output $DEST
 
 Write-Host "Portable JRE created at $DEST"
-

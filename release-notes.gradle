@@ -1,0 +1,10 @@
+def defaultReleaseNotesFile = file('RELEASE-NOTES-default.md')
+
+ext.releaseNotesText = { String ver ->
+    def versionedNotesFile = file("RELEASE-NOTES-v${ver}.md")
+    def sourceFile = versionedNotesFile.exists() ? versionedNotesFile : defaultReleaseNotesFile
+    if (!sourceFile.exists()) {
+        throw new GradleException("Release notes source not found: ${sourceFile}")
+    }
+    return sourceFile.text.replace('{{VERSION}}', ver)
+}

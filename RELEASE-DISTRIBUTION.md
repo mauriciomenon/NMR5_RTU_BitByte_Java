@@ -18,19 +18,20 @@ Release artifacts for BiByte are large (43+ MiB with embedded JRE) and are **not
 gradle clean build
 
 # Generate distribution packages
-gradle packageMacDmg                # macOS host: creates DMG in out/mac
-gradle packageDeb                   # Linux host: creates DEB in out/deb
-gradle packageWinExe                # Windows host: creates EXE in out/win
-gradle packageWinMsi                # Windows host: creates MSI in out/win
+gradle packageMacDmg                # macOS host: creates DMG in build/native/mac
+gradle packageDeb                   # Linux host: creates DEB in build/native/deb
+gradle packageWinExe                # Windows host: creates EXE in build/native/win/exe
+gradle packageWinMsi                # Windows host: creates MSI in build/native/win/msi
 ```
 
 ### Output Locations
 
 - **JAR files**: `build/libs/BiByte-*.jar`
-- **Latest JAR alias**: `release/BiByte-latest.jar`
-- **macOS**: `out/mac/BiByte-*-macos-*.dmg`
-- **Windows**: `out/win/BiByte-*-windows-*.exe` and `out/win/BiByte-*-windows-*.msi`
-- **Linux**: `out/deb/BiByte-*-debian-*.deb`
+- **Latest JAR alias**: `build/release/BiByte-latest.jar`
+- **Checksums**: `build/release/<version>/SHA256SUMS.txt`
+- **macOS**: `build/native/mac/BiByte-*-macos-*.dmg`
+- **Windows**: `build/native/win/exe/BiByte-*-windows-*.exe` and `build/native/win/msi/BiByte-*-windows-*.msi`
+- **Linux**: `build/native/deb/BiByte-*-debian-*.deb`
 
 `prepareRelease` collects the JAR and the native package for the current host.
 Run it on each target host when preparing multi-platform release assets.
@@ -50,7 +51,7 @@ Use `.github/workflows/publish-release.yml` workflow to:
 
 ## .gitignore Rationale
 
-The `release/` directory and build artifacts are ignored because:
+The `build/release/` directory and generated build artifacts are ignored because:
 - **Large file overhead**: macOS bundle is 174 files, 43+ MiB
 - **Slow clone/fetch**: Unnecessary for development
 - **Git push timeouts**: HTTP 408 errors on large pushes
@@ -62,17 +63,15 @@ To publish a release manually:
 
 ```bash
 # 1. Build locally
-gradle clean build
-gradle packageMacDmg      # macOS only
-gradle packageDeb         # Linux only
+gradle clean prepareRelease
 
-# 2. Create GitHub release (using gh CLI)
-gh release create v2.1.0 build/libs/BiByte-2.1.0.jar \
-  --title "Version 2.1.0" \
+# 2a. Create GitHub release (using gh CLI)
+gh release create v7.0.0 build/release/7.0.0/BiByte-7.0.0.jar build/release/BiByte-latest.jar \
+  --title "Version 7.0.0" \
   --notes "Release notes here"
 
-# 3. Or upload to existing release
-gh release upload v2.1.0 build/libs/BiByte-2.1.0.jar
+# 2b. Or upload to existing release instead
+gh release upload v7.0.0 build/release/BiByte-latest.jar build/release/7.0.0/*
 ```
 
 ## Automating with GitHub Actions
@@ -82,4 +81,4 @@ The repository includes a reusable workflow that:
 2. Creates/updates GitHub Release
 3. Uploads artifacts automatically
 
-Trigger by pushing a tag: `git tag v2.1.0 && git push origin v2.1.0`
+Trigger by pushing a tag: `git tag v7.0.0 && git push origin v7.0.0`

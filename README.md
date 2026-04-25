@@ -92,7 +92,7 @@ Após migração para Gradle (1.9.1+ até 2.0.0):
   - Tags suportados:
     - v1.0.x e v1.1.x: build via Ant em Java 8 (gera `dist/Bitbyte.jar`).
     - v1.8.x e v1.9.0: build via Ant em Java 17 (gera `dist/Bitbyte.jar`).
-    - v1.9.1+ e v2.x: build via Gradle em Java 25 (gera `build/libs/*.jar`).
+    - v1.9.1+, v2.x e v7.0.0: build via Gradle em Java 25 (gera `build/libs/*.jar`).
 - Para Releases anteriores (ex.: v1.0.0 e v1.1.0):
   1. Crie um Release para cada tag (v1.0.0, v1.1.0) pelo GitHub.
   2. A action irá compilar e anexar o JAR automaticamente.
@@ -102,10 +102,10 @@ Após migração para Gradle (1.9.1+ até 2.0.0):
 | Artefato                | Link                                                     | Como gerar local |
 |-------------------------|----------------------------------------------------------|------------------|
 | JAR mais recente        | /releases/latest/download/BiByte-latest.jar              | `gradle build` → `build/libs/` |
-| Windows EXE (slim)      | publicado no Release (se anexado)                       | `gradle packageWinSlimAll` → `out/win/*.exe` |
-| Windows MSI (auto‑cont.)| publicado no Release (se anexado)                       | `gradle packageWinMsi` → `out/win/*.msi` |
-| macOS DMG (auto‑cont.)  | publicado no Release (se anexado)                       | `gradle packageMacDmg` → `out/mac/*.dmg` |
-| Debian DEB (auto‑cont.) | publicado no Release (se anexado)                       | `gradle packageDeb` → `out/deb/*.deb` |
+| Windows EXE (slim)      | publicado no Release (se anexado)                       | `gradle packageWinSlimAll` → `build/native/win/slim/*.exe` |
+| Windows MSI (auto‑cont.)| publicado no Release (se anexado)                       | `gradle packageWinMsi` → `build/native/win/msi/*.msi` |
+| macOS DMG (auto‑cont.)  | publicado no Release (se anexado)                       | `gradle packageMacDmg` → `build/native/mac/*.dmg` |
+| Debian DEB (auto‑cont.) | publicado no Release (se anexado)                       | `gradle packageDeb` → `build/native/deb/*.deb` |
 
 ## Resumo das Tags
 
@@ -115,6 +115,7 @@ Após migração para Gradle (1.9.1+ até 2.0.0):
 | v1.8.0, v1.9.0                 | Ant        | 17   | `ant clean jar`                   | `dist/Bitbyte.jar` |
 | v1.9.1, v1.9.2, v1.9.3         | Gradle     | 25   | `gradle build`                    | `build/libs/*.jar` |
 | v2.0.0, v2.0.1, v2.0.2, v2.1.0 | Gradle     | 25   | `gradle build`                    | `build/libs/*.jar` |
+| v7.0.0                          | Gradle     | 25   | `gradle prepareRelease`           | `build/release/7.0.0/` |
 
 - As tags disparam o workflow e geram releases com JAR anexado conforme a estratégia do tag.
 - Notas de release: curadas (v1.0.0 e v1.1.0) e genéricas nas demais.
@@ -128,8 +129,8 @@ Após migração para Gradle (1.9.1+ até 2.0.0):
 - Estratégia por tag:
   - v1.0.x e v1.1.x → Ant + Java 8 → `dist/Bitbyte.jar`
   - v1.8.x e v1.9.0 → Ant + Java 17 → `dist/Bitbyte.jar`
-  - v1.9.1+ e v2.x → Gradle + Java 25 → `build/libs/*.jar`
-- Para Gradle, a versão do JAR é ajustada com o próprio tag via `-PprojVersion=<tag>`.
+  - v1.9.1+, v2.x e v7.0.0 → Gradle + Java 25 → `build/libs/*.jar`
+- Para Gradle, a versao do JAR e ajustada com o tag sem prefixo `v` via `-PprojVersion=<versao>`.
 - Publica/atualiza release e anexa artefatos automaticamente.
 
 ## Builds Locais
@@ -171,6 +172,14 @@ Após migração para Gradle (1.9.1+ até 2.0.0):
     - Gradle: `gradle build` | `gradle run` | `gradle test`
     - Ant: `ant clean jar`
 
+- v7.0.0 (release major atual)
+  - Ferramenta: Gradle (recomendado) | Ant legado mantido
+  - Java: 25
+  - NetBeans: NAO e obrigatorio
+  - Comandos (direto):
+    - Gradle: `gradle build` | `gradle prepareRelease`
+    - Ant: `ant clean jar`
+
 Notas importantes:
 - NetBeans é opcional e mantido por compatibilidade/histórico; a forma direta (linha de comando) é recomendada.
 - O mesmo JAR roda em macOS/Linux/Windows com uma JVM compatível.
@@ -188,8 +197,8 @@ Notas importantes:
   - Compilar: `gradle clean build`
   - Executar: `gradle run` ou `java -jar build/libs/BiByte-<versao>.jar`
   - Empacotar (opcional, nativo) via Gradle:
-    - `gradle packageMacDmg` -> `out/mac/BiByte-<versao>-macos-<arch>.dmg`
-    - Script direto: `VERSION=<versao> MAIN_JAR=BiByte-<versao>.jar bash scripts/jpackage-mac.sh`
+    - `gradle packageMacDmg` -> `build/native/mac/BiByte-<versao>-macos-<arch>.dmg`
+    - Script direto: `VERSION=<versao> MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<versao>.jar bash scripts/jpackage-mac.sh`
   - Observação: o JAR é multiplataforma e roda tanto em arm64 quanto em x64 desde que haja JVM compatível instalada.
 
 - Debian/Ubuntu (amd64 e arm64)
@@ -198,8 +207,8 @@ Notas importantes:
   - Compilar: `gradle clean build`
   - Executar: `gradle run` ou `java -jar build/libs/BiByte-<versao>.jar`
   - Empacotar (opcional) via Gradle:
-    - `.deb`: `gradle packageDeb` -> `out/deb/BiByte-<versao>-debian-<arch>.deb`
-    - Script direto: `VERSION=<versao> MAIN_JAR=BiByte-<versao>.jar bash scripts/jpackage-deb.sh`
+    - `.deb`: `gradle packageDeb` -> `build/native/deb/BiByte-<versao>-debian-<arch>.deb`
+    - Script direto: `VERSION=<versao> MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<versao>.jar bash scripts/jpackage-deb.sh`
     - `.rpm`: `jpackage --type rpm ...` (em distros RPM)
   - Observação: use um JDK da mesma arquitetura (amd64 ou arm64) do sistema ao empacotar.
 
@@ -210,14 +219,14 @@ Notas importantes:
   - Executar: `gradle run` ou `java -jar build\libs\BiByte-<versao>.jar`
   - Empacotar (opcional):
     - Gradle (um comando):
-      - `gradle packageWinExe` (gera EXE auto-contido em `out\win`) — maior (inclui runtime)
-      - `gradle packageWinMsi` (gera MSI auto-contido em `out\win`) — maior (inclui runtime)
-      - `gradle packageWinSlimAll` (build + jlink + Launch4j EXE “slim” em `out\win`) — pequeno + JRE portátil ao lado
+      - `gradle packageWinExe` (gera EXE auto-contido em `build\native\win\exe`) - maior (inclui runtime)
+      - `gradle packageWinMsi` (gera MSI auto-contido em `build\native\win\msi`) - maior (inclui runtime)
+      - `gradle packageWinSlimAll` (build + jlink + Launch4j EXE "slim" em `build\native\win\slim`) - pequeno + JRE portatil ao lado
     - Scripts (PowerShell):
       - EXE: `$env:VERSION="<versao>"; ./scripts/jpackage-win-exe.ps1`
       - MSI: `$env:VERSION="<versao>"; ./scripts/jpackage-win.ps1`
     - Alternativa enxuta (depende de Java instalado):
-      - Launch4j: `./scripts/launch4j-win.ps1` (gera .exe pequeno; requer JRE instalado no sistema ou apontar JRE embarcado no XML)
+      - Launch4j: `$env:VERSION="<versao>"; $env:LAUNCH4J_EXE="<launch4jc.exe>"; ./scripts/launch4j-win.ps1` (gera .exe pequeno; requer JRE instalado no sistema ou apontar JRE embarcado no XML)
     - Observação: jpackage cria instaladores auto-contidos (sem depender de Java instalado), porém com tamanho maior.
 
 ## JRE Portátil com jlink (Zerar dependência de Java instalado)
@@ -226,12 +235,12 @@ Notas importantes:
 - Módulos típicos para Swing: `java.base, java.datatransfer, java.desktop, java.logging, java.xml, java.prefs, java.naming, jdk.unsupported`.
 - Windows (PowerShell):
   - `JAVA_HOME="C:\\Program Files\\Eclipse Adoptium\\jdk-25"; ./scripts/jlink-win.ps1`
-  - Saída: `out\win\jre` (use com Launch4j ou jpackage)
+  - Saída: `build\native\win\slim\jre` (use com Launch4j ou jpackage)
 - macOS/Linux (bash):
   - `JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home bash scripts/jlink-unix.sh`
-  - Saída: `out/<os>/jre`
+  - Saída: `build/native/<os>/jre`
 - Com Launch4j:
-  - O `.exe` procura `jre/` ao lado (já configurado). Ex.: `out\win\BiByte-<versao>.exe` e `out\win\jre\...`
+  - O `.exe` procura `jre/` ao lado (já configurado). Ex.: `build\native\win\slim\BiByte-<versao>.exe` e `build\native\win\slim\jre\...`
 - Com jpackage:
   - jpackage já embute um runtime próprio; use jlink apenas se quiser controlar módulos e tamanho manualmente.
 
@@ -273,12 +282,12 @@ Notas:
   - Atualize docs/README conforme necessário.
   - Opcional: defina a versão no build do release via tag (o workflow envia `-PprojVersion=<tag>`).
 - Criar tag anotada:
-  - `git tag -a v2.1.0 -m "v2.1.0: documentação e empacotamento estáveis"`
-  - `git push origin refs/tags/v2.1.0`
+  - `git tag -a v7.0.0 -m "v7.0.0: release major"`
+  - `git push origin refs/tags/v7.0.0`
 - Publicação automática (GitHub Actions):
   - Para tags v1.0.x/v1.1.x → Ant/Java 8 (dist/Bitbyte.jar)
   - v1.8.x/v1.9.0 → Ant/Java 17 (dist/Bitbyte.jar)
-  - v1.9.1+ e v2.x → Gradle/Java 25 (build/libs/*.jar)
+  - v1.9.1+, v2.x e v7.0.0 → Gradle/Java 25 (build/libs/*.jar)
   - Assets anexados: JAR da versão + `BiByte-latest.jar`
 - Verificar release:
   - Acompanhe a aba Actions/Release; o link de download do README sempre aponta ao mais recente.
