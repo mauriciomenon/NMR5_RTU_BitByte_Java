@@ -76,27 +76,25 @@ public class Calculos {
 
     // 4-Way with Timestamp Range for BitByte
     private static final int BITBYTE_4W_TS_START = 4608;
-    private static final int BITBYTE_4W_TS_END = 5119;
+    private static final int BITBYTE_4W_TS_END = 4727;
     private static final int BITBYTE_4W_TS_OFFSET = 20392;
 
 
     // Latch with Timestamp Range for BitByte
     private static final int BITBYTE_LATCH_TS_START = 5632;
-    private static final int BITBYTE_LATCH_TS_END = 6143;
+    private static final int BITBYTE_LATCH_TS_END = 5751;
     private static final int BITBYTE_LATCH_TS_OFFSET = 30368;
+
+    // Partial Latch with Timestamp Range for BitByte
+    private static final int BITBYTE_LATCH_TS_PARTIAL_START = 5808;
+    private static final int BITBYTE_LATCH_TS_PARTIAL_END = 5815;
+    private static final int BITBYTE_LATCH_TS_PARTIAL_OFFSET = 36088;
 
 
     // Pseudo Range
     private static final int PSEUDO_RANGE_START = 7000;
     private static final int PSEUDO_RANGE_END = 8192;
 
-    // Unused Ranges
-    private static final int UNUSED_BITBYTE_1_START = 4096;
-    private static final int UNUSED_BITBYTE_1_END = 4607;
-    private static final int UNUSED_BITBYTE_2_START = 5120;
-    private static final int UNUSED_BITBYTE_2_END = 5631;
-    private static final int UNUSED_BITBYTE_3_START = 6144;
-    private static final int UNUSED_BITBYTE_3_END = 6999;
     //</editor-fold>
 
 
@@ -137,6 +135,9 @@ public class Calculos {
             n2 = Integer.parseInt(t2);
 
             if (n2 >= BITBYTE_2W_NO_TS_START && n2 <= BITBYTE_2W_NO_TS_END) {
+                if (n2 % 2 != 0) {
+                    return -1;
+                }
                 result = ((n2 / 2) + BITBYTE_2W_NO_TS_OFFSET);
             } else if (n2 >= BITBYTE_2W_TS_START && n2 <= BITBYTE_2W_TS_END) {
                 if (n2 % 2 != 0) {
@@ -144,21 +145,12 @@ public class Calculos {
                 } else {
                     result = ((n2 + BITBYTE_2W_TS_OFFSET) / 2);
                 }
-            } else if (n2 >= UNUSED_BITBYTE_1_START && n2 <= UNUSED_BITBYTE_1_END) {
-                return -1;
             } else if (n2 >= BITBYTE_4W_TS_START && n2 <= BITBYTE_4W_TS_END) {
-                if ((n2 % 16) > 7) { // Check for unused gaps
-                    return -1;
-                } else {
-                    int block = (n2 - BITBYTE_4W_TS_START) / 16;
-                    result = (n2 + BITBYTE_4W_TS_OFFSET) - (8 * block);
-                }
-            } else if (n2 >= UNUSED_BITBYTE_2_START && n2 <= UNUSED_BITBYTE_2_END) {
-                return -1;
+                result = calculaBloco16x8(n2, BITBYTE_4W_TS_START, BITBYTE_4W_TS_OFFSET);
             } else if (n2 >= BITBYTE_LATCH_TS_START && n2 <= BITBYTE_LATCH_TS_END) {
-                result = calculaLatchComTimestamp(n2);
-            } else if (n2 >= UNUSED_BITBYTE_3_START && n2 <= UNUSED_BITBYTE_3_END) {
-                return -1;
+                result = calculaBloco16x8(n2, BITBYTE_LATCH_TS_START, BITBYTE_LATCH_TS_OFFSET);
+            } else if (n2 >= BITBYTE_LATCH_TS_PARTIAL_START && n2 <= BITBYTE_LATCH_TS_PARTIAL_END) {
+                result = BITBYTE_LATCH_TS_PARTIAL_OFFSET + (n2 - BITBYTE_LATCH_TS_PARTIAL_START);
             } else if (n2 >= PSEUDO_RANGE_START && n2 <= PSEUDO_RANGE_END) {
                 result = 0;
             } else {
@@ -172,21 +164,15 @@ public class Calculos {
         }
     }
 
-    private static int calculaLatchComTimestamp(int n2) {
-        if ((n2 % 16) > 7) { // Check for unused gaps
+    private static int calculaBloco16x8(int value, int rangeStart, int resultOffset) {
+        if (((value - rangeStart) % 16) > 7) {
             return -1;
         }
 
-        int block = (n2 - BITBYTE_LATCH_TS_START) / 16;
-        int offset = 0;
+        int block = (value - rangeStart) / 16;
+        int offset = 8 * block;
 
-        if (block >= 10) { // Special cases for blocks 10 and 11
-            offset = (2 * block) + (2 * (block - 9));
-        } else {
-            offset = 8 * block;
-        }
-
-        return (n2 + BITBYTE_LATCH_TS_OFFSET) - offset;
+        return (value + resultOffset) - offset;
     }
 
     public static int calcula_raw(String tvmin) {

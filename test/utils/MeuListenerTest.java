@@ -12,12 +12,12 @@ public class MeuListenerTest {
 
     @Test
     void btPTNO_valid_setsOutput() {
-        JTextField in = new JTextField("15100"); // PTNO -> BitByte = 2248
+        JTextField in = new JTextField("2248"); // BitByte -> PTNO = 15100
         JTextField out = new JTextField();
         JLabel err = new JLabel();
         MeuListener l = new MeuListener("btPTNO", in, out, err);
         l.actionPerformed((ActionEvent) null);
-        assertEquals("2248", out.getText());
+        assertEquals("15100", out.getText());
         assertEquals("", err.getText());
     }
 
@@ -33,12 +33,12 @@ public class MeuListenerTest {
 
     @Test
     void btBitByte_valid_setsOutput() {
-        JTextField in = new JTextField("2248"); // BitByte -> PTNO = 15100
+        JTextField in = new JTextField("15100"); // PTNO -> BitByte = 2248
         JTextField out = new JTextField();
         JLabel err = new JLabel();
         MeuListener l = new MeuListener("btBitByte", in, out, err);
         l.actionPerformed((ActionEvent) null);
-        assertEquals("15100", out.getText());
+        assertEquals("2248", out.getText());
         assertEquals("", err.getText());
     }
 

@@ -39,7 +39,7 @@ public class MeuListener implements ActionListener {
                 break;
 
             case "btPTNO":
-                result = Calculos.calcula_1(inputField.getText());
+                result = Calculos.calcula_2(inputField.getText());
                 if (result >= 0) {
                     outputField.setText(String.valueOf(result));
                 } else {
@@ -48,7 +48,7 @@ public class MeuListener implements ActionListener {
                 break;
 
             case "btBitByte":
-                result = Calculos.calcula_2(inputField.getText());
+                result = Calculos.calcula_1(inputField.getText());
                 if (result >= 0) {
                     outputField.setText(String.valueOf(result));
                 } else {

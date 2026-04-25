@@ -27,36 +27,38 @@ public class CalculosEdgeTest {
     @Test
     @DisplayName("calcula_1: partial latch range [36088,36095]")
     void testCalcula1_PartialLatch() {
-        // Use lower bound 36088 to validate mapping
-        // Expected: (((36088-36064)/8)*16) + (((36088-36064)%8) + 5760)
-        int base = 36088 - 36064;
-        int expected = ((base / 8) * 16) + ((base % 8) + 5760);
-        assertEquals(expected, Calculos.calcula_1("36088"));
+        assertEquals(5808, Calculos.calcula_1("36088"));
+        assertEquals(5815, Calculos.calcula_1("36095"));
     }
 
     @Test
     @DisplayName("calcula_2: 2W no timestamp lower bound")
     void testCalcula2_2W_NoTS_LB() {
         assertEquals(10000, Calculos.calcula_2("0"));
+        assertEquals(-1, Calculos.calcula_2("1"));
+        assertEquals(11023, Calculos.calcula_2("2046"));
+        assertEquals(-1, Calculos.calcula_2("2047"));
     }
 
     @Test
     @DisplayName("calcula_2: 4W with TS valid and invalid inner slots")
     void testCalcula2_4W_TS_ValidInvalid() {
-        // Valid boundary: 4608 -> block 0 -> PTNO 25000
         assertEquals(25000, Calculos.calcula_2("4608"));
-        // Invalid: value whose (n2 % 16) > 7 should be -1, e.g., 4616 % 16 = 8
+        assertEquals(25063, Calculos.calcula_2("4727"));
         assertEquals(-1, Calculos.calcula_2("4616"));
+        assertEquals(-1, Calculos.calcula_2("4736"));
     }
 
     @Test
-    @DisplayName("calcula_2: latch with TS for block>=10 special offset (block=10)")
-    void testCalcula2_Latch_TS_Block10() {
-        int n2 = 5632 + (10 * 16); // within-block index 0
-        int block = (n2 - 5632) / 16; // 10
-        int offset = (2 * block) + (2 * (block - 9)); // 20 + 2 = 22
-        int expected = (n2 + 30368) - offset; // formula from implementation
-        assertEquals(expected, Calculos.calcula_2(Integer.toString(n2)));
+    @DisplayName("calcula_2: latch with TS valid ranges and gaps")
+    void testCalcula2_Latch_TS_Ranges() {
+        assertEquals(36000, Calculos.calcula_2("5632"));
+        assertEquals(36063, Calculos.calcula_2("5751"));
+        assertEquals(-1, Calculos.calcula_2("5760"));
+        assertEquals(36088, Calculos.calcula_2("5808"));
+        assertEquals(36095, Calculos.calcula_2("5815"));
+        assertEquals(-1, Calculos.calcula_2("5816"));
+        assertEquals(36088, Calculos.calcula_2(Integer.toString(Calculos.calcula_1("36088"))));
     }
 
     @Test
