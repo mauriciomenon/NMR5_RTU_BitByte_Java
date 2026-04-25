@@ -146,9 +146,9 @@ public class MyJFrame extends javax.swing.JFrame {
         jLabel5.setText("Localização Física, Lógica e Código SOM");
 
         ShowUTR1.setText("Localização das UTRs");
-        ShowUTR1.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                ShowUTR1MouseClicked(evt);
+        ShowUTR1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                ShowUTR1ActionPerformed(evt);
             }
         });
 
@@ -156,9 +156,9 @@ public class MyJFrame extends javax.swing.JFrame {
         jLabel9.setText("Código de cores dos fios das UTRs (Preto e Branco, Coloridos, 8 ou 9 fios)");
 
         jButton_show_CColor.setText("Código e Cores dos Cabos de UTRs");
-        jButton_show_CColor.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                jButton_show_CColorMouseClicked(evt);
+        jButton_show_CColor.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton_show_CColorActionPerformed(evt);
             }
         });
 
@@ -234,7 +234,7 @@ public class MyJFrame extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void ShowUTR1MouseClicked(java.awt.event.MouseEvent evt) {
+    private void ShowUTR1ActionPerformed(java.awt.event.ActionEvent evt) {
         JFrame frame = new JFrame("Tabela de Localização das Remotas (UTR)");
         TableRTU newContentPane = new TableRTU();
         newContentPane.setOpaque(true);
@@ -243,7 +243,7 @@ public class MyJFrame extends javax.swing.JFrame {
         frame.setVisible(true);
     }
 
-    private void jButton_show_CColorMouseClicked(java.awt.event.MouseEvent evt) {
+    private void jButton_show_CColorActionPerformed(java.awt.event.ActionEvent evt) {
         JFrame frame = new JFrame("Cores de Fios (6006DC07199E)");
         TableCableColor newContentPane = new TableCableColor();
         newContentPane.setOpaque(true);

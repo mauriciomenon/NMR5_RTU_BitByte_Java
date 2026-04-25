@@ -313,7 +313,6 @@
             <Property name="text" type="java.lang.String" value="Localiza&#xe7;&#xe3;o das UTRs"/>
           </Properties>
           <Events>
-            <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="ShowUTR1MouseClicked"/>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ShowUTR1ActionPerformed"/>
           </Events>
         </Component>
@@ -330,7 +329,6 @@
             <Property name="text" type="java.lang.String" value="C&#xf3;digo e Cores dos Cabos de UTRs"/>
           </Properties>
           <Events>
-            <EventHandler event="mouseClicked" listener="java.awt.event.MouseListener" parameters="java.awt.event.MouseEvent" handler="jButton_show_CColorMouseClicked"/>
             <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButton_show_CColorActionPerformed"/>
           </Events>
         </Component>
