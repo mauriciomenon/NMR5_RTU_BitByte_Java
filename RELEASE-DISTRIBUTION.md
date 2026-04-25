@@ -15,21 +15,25 @@ Release artifacts for BiByte are large (43+ MiB with embedded JRE) and are **not
 
 ```bash
 # Build the project
-gradle clean build -x test
+gradle clean build
 
 # Generate distribution packages
-gradle jpackageUberJar              # Creates BiByte-2.1.0.jar
-gradle jpackageMac                  # Creates macOS .app bundle and DMG
-gradle jpackageWin                  # Creates Windows EXE and MSI
-gradle jpackageLinux                # Creates Debian DEB
+gradle packageMacDmg                # macOS host: creates DMG in out/mac
+gradle packageDeb                   # Linux host: creates DEB in out/deb
+gradle packageWinExe                # Windows host: creates EXE in out/win
+gradle packageWinMsi                # Windows host: creates MSI in out/win
 ```
 
 ### Output Locations
 
 - **JAR files**: `build/libs/BiByte-*.jar`
-- **macOS**: `build/jpackage/BiByte-*.dmg` and `build/jpackage/BiByte.app/`
-- **Windows**: `build/jpackage/BiByte-*.exe` and `build/jpackage/BiByte-*.msi`
-- **Linux**: `build/jpackage/BiByte-*.deb`
+- **Latest JAR alias**: `release/BiByte-latest.jar`
+- **macOS**: `out/mac/BiByte-*-macos-*.dmg`
+- **Windows**: `out/win/BiByte-*-windows-*.exe` and `out/win/BiByte-*-windows-*.msi`
+- **Linux**: `out/deb/BiByte-*-debian-*.deb`
+
+`prepareRelease` collects the JAR and the native package for the current host.
+Run it on each target host when preparing multi-platform release assets.
 
 ## Distribution Strategy
 
@@ -58,8 +62,9 @@ To publish a release manually:
 
 ```bash
 # 1. Build locally
-gradle clean build -x test
-gradle jpackageUberJar
+gradle clean build
+gradle packageMacDmg      # macOS only
+gradle packageDeb         # Linux only
 
 # 2. Create GitHub release (using gh CLI)
 gh release create v2.1.0 build/libs/BiByte-2.1.0.jar \

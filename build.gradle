@@ -20,6 +20,7 @@ repositories {
 dependencies {
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.11.3'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.11.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.3'
     testImplementation 'org.junit.jupiter:junit-jupiter-params:5.11.3'
 }
 
@@ -47,69 +48,121 @@ jar {
 // Packaging helpers using jpackage (requires JDK with jpackage on PATH)
 def appName = 'BiByte'
 def mainClassFqn = 'bitbyte.MyJFrame'
-def jarFile = { "${appName}-${project.version}.jar" }
+def appVersion = project.version.toString()
+def jarFile = { "${appName}-${appVersion}.jar" }
+def osName = System.getProperty('os.name').toLowerCase()
+def osArch = System.getProperty('os.arch').toLowerCase()
+def isWindows = osName.contains('win')
+def isMac = osName.contains('mac')
+def isLinux = osName.contains('linux')
+def hostArch = osArch in ['x86_64', 'amd64'] ? 'amd64' : (osArch in ['aarch64', 'arm64'] ? 'arm64' : osArch.replaceAll(/[^A-Za-z0-9._-]/, '-'))
+def packageArch = { (findProperty('packageArch') ?: hostArch).toString() }
+def nativeOutputDirs = [
+    windows: 'out/win',
+    mac    : 'out/mac',
+    linux  : 'out/deb'
+]
+def versionParts = { String value ->
+    value.replaceFirst(/^v/, '').tokenize('.').collect { part ->
+        def matcher = (part =~ /^(\d+)/)
+        matcher.find() ? matcher.group(1).toInteger() : 0
+    }
+}
+def compareVersions = { String left, String right ->
+    def leftParts = versionParts(left)
+    def rightParts = versionParts(right)
+    def size = Math.max(leftParts.size(), rightParts.size())
+    for (int i = 0; i < size; i++) {
+        def leftPart = i < leftParts.size() ? leftParts[i] : 0
+        def rightPart = i < rightParts.size() ? rightParts[i] : 0
+        if (leftPart != rightPart) {
+            return leftPart <=> rightPart
+        }
+    }
+    return 0
+}
+def releaseRootDir = layout.projectDirectory.dir('release').asFile
+def releaseDir = new File(releaseRootDir, appVersion)
+def builtJarFile = layout.buildDirectory.file("libs/${jarFile()}").get().asFile
+def hostNativeOutputDirs = []
+if (isWindows) { hostNativeOutputDirs << nativeOutputDirs.windows }
+if (isMac) { hostNativeOutputDirs << nativeOutputDirs.mac }
+if (isLinux) { hostNativeOutputDirs << nativeOutputDirs.linux }
+def copyFileTo = { File source, File destination ->
+    java.nio.file.Files.createDirectories(destination.parentFile.toPath())
+    java.nio.file.Files.copy(source.toPath(), destination.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+}
+def copyVersionedFiles = { File sourceDir, File destinationDir ->
+    if (!sourceDir.exists()) {
+        return
+    }
+    sourceDir.eachFile(groovy.io.FileType.FILES) { File source ->
+        if (source.name.contains(appVersion)) {
+            copyFileTo(source, new File(destinationDir, source.name))
+        }
+    }
+}
+def releaseNotesText = { String ver -> """
+    # BiByte ${ver}
+
+    ## Highlights
+    - Conversoes BiByte/PTNO estaveis
+    - Empacotamento: JAR, Windows EXE/MSI, macOS DMG, Debian DEB
+
+    ## Artefatos
+    - JAR: BiByte-${ver}.jar
+    - Latest alias: ../BiByte-latest.jar
+    - Windows: win/* (quando gerado em host Windows)
+    - macOS: mac/* (quando gerado em host macOS)
+    - Debian: deb/* (quando gerado em host Linux)
+
+    ## Como usar
+    - Java: `java -jar BiByte-${ver}.jar`
+    - Windows MSI/EXE (auto-contidos): instalar/rodar
+    """.stripIndent()
+}
+def configureNativePackageTask = { task, String descriptionText, String destinationDir, String iconFile ->
+    task.group = 'distribution'
+    task.description = descriptionText
+    task.dependsOn(tasks.named('build'))
+    task.environment 'VERSION', appVersion
+    task.environment 'MAIN_JAR', jarFile()
+    task.environment 'ARCH', packageArch()
+    task.environment 'ICON', iconFile
+    task.environment 'DEST', destinationDir
+}
 
 tasks.register('packageWinExe', Exec) {
-    dependsOn(tasks.named('build'))
-    commandLine 'jpackage',
-        '--type', 'exe',
-        '--name', appName,
-        '--app-version', project.version,
-        '--input', 'build/libs',
-        '--main-jar', jarFile(),
-        '--main-class', mainClassFqn,
-        '--dest', 'out/win',
-        '--icon', 'process-icon1.ico'
+    configureNativePackageTask(delegate, 'Build Windows EXE with jpackage on a Windows host.', nativeOutputDirs.windows, 'process-icon1.ico')
+    onlyIf { isWindows }
+    commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', './scripts/jpackage-win-exe.ps1'
 }
 
 tasks.register('packageWinMsi', Exec) {
-    dependsOn(tasks.named('build'))
-    commandLine 'jpackage',
-        '--type', 'msi',
-        '--name', appName,
-        '--app-version', project.version,
-        '--input', 'build/libs',
-        '--main-jar', jarFile(),
-        '--main-class', mainClassFqn,
-        '--dest', 'out/win',
-        '--icon', 'process-icon1.ico'
+    configureNativePackageTask(delegate, 'Build Windows MSI with jpackage on a Windows host.', nativeOutputDirs.windows, 'process-icon1.ico')
+    onlyIf { isWindows }
+    commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', './scripts/jpackage-win.ps1'
 }
 
 tasks.register('packageMacDmg', Exec) {
-    dependsOn(tasks.named('build'))
-    commandLine 'jpackage',
-        '--type', 'dmg',
-        '--name', appName,
-        '--app-version', project.version,
-        '--input', 'build/libs',
-        '--main-jar', jarFile(),
-        '--main-class', mainClassFqn,
-        '--dest', 'out/mac',
-        '--icon', 'process-icon1.ico'
+    configureNativePackageTask(delegate, 'Build macOS DMG with jpackage on a macOS host.', nativeOutputDirs.mac, 'process-icon1.icns')
+    onlyIf { isMac }
+    commandLine 'bash', './scripts/jpackage-mac.sh'
 }
 
 tasks.register('packageDeb', Exec) {
-    dependsOn(tasks.named('build'))
-    commandLine 'jpackage',
-        '--type', 'deb',
-        '--name', appName,
-        '--app-version', project.version,
-        '--input', 'build/libs',
-        '--main-jar', jarFile(),
-        '--main-class', mainClassFqn,
-        '--dest', 'out/deb',
-        '--icon', 'process-icon1.ico'
+    configureNativePackageTask(delegate, 'Build Debian DEB with jpackage on a Linux host.', nativeOutputDirs.linux, 'process-icon1.png')
+    onlyIf { isLinux }
+    commandLine 'bash', './scripts/jpackage-deb.sh'
 }
 
 // Portable JRE + slim EXE (Windows, Launch4j)
-def isWindows = System.getProperty('os.name').toLowerCase().contains('win')
-
 tasks.register('jlinkWin', Exec) {
     group = 'distribution'
     description = 'Create portable JRE in out/win/jre (Windows) using jlink.'
     onlyIf { isWindows }
     environment 'JAVA_HOME', System.getenv('JAVA_HOME')
-    commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', './scripts/jlink-win.ps1'
+    commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', './scripts/jlink-win.ps1'
 }
 
 tasks.register('packageWinExeSlim', Exec) {
@@ -118,65 +171,70 @@ tasks.register('packageWinExeSlim', Exec) {
     onlyIf { isWindows }
     dependsOn(tasks.named('build'))
     dependsOn(tasks.named('jlinkWin'))
-    environment 'VERSION', project.version
-    commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', './scripts/launch4j-win.ps1'
+    environment 'VERSION', appVersion
+    commandLine 'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', './scripts/launch4j-win.ps1'
 }
 
 tasks.register('packageWinSlimAll') {
     group = 'distribution'
     description = 'One-shot: build, jlink (portable JRE), and Launch4j EXE (Windows).'
     onlyIf { isWindows }
-    dependsOn(tasks.named('build'))
-    dependsOn(tasks.named('jlinkWin'))
     dependsOn(tasks.named('packageWinExeSlim'))
+}
+
+tasks.register('collectReleaseArtifacts') {
+    group = 'distribution'
+    description = 'Collect JAR and current-host native packages into release/<version>.'
+    dependsOn(tasks.named('build'))
+    dependsOn(tasks.named('packageWinExe'))
+    dependsOn(tasks.named('packageWinMsi'))
+    dependsOn(tasks.named('packageMacDmg'))
+    dependsOn(tasks.named('packageDeb'))
+    doLast {
+        releaseRootDir.mkdirs()
+        releaseDir.mkdirs()
+        new File(releaseDir, 'BiByte-latest.jar').delete()
+
+        if (builtJarFile.exists()) {
+            copyFileTo(builtJarFile, new File(releaseDir, jarFile()))
+        }
+
+        hostNativeOutputDirs.each { p ->
+            copyVersionedFiles(new File(p), new File(releaseDir, new File(p).name))
+        }
+    }
+}
+
+tasks.register('aliasLatestJar') {
+    group = 'distribution'
+    description = 'Update release/BiByte-latest.jar when the current version is newest.'
+    dependsOn(tasks.named('collectReleaseArtifacts'))
+    doLast {
+        def latestAlias = new File(releaseRootDir, 'BiByte-latest.jar')
+        def knownVersions = releaseRootDir.listFiles()?.findAll { it.directory }?.collect { it.name } ?: []
+        def newestKnownVersion = knownVersions ? knownVersions.max { a, b -> compareVersions(a, b) } : appVersion
+        if (builtJarFile.exists() && compareVersions(appVersion, newestKnownVersion) >= 0) {
+            copyFileTo(builtJarFile, latestAlias)
+        }
+    }
+}
+
+tasks.register('generateReleaseNotes') {
+    group = 'distribution'
+    description = 'Write release notes template into release/<version>.'
+    dependsOn(tasks.named('collectReleaseArtifacts'))
+    doLast {
+        releaseDir.mkdirs()
+        new File(releaseDir, 'RELEASE-NOTES-TEMPLATE.md').text = releaseNotesText(appVersion)
+    }
 }
 
 // Collect local release assets into release/<version>
 tasks.register('prepareRelease') {
     group = 'distribution'
     description = 'Collect JAR and native packages into release/<version> with BiByte-latest.jar copy.'
-    dependsOn(tasks.named('build'))
-    doLast {
-        def ver = (project.findProperty('releaseVersion') ?: project.version).toString()
-        def dest = file("release/${ver}")
-        dest.mkdirs()
-
-        def builtJar = file("build/libs/${appName}-${project.version}.jar")
-        if (builtJar.exists()) {
-            copy { from builtJar; into dest }
-            copy { from builtJar; into dest; rename { String n -> 'BiByte-latest.jar' } }
-        }
-
-        [ 'out/win', 'out/mac', 'out/deb' ].each { p ->
-            def d = file(p)
-            if (d.exists()) {
-                copy { from d; into new File(dest, new File(p).name) }
-            }
-        }
-
-        def notes = new File(dest, 'RELEASE-NOTES-TEMPLATE.md')
-        if (!notes.exists()) {
-            notes.text = """
-            # BiByte ${ver}
-
-            ## Highlights
-            - Conversões BitByte/PTNO estáveis
-            - Empacotamento: JAR, Windows EXE/MSI, macOS DMG, Debian DEB (opcionais)
-
-            ## Artefatos
-            - JAR: BiByte-${ver}.jar
-            - Latest alias: BiByte-latest.jar
-            - Windows: out/win/* (se gerado)
-            - macOS: out/mac/* (se gerado)
-            - Debian: out/deb/* (se gerado)
-
-            ## Como usar
-            - Java: `java -jar BiByte-${ver}.jar`
-            - Windows EXE (slim): executar BiByte-${ver}.exe (requer pasta jre/ ao lado)
-            - Windows MSI/EXE (auto-contidos): instalar/rodar
-            """.stripIndent()
-        }
-    }
+    dependsOn(tasks.named('aliasLatestJar'))
+    dependsOn(tasks.named('generateReleaseNotes'))
 }
 
 sourceSets {

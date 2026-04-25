@@ -187,8 +187,9 @@ Notas importantes:
   - Instalar Gradle: `brew install gradle`
   - Compilar: `gradle clean build`
   - Executar: `gradle run` ou `java -jar build/libs/BiByte-<versao>.jar`
-  - Empacotar (opcional, nativo) via `jpackage` (requer JDK com `jpackage`):
-    - `jpackage --type dmg --name BiByte --app-version <versao> --input build/libs --main-jar BiByte-<versao>.jar --main-class bitbyte.MyJFrame --dest out/mac --icon process-icon1.ico`
+  - Empacotar (opcional, nativo) via Gradle:
+    - `gradle packageMacDmg` -> `out/mac/BiByte-<versao>-macos-<arch>.dmg`
+    - Script direto: `VERSION=<versao> MAIN_JAR=BiByte-<versao>.jar bash scripts/jpackage-mac.sh`
   - Observação: o JAR é multiplataforma e roda tanto em arm64 quanto em x64 desde que haja JVM compatível instalada.
 
 - Debian/Ubuntu (amd64 e arm64)
@@ -196,8 +197,9 @@ Notas importantes:
   - Instalar Gradle (opcional): `sudo apt-get install -y gradle` (ou via SDKMAN)
   - Compilar: `gradle clean build`
   - Executar: `gradle run` ou `java -jar build/libs/BiByte-<versao>.jar`
-  - Empacotar (opcional) via `jpackage`:
-    - `.deb`: `jpackage --type deb --name bibyte --app-version <versao> --input build/libs --main-jar BiByte-<versao>.jar --main-class bitbyte.MyJFrame --dest out/deb --icon process-icon1.ico`
+  - Empacotar (opcional) via Gradle:
+    - `.deb`: `gradle packageDeb` -> `out/deb/BiByte-<versao>-debian-<arch>.deb`
+    - Script direto: `VERSION=<versao> MAIN_JAR=BiByte-<versao>.jar bash scripts/jpackage-deb.sh`
     - `.rpm`: `jpackage --type rpm ...` (em distros RPM)
   - Observação: use um JDK da mesma arquitetura (amd64 ou arm64) do sistema ao empacotar.
 

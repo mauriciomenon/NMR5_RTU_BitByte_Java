@@ -3,7 +3,7 @@
     <property name="src.dir" value="src"/>
     <property name="build.dir" value="build"/>
     <property name="dist.dir" value="dist"/>
-    <property name="classes.dir" value="${build.dir}/classes"/>
+    <property name="classes.dir" value="${build.dir}/ant/classes"/>
 
     <target name="clean">
         <delete dir="${build.dir}"/>
