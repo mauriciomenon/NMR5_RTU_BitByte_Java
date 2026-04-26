@@ -2,7 +2,6 @@ package utils;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import operacoes.Calculos;
 
@@ -12,38 +11,33 @@ import operacoes.Calculos;
  */
 public class ListenerRaw implements ActionListener {
 
-	private String opcode;
-	private JTextField tvmin, tbias, tvmax, tscale;
+	private final String opcode;
+	private final JTextField inputField;
+	private final JTextField outputField;
 
-	public ListenerRaw(String opcode, JTextField tvmin, JTextField tbias) {
+	/**
+	 *
+	 * @param opcode
+	 * @param inputField
+	 * @param outputField
+	 */
+	public ListenerRaw(String opcode, JTextField inputField, JTextField outputField) {
 		this.opcode = opcode;
-		this.tvmin = tvmin;
-		this.tbias = tbias;
-	}     
-        
-    /**
-     *
-     * @param opcode
-     * @param tvmin
-     * @param tvmax
-     */
+		this.inputField = inputField;
+		this.outputField = outputField;
+	}
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
-		
+
 		int result;
-       
-        	switch (opcode) {
-		
-		case "btRaw":
-			result = Calculos.calcula_raw(tvmin.getText());
-                        tbias.setText("" + result);
-			break;   
-                }
-        
-        
-        
-        
-        
-        }
+
+		switch (opcode) {
+
+			case "btRaw":
+				result = Calculos.calcula_raw(inputField.getText());
+				outputField.setText("" + result);
+				break;
+		}
+	}
 }

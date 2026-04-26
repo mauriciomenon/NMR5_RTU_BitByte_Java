@@ -10,8 +10,6 @@ import java.awt.GridLayout;
 
 public class TableRTU extends JPanel {
 
-    private boolean DEBUG = false;
-
     public TableRTU() {
         super(new GridLayout(1, 0));
 

@@ -11,8 +11,7 @@ import java.awt.GridLayout;
 import rtu_location.ColumnAutoSizer;
  
 public class TableCableColor extends JPanel {
-    private boolean DEBUG = false;
- 
+
     public TableCableColor() {
         super(new GridLayout(1,0));
  
