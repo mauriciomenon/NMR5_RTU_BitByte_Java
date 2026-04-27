@@ -99,69 +99,64 @@ public class Calculos {
 
 
     public static int calcula_1(String t1) {
-        int n1;
+        int n1 = parseInput(t1);
         int result = 0;
 
-        try {
-            n1 = Integer.parseInt(t1);
-
-            if (n1 >= SOSTAT_RANGE_START && n1 <= SOSTAT_RANGE_END) {
-                result = n1;
-            } else if (n1 >= PTNO_2W_NO_TS_START && n1 <= PTNO_2W_NO_TS_END) {
-                result = ((n1 - PTNO_2W_NO_TS_OFFSET) * MULTIPLIER_2);
-            } else if (n1 >= PTNO_2W_TS_START && n1 <= PTNO_2W_TS_END) {
-                result = (((n1 - PTNO_2W_TS_OFFSET) * MULTIPLIER_2) + PTNO_2W_TS_RESULT_OFFSET);
-            } else if (n1 >= PTNO_4W_TS_START && n1 <= PTNO_4W_TS_END) {
-                result = (((n1 - PTNO_4W_TS_OFFSET) / DIVISOR_8) * MULTIPLIER_16) + (((n1 - PTNO_4W_TS_OFFSET) % DIVISOR_8) + PTNO_4W_TS_RESULT_OFFSET);
-            } else if (n1 >= PTNO_LATCH_TS_START && n1 <= PTNO_LATCH_TS_END) {
-                result = (((n1 - PTNO_LATCH_TS_OFFSET) / DIVISOR_8) * MULTIPLIER_16) + (((n1 - PTNO_LATCH_TS_OFFSET) % DIVISOR_8) + PTNO_LATCH_TS_RESULT_OFFSET);
-            } else if (n1 >= PTNO_LATCH_TS_PARTIAL_START && n1 <= PTNO_LATCH_TS_PARTIAL_END) {
-                result = (((n1 - PTNO_LATCH_TS_PARTIAL_OFFSET) / DIVISOR_8) * MULTIPLIER_16) + (((n1 - PTNO_LATCH_TS_PARTIAL_OFFSET) % DIVISOR_8) + PTNO_LATCH_TS_PARTIAL_RESULT_OFFSET);
-            } else {
-                return -1;
-            }
-
-            return result;
-        } catch (NumberFormatException erro) {
+        if (n1 < 0) {
             return -1;
         }
+
+        if (n1 >= SOSTAT_RANGE_START && n1 <= SOSTAT_RANGE_END) {
+            result = n1;
+        } else if (n1 >= PTNO_2W_NO_TS_START && n1 <= PTNO_2W_NO_TS_END) {
+            result = ((n1 - PTNO_2W_NO_TS_OFFSET) * MULTIPLIER_2);
+        } else if (n1 >= PTNO_2W_TS_START && n1 <= PTNO_2W_TS_END) {
+            result = (((n1 - PTNO_2W_TS_OFFSET) * MULTIPLIER_2) + PTNO_2W_TS_RESULT_OFFSET);
+        } else if (n1 >= PTNO_4W_TS_START && n1 <= PTNO_4W_TS_END) {
+            result = (((n1 - PTNO_4W_TS_OFFSET) / DIVISOR_8) * MULTIPLIER_16) + (((n1 - PTNO_4W_TS_OFFSET) % DIVISOR_8) + PTNO_4W_TS_RESULT_OFFSET);
+        } else if (n1 >= PTNO_LATCH_TS_START && n1 <= PTNO_LATCH_TS_END) {
+            result = (((n1 - PTNO_LATCH_TS_OFFSET) / DIVISOR_8) * MULTIPLIER_16) + (((n1 - PTNO_LATCH_TS_OFFSET) % DIVISOR_8) + PTNO_LATCH_TS_RESULT_OFFSET);
+        } else if (n1 >= PTNO_LATCH_TS_PARTIAL_START && n1 <= PTNO_LATCH_TS_PARTIAL_END) {
+            result = (((n1 - PTNO_LATCH_TS_PARTIAL_OFFSET) / DIVISOR_8) * MULTIPLIER_16) + (((n1 - PTNO_LATCH_TS_PARTIAL_OFFSET) % DIVISOR_8) + PTNO_LATCH_TS_PARTIAL_RESULT_OFFSET);
+        } else {
+            return -1;
+        }
+
+        return result;
     }
 
     public static int calcula_2(String t2) {
-        int n2;
+        int n2 = parseInput(t2);
         int result = 0;
 
-        try {
-            n2 = Integer.parseInt(t2);
-
-            if (n2 >= BITBYTE_2W_NO_TS_START && n2 <= BITBYTE_2W_NO_TS_END) {
-                if (n2 % 2 != 0) {
-                    return -1;
-                }
-                result = ((n2 / 2) + BITBYTE_2W_NO_TS_OFFSET);
-            } else if (n2 >= BITBYTE_2W_TS_START && n2 <= BITBYTE_2W_TS_END) {
-                if (n2 % 2 != 0) {
-                    return -1;
-                } else {
-                    result = ((n2 + BITBYTE_2W_TS_OFFSET) / 2);
-                }
-            } else if (n2 >= BITBYTE_4W_TS_START && n2 <= BITBYTE_4W_TS_END) {
-                result = calculaBloco16x8(n2, BITBYTE_4W_TS_START, BITBYTE_4W_TS_OFFSET);
-            } else if (n2 >= BITBYTE_LATCH_TS_START && n2 <= BITBYTE_LATCH_TS_END) {
-                result = calculaBloco16x8(n2, BITBYTE_LATCH_TS_START, BITBYTE_LATCH_TS_OFFSET);
-            } else if (n2 >= BITBYTE_LATCH_TS_PARTIAL_START && n2 <= BITBYTE_LATCH_TS_PARTIAL_END) {
-                result = BITBYTE_LATCH_TS_PARTIAL_OFFSET + (n2 - BITBYTE_LATCH_TS_PARTIAL_START);
-            } else if (n2 >= PSEUDO_RANGE_START && n2 <= PSEUDO_RANGE_END) {
-                result = 0;
-            } else {
-                return -1;
-            }
-
-            return result;
-
-        } catch (NumberFormatException erro) {
+        if (n2 < 0) {
             return -1;
         }
+
+        if (n2 >= BITBYTE_2W_NO_TS_START && n2 <= BITBYTE_2W_NO_TS_END) {
+            if (n2 % 2 != 0) {
+                return -1;
+            }
+            result = ((n2 / 2) + BITBYTE_2W_NO_TS_OFFSET);
+        } else if (n2 >= BITBYTE_2W_TS_START && n2 <= BITBYTE_2W_TS_END) {
+            if (n2 % 2 != 0) {
+                return -1;
+            } else {
+                result = ((n2 + BITBYTE_2W_TS_OFFSET) / 2);
+            }
+        } else if (n2 >= BITBYTE_4W_TS_START && n2 <= BITBYTE_4W_TS_END) {
+            result = calculaBloco16x8(n2, BITBYTE_4W_TS_START, BITBYTE_4W_TS_OFFSET);
+        } else if (n2 >= BITBYTE_LATCH_TS_START && n2 <= BITBYTE_LATCH_TS_END) {
+            result = calculaBloco16x8(n2, BITBYTE_LATCH_TS_START, BITBYTE_LATCH_TS_OFFSET);
+        } else if (n2 >= BITBYTE_LATCH_TS_PARTIAL_START && n2 <= BITBYTE_LATCH_TS_PARTIAL_END) {
+            result = BITBYTE_LATCH_TS_PARTIAL_OFFSET + (n2 - BITBYTE_LATCH_TS_PARTIAL_START);
+        } else if (n2 >= PSEUDO_RANGE_START && n2 <= PSEUDO_RANGE_END) {
+            result = 0;
+        } else {
+            return -1;
+        }
+
+        return result;
     }
 
     private static int calculaBloco16x8(int value, int rangeStart, int resultOffset) {
@@ -176,10 +171,16 @@ public class Calculos {
     }
 
     public static int calcula_raw(String tvmin) {
-        int vmin;
+        return parseInput(tvmin);
+    }
+
+    private static int parseInput(String value) {
+        if (value == null) {
+            return -1;
+        }
+
         try {
-            vmin = Integer.parseInt(tvmin);
-            return vmin;
+            return Integer.parseInt(value.trim());
         } catch (NumberFormatException erro) {
             return -1;
         }

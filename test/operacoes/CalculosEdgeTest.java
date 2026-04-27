@@ -74,5 +74,17 @@ public class CalculosEdgeTest {
         assertEquals(123, Calculos.calcula_raw("123"));
         assertEquals(-1, Calculos.calcula_raw("abc"));
     }
-}
 
+    @Test
+    @DisplayName("numeric inputs: trim spaces and reject null")
+    void testTrimmedAndNullInputs() {
+        assertAll(
+                () -> assertEquals(2248, Calculos.calcula_1(" 15100 ")),
+                () -> assertEquals(15100, Calculos.calcula_2("\t2248\n")),
+                () -> assertEquals(123, Calculos.calcula_raw(" 123 ")),
+                () -> assertEquals(-1, Calculos.calcula_1(null)),
+                () -> assertEquals(-1, Calculos.calcula_2(null)),
+                () -> assertEquals(-1, Calculos.calcula_raw(null))
+        );
+    }
+}
