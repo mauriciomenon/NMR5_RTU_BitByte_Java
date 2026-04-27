@@ -2,13 +2,13 @@ package rtu_location;
 
 /*http://bosmeeuw.wordpress.com/2011/08/07/java-swing-automatically-resize-table-columns-to-their-contents/*/
 
-import javax.swing.*;
+import java.awt.Component;
+import java.awt.FontMetrics;
+import javax.swing.JTable;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
-import java.awt.Component;
-import java.awt.FontMetrics;
 
 public class ColumnAutoSizer {
     public static void sizeColumnsToFit(JTable table) {
@@ -54,20 +54,24 @@ public class ColumnAutoSizer {
     }
  
     private static void adjustMaximumWidths(JTable table, int[] minWidths, int[] maxWidths) {
-        if(table.getWidth() > 0) {
-            // to prevent infinite loops in exceptional situations
-            int breaker = 0;
- 
-            // keep stealing one pixel of the maximum width of the highest column until we can fit in the width of the table
-            while(sum(maxWidths) > table.getWidth() && breaker < 10000) {
-                int highestWidthIndex = findLargestIndex(maxWidths);
- 
-                maxWidths[highestWidthIndex] -= 1;
- 
-                maxWidths[highestWidthIndex] = Math.max(maxWidths[highestWidthIndex], minWidths[highestWidthIndex]);
- 
-                breaker++;
+        if(table.getWidth() <= 0) {
+            return;
+        }
+
+        int totalWidth = sum(maxWidths);
+
+        while(totalWidth > table.getWidth()) {
+            int highestWidthIndex = findLargestReducibleIndex(minWidths, maxWidths);
+
+            if(highestWidthIndex < 0) {
+                return;
             }
+
+            int reduction = Math.min(
+                maxWidths[highestWidthIndex] - minWidths[highestWidthIndex],
+                totalWidth - table.getWidth());
+            maxWidths[highestWidthIndex] -= reduction;
+            totalWidth -= reduction;
         }
     }
  
@@ -98,14 +102,14 @@ public class ColumnAutoSizer {
         return maxWidth;
     }
  
-    private static int findLargestIndex(int[] widths) {
-        int largestIndex = 0;
+    private static int findLargestReducibleIndex(int[] minWidths, int[] maxWidths) {
+        int largestIndex = -1;
         int largestValue = 0;
  
-        for(int i = 0; i < widths.length; i++) {
-            if(widths[i] > largestValue) {
+        for(int i = 0; i < maxWidths.length; i++) {
+            if(maxWidths[i] > minWidths[i] && maxWidths[i] > largestValue) {
                 largestIndex = i;
-                largestValue = widths[i];
+                largestValue = maxWidths[i];
             }
         }
  
