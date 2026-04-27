@@ -38,7 +38,7 @@ public class ColumnAutoSizer {
             maxWidths[columnIndex] = Math.max(maxWidth, minWidths[columnIndex]) + columnMargin;
         }
  
-        adjustMaximumWidths(table, minWidths, maxWidths);
+        adjustMaximumWidths(table.getWidth(), minWidths, maxWidths);
  
         for(int i = 0; i < minWidths.length; i++) {
             if(minWidths[i] > 0) {
@@ -53,14 +53,14 @@ public class ColumnAutoSizer {
         }
     }
  
-    private static void adjustMaximumWidths(JTable table, int[] minWidths, int[] maxWidths) {
-        if(table.getWidth() <= 0) {
+    static void adjustMaximumWidths(int tableWidth, int[] minWidths, int[] maxWidths) {
+        if(tableWidth <= 0) {
             return;
         }
 
         int totalWidth = sum(maxWidths);
 
-        while(totalWidth > table.getWidth()) {
+        while(totalWidth > tableWidth) {
             int highestWidthIndex = findLargestReducibleIndex(minWidths, maxWidths);
 
             if(highestWidthIndex < 0) {
@@ -69,7 +69,7 @@ public class ColumnAutoSizer {
 
             int reduction = Math.min(
                 maxWidths[highestWidthIndex] - minWidths[highestWidthIndex],
-                totalWidth - table.getWidth());
+                totalWidth - tableWidth);
             maxWidths[highestWidthIndex] -= reduction;
             totalWidth -= reduction;
         }
