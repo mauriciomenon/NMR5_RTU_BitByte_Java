@@ -20,6 +20,7 @@ jobs:
       - name: Checkout tag
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          persist-credentials: false
           ref: ${{ github.event.release.tag_name || github.ref_name }}
 
       - name: Determine build strategy
