@@ -15,8 +15,7 @@ public class MyJFrame extends javax.swing.JFrame {
         initComponents();
         btPTNO.addActionListener(MeuListener.bitByteToPtno(bitByteInput, ptnoOutput, errorLabel));
         btBitByte.addActionListener(MeuListener.ptnoToBitByte(ptnoInput, bitByteOutput, errorLabel));
-        btLimparTudo.addActionListener(MeuListener.clear(bitByteInput, ptnoOutput, errorLabel));
-        btLimparTudo.addActionListener(MeuListener.clear(ptnoInput, bitByteOutput, errorLabel));
+        btLimparTudo.addActionListener(evt -> clearAllFields());
     }
 
     @SuppressWarnings("unchecked")
@@ -241,6 +240,14 @@ public class MyJFrame extends javax.swing.JFrame {
 
     private void jButton_show_CColorActionPerformed(java.awt.event.ActionEvent evt) {
         showTable("Cores de Fios (6006DC07199E)", new TableCableColor());
+    }
+
+    private void clearAllFields() {
+        bitByteInput.setText("");
+        ptnoOutput.setText("");
+        ptnoInput.setText("");
+        bitByteOutput.setText("");
+        errorLabel.setText("");
     }
 
     private void showTable(String title, JPanel contentPane) {

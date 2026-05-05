@@ -59,6 +59,15 @@ public class BuildConfigurationTest {
     }
 
     @Test
+    void clearButtonUsesSingleFrameListener() throws IOException {
+        String frame = readProjectFile("src/bitbyte/MyJFrame.java");
+
+        assertTrue(frame.contains("btLimparTudo.addActionListener(evt -> clearAllFields());"));
+        assertTrue(frame.contains("private void clearAllFields()"));
+        assertFalse(frame.contains("btLimparTudo.addActionListener(MeuListener.clear"));
+    }
+
+    @Test
     void legacyTreeIsDocumentedAsInactiveSnapshot() throws IOException {
         String readme = readProjectFile("README.md");
         String gradleBuild = readProjectFile("build.gradle");
