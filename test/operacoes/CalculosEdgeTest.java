@@ -3,6 +3,7 @@ package operacoes;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,6 +30,29 @@ public class CalculosEdgeTest {
     void testCalcula1_PartialLatch() {
         assertEquals(5808, Calculos.calcula_1("36088"));
         assertEquals(5815, Calculos.calcula_1("36095"));
+    }
+
+    @ParameterizedTest
+    @DisplayName("valid conversion ranges round trip through BitByte")
+    @CsvSource({
+        "10000, 0",
+        "11023, 2046",
+        "15000, 2048",
+        "16023, 4094",
+        "25000, 4608",
+        "25007, 4615",
+        "25008, 4624",
+        "25063, 4727",
+        "36000, 5632",
+        "36007, 5639",
+        "36008, 5648",
+        "36063, 5751",
+        "36088, 5808",
+        "36095, 5815"
+    })
+    void testRoundTripValidRanges(int ptno, int bitByte) {
+        assertEquals(bitByte, Calculos.calcula_1(Integer.toString(ptno)));
+        assertEquals(ptno, Calculos.calcula_2(Integer.toString(bitByte)));
     }
 
     @Test
@@ -66,6 +90,13 @@ public class CalculosEdgeTest {
     void testCalcula2_OutOfRangeAndNegative() {
         assertEquals(-1, Calculos.calcula_2("-5"));
         assertEquals(-1, Calculos.calcula_2("900000"));
+    }
+
+    @ParameterizedTest
+    @DisplayName("calcula_2: pseudo range keeps legacy zero result")
+    @ValueSource(strings = {"7000", "8192"})
+    void testCalcula2_PseudoRange(String input) {
+        assertEquals(0, Calculos.calcula_2(input));
     }
 
     @Test
