@@ -49,7 +49,7 @@ $MODULES = @(
   --no-header-files `
   --no-man-pages `
   --strip-debug `
-  --compress=2 `
+  --compress=zip-6 `
   --output $DEST
 
 Write-Host "Portable JRE created at $DEST"

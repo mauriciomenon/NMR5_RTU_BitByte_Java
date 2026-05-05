@@ -45,7 +45,7 @@ jlink \
   --no-header-files \
   --no-man-pages \
   --strip-debug \
-  --compress=2 \
+  --compress=zip-6 \
   --output "$DEST"
 
 echo "Portable JRE created at $DEST"
