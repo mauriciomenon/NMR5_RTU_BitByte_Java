@@ -84,6 +84,13 @@ public class BuildConfigurationTest {
         assertTrue(validator.contains("Icon not found:"));
     }
 
+    @Test
+    void secondaryTableWindowsDisposeOnClose() throws IOException {
+        String frame = readProjectFile("src/bitbyte/MyJFrame.java");
+
+        assertTrue(frame.contains("frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);"));
+    }
+
     private static String readProjectFile(String path) throws IOException {
         return new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
     }

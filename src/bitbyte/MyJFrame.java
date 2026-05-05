@@ -245,6 +245,7 @@ public class MyJFrame extends javax.swing.JFrame {
 
     private void showTable(String title, JPanel contentPane) {
         JFrame frame = new JFrame(title);
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         contentPane.setOpaque(true);
         frame.setContentPane(contentPane);
         frame.pack();
