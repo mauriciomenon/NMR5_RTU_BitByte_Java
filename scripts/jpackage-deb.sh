@@ -2,14 +2,14 @@
 set -euo pipefail
 
 # Debian/Ubuntu DEB packaging using jpackage.
-# Usage: VERSION=<version> MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<version>.jar bash scripts/jpackage-deb.sh
+# Usage: APP_NAME=BiByte VERSION=<version> JAR_DIR=build/libs MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<version>.jar DEST=build/native/deb ICON=process-icon1.png PACKAGE_NAME=bibyte bash scripts/jpackage-deb.sh
 
 source "$(dirname "$0")/jpackage-unix-common.sh"
 resolve_package_metadata
 
-PACKAGE_NAME="${PACKAGE_NAME:-bibyte}"
+PACKAGE_NAME="${PACKAGE_NAME:-}"
 ARCH="${ARCH:-}"
-DEST="${DEST:-build/native/deb}"
+DEST="${DEST:-}"
 ICON="${ICON:-}"
 
 if [[ -z "${ARCH}" ]]; then
@@ -19,10 +19,6 @@ if [[ -z "${ARCH}" ]]; then
     ARCH="$(uname -m)"
   fi
 fi
-
-validate_artifact_name_part PACKAGE_NAME "${PACKAGE_NAME}"
-validate_artifact_name_part ARCH "${ARCH}"
-validate_output_root DEST "${DEST}"
 
 final="${DEST}/${APP_NAME}-${VERSION}-debian-${ARCH}.deb"
 run_jpackage_unix deb "${PACKAGE_NAME}" png "${final}" "${APP_NAME} converter"

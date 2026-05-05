@@ -15,10 +15,16 @@ def hostArch = osArch in ['x86_64', 'amd64'] ? 'amd64' : (osArch in ['aarch64', 
 def packageArch = { (findProperty('packageArch') ?: hostArch).toString() }
 def scriptFile = { String name -> layout.projectDirectory.file("scripts/${name}").asFile }
 def powershellCommand = { File script -> ['powershell', '-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File', script.path] }
+def requireExistingFile = { File source, String label ->
+    if (!source.isFile()) {
+        throw new GradleException("${label} not found: ${source}")
+    }
+}
 def nativeOutputDirs = [
     windowsExe : layout.buildDirectory.dir('native/win/exe'),
     windowsMsi : layout.buildDirectory.dir('native/win/msi'),
     windowsSlim: layout.buildDirectory.dir('native/win/slim'),
+    windowsSlimZip: layout.buildDirectory.dir('native/win/slim-zip'),
     mac        : layout.buildDirectory.dir('native/mac'),
     linux      : layout.buildDirectory.dir('native/deb')
 ]
@@ -28,17 +34,24 @@ def builtJarFile = layout.buildDirectory.file(appVersion.map { "libs/${appName}-
 def nativeReleaseOutputs = [
     [path: nativeOutputDirs.windowsExe, releasePath: 'win'],
     [path: nativeOutputDirs.windowsMsi, releasePath: 'win'],
+    [path: nativeOutputDirs.windowsSlimZip, releasePath: 'win'],
     [path: nativeOutputDirs.mac, releasePath: 'mac'],
     [path: nativeOutputDirs.linux, releasePath: 'deb']
 ]
-def configureNativePackageTask = { task, String descriptionText, destinationDir, String iconFile ->
+def configureNativePackageTask = { task, String descriptionText, destinationDir, String iconFile, File script ->
+    def icon = layout.projectDirectory.file(iconFile).asFile
     task.group = 'distribution'
     task.description = descriptionText
     task.dependsOn(tasks.named('build'))
+    task.inputs.file(script).withPropertyName("${task.name}.script")
+    task.inputs.file(icon).withPropertyName("${task.name}.icon")
     task.outputs.dir(destinationDir)
     task.doFirst {
+        requireExistingFile(script, "${task.name} script")
+        requireExistingFile(icon, "${task.name} icon")
         task.environment 'APP_NAME', appName
         task.environment 'VERSION', appVersion.get()
+        task.environment 'JAR_DIR', layout.buildDirectory.dir('libs').get().asFile.path
         task.environment 'MAIN_JAR', jarFile()
         task.environment 'MAIN_CLASS', mainClassFqn.get()
         task.environment 'ARCH', packageArch()
@@ -48,27 +61,34 @@ def configureNativePackageTask = { task, String descriptionText, destinationDir,
 }
 
 tasks.register('packageWinExe', Exec) {
-    configureNativePackageTask(delegate, 'Build Windows EXE with jpackage on a Windows host.', nativeOutputDirs.windowsExe, 'process-icon1.ico')
+    def packageScript = scriptFile('jpackage-win-exe.ps1')
+    configureNativePackageTask(delegate, 'Build Windows EXE with jpackage on a Windows host.', nativeOutputDirs.windowsExe, 'process-icon1.ico', packageScript)
     onlyIf { isWindows }
-    commandLine powershellCommand(scriptFile('jpackage-win-exe.ps1'))
+    commandLine powershellCommand(packageScript)
 }
 
 tasks.register('packageWinMsi', Exec) {
-    configureNativePackageTask(delegate, 'Build Windows MSI with jpackage on a Windows host.', nativeOutputDirs.windowsMsi, 'process-icon1.ico')
+    def packageScript = scriptFile('jpackage-win.ps1')
+    configureNativePackageTask(delegate, 'Build Windows MSI with jpackage on a Windows host.', nativeOutputDirs.windowsMsi, 'process-icon1.ico', packageScript)
     onlyIf { isWindows }
-    commandLine powershellCommand(scriptFile('jpackage-win.ps1'))
+    commandLine powershellCommand(packageScript)
 }
 
 tasks.register('packageMacDmg', Exec) {
-    configureNativePackageTask(delegate, 'Build macOS DMG with jpackage on a macOS host.', nativeOutputDirs.mac, 'process-icon1.icns')
+    def packageScript = scriptFile('jpackage-mac.sh')
+    configureNativePackageTask(delegate, 'Build macOS DMG with jpackage on a macOS host.', nativeOutputDirs.mac, 'process-icon1.icns', packageScript)
     onlyIf { isMac }
-    commandLine 'bash', scriptFile('jpackage-mac.sh').path
+    commandLine 'bash', packageScript.path
 }
 
 tasks.register('packageDeb', Exec) {
-    configureNativePackageTask(delegate, 'Build Debian DEB with jpackage on a Linux host.', nativeOutputDirs.linux, 'process-icon1.png')
+    def packageScript = scriptFile('jpackage-deb.sh')
+    configureNativePackageTask(delegate, 'Build Debian DEB with jpackage on a Linux host.', nativeOutputDirs.linux, 'process-icon1.png', packageScript)
     onlyIf { isLinux }
-    commandLine 'bash', scriptFile('jpackage-deb.sh').path
+    doFirst {
+        environment 'PACKAGE_NAME', 'bibyte'
+    }
+    commandLine 'bash', packageScript.path
 }
 
 // Portable JRE + slim EXE (Windows, Launch4j)
@@ -76,13 +96,16 @@ tasks.register('jlinkWin', Exec) {
     group = 'distribution'
     description = 'Create portable JRE in build/native/win/slim/jre (Windows) using jlink.'
     onlyIf { isWindows }
+    def packageScript = scriptFile('jlink-win.ps1')
     def jreDir = nativeOutputDirs.windowsSlim.map { new File(it.asFile, 'jre') }
+    inputs.file(packageScript).withPropertyName('jlinkWin.script')
     outputs.dir(jreDir)
     doFirst {
+        requireExistingFile(packageScript, 'jlinkWin script')
         environment 'JAVA_HOME', System.getenv('JAVA_HOME')
         environment 'DEST', jreDir.get().path
     }
-    commandLine powershellCommand(scriptFile('jlink-win.ps1'))
+    commandLine powershellCommand(packageScript)
 }
 
 tasks.register('packageWinExeSlim', Exec) {
@@ -91,12 +114,22 @@ tasks.register('packageWinExeSlim', Exec) {
     onlyIf { isWindows }
     dependsOn(tasks.named('build'))
     dependsOn(tasks.named('jlinkWin'))
+    def packageScript = scriptFile('launch4j-win.ps1')
+    def icon = layout.projectDirectory.file('process-icon1.ico').asFile
+    inputs.file(packageScript).withPropertyName('packageWinExeSlim.script')
+    inputs.file(icon).withPropertyName('packageWinExeSlim.icon')
     outputs.dir(nativeOutputDirs.windowsSlim)
     doFirst {
+        requireExistingFile(packageScript, 'packageWinExeSlim script')
+        requireExistingFile(icon, 'packageWinExeSlim icon')
+        environment 'APP_NAME', appName
+        environment 'JAR_DIR', layout.buildDirectory.dir('libs').get().asFile.path
+        environment 'MAIN_JAR', jarFile()
+        environment 'ICON', icon.path
         environment 'DEST', nativeOutputDirs.windowsSlim.get().asFile.path
         environment 'VERSION', appVersion.get()
     }
-    commandLine powershellCommand(scriptFile('launch4j-win.ps1'))
+    commandLine powershellCommand(packageScript)
 }
 
 tasks.register('packageWinSlimAll') {
@@ -106,16 +139,27 @@ tasks.register('packageWinSlimAll') {
     dependsOn(tasks.named('packageWinExeSlim'))
 }
 
+tasks.register('packageWinExeSlimZip', Zip) {
+    group = 'distribution'
+    description = 'Archive slim Windows EXE and portable JRE for release publishing.'
+    onlyIf { isWindows }
+    dependsOn(tasks.named('packageWinExeSlim'))
+    archiveFileName.set("${appName}-${appVersion.get()}-windows-slim-${packageArch()}.zip")
+    destinationDirectory.set(nativeOutputDirs.windowsSlimZip)
+    from(nativeOutputDirs.windowsSlim)
+}
+
 tasks.register('collectReleaseArtifacts', Sync) {
     group = 'distribution'
     description = 'Collect JAR and current-host native packages into build/release/<version>.'
     dependsOn(tasks.named('build'))
     dependsOn(tasks.named('packageWinExe'))
     dependsOn(tasks.named('packageWinMsi'))
+    dependsOn(tasks.named('packageWinExeSlimZip'))
     dependsOn(tasks.named('packageMacDmg'))
     dependsOn(tasks.named('packageDeb'))
     inputs.file(builtJarFile)
-    ['packageWinExe', 'packageWinMsi', 'packageMacDmg', 'packageDeb'].each { taskName ->
+    ['packageWinExe', 'packageWinMsi', 'packageWinExeSlimZip', 'packageMacDmg', 'packageDeb'].each { taskName ->
         inputs.files(tasks.named(taskName).map { it.outputs.files }).optional()
     }
     into(releaseDir)
@@ -162,7 +206,7 @@ tasks.register('generateReleaseNotes') {
         def dir = releaseDir.get().asFile
         dir.mkdirs()
         new File(dir, 'RELEASE-NOTES-TEMPLATE.md').delete()
-        new File(dir, 'RELEASE-NOTES.md').text = releaseNotesText(appVersion.get())
+        new File(dir, 'RELEASE-NOTES.md').text = project.ext.releaseNotesText(appVersion.get())
     }
 }
 

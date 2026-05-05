@@ -1,0 +1,61 @@
+package project;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import org.junit.jupiter.api.Test;
+
+public class BuildConfigurationTest {
+
+    @Test
+    void antBuildTargetsJava8() throws IOException {
+        String buildXml = readProjectFile("build.xml");
+
+        assertTrue(buildXml.contains("source=\"1.8\""));
+        assertTrue(buildXml.contains("target=\"1.8\""));
+        assertFalse(buildXml.contains("source=\"25\""));
+        assertFalse(buildXml.contains("target=\"25\""));
+    }
+
+    @Test
+    void netBeansProjectTargetsJava8() throws IOException {
+        String properties = readProjectFile("nbproject/project.properties");
+
+        assertTrue(properties.contains("javac.source=1.8"));
+        assertTrue(properties.contains("javac.target=1.8"));
+        assertFalse(properties.contains("javac.source=25"));
+        assertFalse(properties.contains("javac.target=25"));
+    }
+
+    @Test
+    void gradleBuildUsesActiveSourceTreeOnly() throws IOException {
+        String gradleBuild = readProjectFile("build.gradle");
+
+        assertTrue(gradleBuild.contains("setSrcDirs(['src'])"));
+        assertTrue(gradleBuild.contains("setSrcDirs(['test'])"));
+        assertFalse(gradleBuild.contains("Bitbyte/src"));
+    }
+
+    @Test
+    void nativePackagingValidatesRequiredFiles() throws IOException {
+        String distribution = readProjectFile("distribution.gradle");
+        String unixCommon = readProjectFile("scripts/jpackage-unix-common.sh");
+        String winCommon = readProjectFile("scripts/jpackage-win-common.ps1");
+        String validator = readProjectFile("scripts/ValidatePackageEnv.java");
+
+        assertTrue(distribution.contains("requireExistingFile(script"));
+        assertTrue(distribution.contains("requireExistingFile(icon"));
+        assertTrue(distribution.contains("JAR_DIR"));
+        assertTrue(unixCommon.contains("ValidatePackageEnv.java"));
+        assertTrue(winCommon.contains("ValidatePackageEnv.java"));
+        assertTrue(validator.contains("Icon not found:"));
+    }
+
+    private static String readProjectFile(String path) throws IOException {
+        return new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
+    }
+}

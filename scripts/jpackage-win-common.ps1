@@ -1,46 +1,13 @@
 $ErrorActionPreference = 'Stop'
 
-function Assert-BiByteSafeNamePart($Name, $Value) {
-  if ([string]::IsNullOrWhiteSpace($Value)) {
-    throw "$Name is empty"
+function Invoke-BiBytePackageValidator($Mode, $Type, $IconExtension) {
+  $validator = Join-Path $PSScriptRoot 'ValidatePackageEnv.java'
+  if (-not (Test-Path -LiteralPath $validator -PathType Leaf)) {
+    throw "Packaging validator not found: $validator"
   }
-  if ($Value.Contains('/') -or $Value.Contains('\') -or $Value.Contains('..')) {
-    throw "$Name must not contain path separators or '..': $Value"
-  }
-  if ($Value -notmatch '^[A-Za-z0-9._+-]+$') {
-    throw "$Name contains unsupported characters: $Value"
-  }
-}
-
-function Assert-BiByteMainClass($Value) {
-  if ($Value -notmatch '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$') {
-    throw "MAIN_CLASS contains unsupported characters: $Value"
-  }
-}
-
-function Assert-BiByteMainJar($Value) {
-  Assert-BiByteSafeNamePart 'MAIN_JAR' $Value
-  if (-not $Value.EndsWith('.jar', [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "MAIN_JAR must end with .jar: $Value"
-  }
-}
-
-function Assert-BiByteOutputRoot($Name, $Value) {
-  if ([string]::IsNullOrWhiteSpace($Value)) {
-    throw "$Name must be a non-root output directory"
-  }
-
-  $full = [System.IO.Path]::GetFullPath($Value)
-  $root = [System.IO.Path]::GetPathRoot($full)
-  $trimmedFull = $full.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
-  $trimmedRoot = $root.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
-  if ($trimmedFull -eq $trimmedRoot) {
-    throw "$Name must be a non-root output directory"
-  }
-
-  $parts = $Value -split '[\\/]+'
-  if ($parts -contains '..') {
-    throw "$Name must not contain '..' path components: $Value"
+  & java $validator $Mode $Type $IconExtension
+  if ($LASTEXITCODE -ne 0) {
+    throw 'Packaging validation failed'
   }
 }
 
@@ -50,24 +17,19 @@ function Get-BiByteWinPackageConfig($Extension) {
   }
 
   $version = if ($env:VERSION) { $env:VERSION } else { $null }
-  $appName = if ($env:APP_NAME) { $env:APP_NAME } else { 'BiByte' }
+  $appName = if ($env:APP_NAME) { $env:APP_NAME } else { $null }
   $mainClass = if ($env:MAIN_CLASS) { $env:MAIN_CLASS } else { $null }
-  $jarDir = if ($env:JAR_DIR) { $env:JAR_DIR } else { 'build\libs' }
-  $mainJar = if ($env:MAIN_JAR) { $env:MAIN_JAR } else { "$appName-$version.jar" }
+  $jarDir = if ($env:JAR_DIR) { $env:JAR_DIR } else { $null }
+  $mainJar = if ($env:MAIN_JAR) { $env:MAIN_JAR } else { $null }
   $arch = if ($env:ARCH) { $env:ARCH } else { 'amd64' }
-  $icon = if ($env:ICON) { $env:ICON } else { 'process-icon1.ico' }
-  $dest = if ($env:DEST) { $env:DEST } else { "build\native\win\$Extension" }
+  $icon = if ($env:ICON) { $env:ICON } else { $null }
+  $dest = if ($env:DEST) { $env:DEST } else { $null }
 
-  if (-not $version -or -not $mainClass) {
-    throw 'Missing VERSION/main class. Run through Gradle or set VERSION and MAIN_CLASS.'
+  if (-not $version -or -not $appName -or -not $mainClass -or -not $jarDir -or -not $mainJar -or -not $icon -or -not $dest) {
+    throw 'Missing package metadata. Run through Gradle or set APP_NAME, VERSION, MAIN_CLASS, JAR_DIR, MAIN_JAR, ICON, and DEST.'
   }
 
-  Assert-BiByteSafeNamePart 'VERSION' $version
-  Assert-BiByteSafeNamePart 'APP_NAME' $appName
-  Assert-BiByteMainClass $mainClass
-  Assert-BiByteMainJar $mainJar
-  Assert-BiByteSafeNamePart 'ARCH' $arch
-  Assert-BiByteOutputRoot 'DEST' $dest
+  Invoke-BiBytePackageValidator 'jpackage' $Extension 'ico'
 
   [pscustomobject]@{
     Version = $version
@@ -103,7 +65,10 @@ function Invoke-BiByteWinJPackage($Type) {
     '--dest', $workDir
   )
 
-  if (Test-Path $config.Icon) {
+  if ($config.Icon) {
+    if (-not (Test-Path -LiteralPath $config.Icon -PathType Leaf)) {
+      throw "Icon not found: $($config.Icon)"
+    }
     $args += @('--icon', $config.Icon)
   }
 

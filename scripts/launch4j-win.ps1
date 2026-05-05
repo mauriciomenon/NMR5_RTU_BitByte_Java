@@ -1,18 +1,20 @@
 # Build a small Windows .exe wrapper using Launch4j.
-# Creates a temp config pointing to build\libs\BiByte-<VERSION>.jar and outputs to build\native\win\slim.
+# Creates a temp config using the package metadata supplied by Gradle or env vars.
 # Uses a portable JRE folder named 'jre' next to the .exe if present.
 #
-# Usage (PowerShell): $env:VERSION="7.0.0"; ./scripts/launch4j-win.ps1
+# Usage (PowerShell): set APP_NAME, VERSION, JAR_DIR, MAIN_JAR, ICON, DEST, then run ./scripts/launch4j-win.ps1
 
 $ErrorActionPreference = 'Stop'
 
-if (-not $env:VERSION) { Write-Error "VERSION not set" }
+if (-not $env:APP_NAME -or -not $env:VERSION -or -not $env:JAR_DIR -or -not $env:MAIN_JAR -or -not $env:ICON -or -not $env:DEST) {
+  Write-Error "Missing package metadata. Run through Gradle or set APP_NAME, VERSION, JAR_DIR, MAIN_JAR, ICON, and DEST."
+}
+$APP_NAME = $env:APP_NAME
 $VERSION = $env:VERSION
-$APP_NAME = 'BiByte'
-$JAR = "build\libs\$APP_NAME-$VERSION.jar"
-$OUTDIR = if ($env:DEST) { $env:DEST } else { 'build\native\win\slim' }
+$JAR = Join-Path $env:JAR_DIR $env:MAIN_JAR
+$OUTDIR = $env:DEST
 $OUTEXE = "$OUTDIR\$APP_NAME-$VERSION.exe"
-$ICON = 'process-icon1.ico'
+$ICON = $env:ICON
 
 function Resolve-AbsolutePath($Path) {
   $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
@@ -24,6 +26,9 @@ function Escape-XmlText($Value) {
 
 if (-not (Test-Path $JAR)) {
   Write-Error "Jar not found: $JAR. Run 'gradle build' or set VERSION correctly."
+}
+if (-not (Test-Path -LiteralPath $ICON -PathType Leaf)) {
+  Write-Error "Icon not found: $ICON"
 }
 
 New-Item -ItemType Directory -Force -Path $OUTDIR | Out-Null

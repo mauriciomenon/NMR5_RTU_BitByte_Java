@@ -53,8 +53,8 @@ BiByte é uma ferramenta desktop em Java para engenheiros de automação e contr
 - v1.9.2 (Compatibilidade local JDK)
   - Ajustes no Gradle para compilar com JDK atual sem toolchain.
 
-- v1.9.3 (Ant/Gradle em Java 25)
-  - Projetos Ant migrados para `javac.source/target=25`.
+- v1.9.3 (Gradle em Java 25)
+  - Gradle configurado com Java 25; Ant legado foi mantido e hoje deve permanecer em Java 8.
   - Gradle configurado com toolchain Java 25 e JUnit 5 atualizado.
 
 - v1.9.1+ (Migração Gradual para Gradle)
@@ -66,8 +66,8 @@ BiByte é uma ferramenta desktop em Java para engenheiros de automação e contr
 
 ## Como Compilar e Executar
 
-Enquanto Ant for o sistema principal (até 1.9.3):
-- Requisitos: JDK 25 (ou superior) + Ant.
+Ant legado:
+- Requisitos: JDK 8+ + Ant.
 - Comando: `ant clean jar`.
 - Saída: `dist/Bitbyte.jar`.
 
@@ -135,7 +135,7 @@ Após migração para Gradle (1.9.1+ até 2.0.0):
 
 ## Builds Locais
 
-- Ant (Java 25): validado
+- Ant (Java 8): validado
   - `ant clean jar` → sucesso (gera `dist/Bitbyte.jar`).
 - Gradle (Java 25):
   - `gradle build`, `gradle test`, `gradle run`
@@ -145,14 +145,14 @@ Após migração para Gradle (1.9.1+ até 2.0.0):
 
 - v1.0.x e v1.1.x
   - Ferramenta: Ant (NetBeans opcional)
-  - Java: 7 (histórico) | compatível local com 25 usando Ant simples
+  - Java: 7 (historico) | compativel localmente com Java 8 usando Ant simples
   - NetBeans: NÃO é obrigatório (apenas se quiser abrir o projeto nele)
   - Comando (direto): `ant jar` → `dist/Bitbyte.jar`
   - Observação: arquivos `nbproject/` existem para compatibilidade; build direto via Ant é preferível.
 
 - v1.8.x e v1.9.0
   - Ferramenta: Ant (NetBeans opcional)
-  - Java: 17 (no histórico), hoje compila em 25
+  - Java: 17 (no historico), Ant atual mantido compativel com Java 8
   - NetBeans: NÃO é obrigatório
   - Comando (direto): `ant clean jar` → `dist/Bitbyte.jar`
 
@@ -198,7 +198,7 @@ Notas importantes:
   - Executar: `gradle run` ou `java -jar build/libs/BiByte-<versao>.jar`
   - Empacotar (opcional, nativo) via Gradle:
     - `gradle packageMacDmg` -> `build/native/mac/BiByte-<versao>-macos-<arch>.dmg`
-    - Script direto: `VERSION=<versao> MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<versao>.jar bash scripts/jpackage-mac.sh`
+    - Script direto: `APP_NAME=BiByte VERSION=<versao> JAR_DIR=build/libs MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<versao>.jar DEST=build/native/mac ICON=process-icon1.icns bash scripts/jpackage-mac.sh`
   - Observação: o JAR é multiplataforma e roda tanto em arm64 quanto em x64 desde que haja JVM compatível instalada.
 
 - Debian/Ubuntu (amd64 e arm64)
@@ -208,7 +208,7 @@ Notas importantes:
   - Executar: `gradle run` ou `java -jar build/libs/BiByte-<versao>.jar`
   - Empacotar (opcional) via Gradle:
     - `.deb`: `gradle packageDeb` -> `build/native/deb/BiByte-<versao>-debian-<arch>.deb`
-    - Script direto: `VERSION=<versao> MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<versao>.jar bash scripts/jpackage-deb.sh`
+    - Script direto: `APP_NAME=BiByte VERSION=<versao> JAR_DIR=build/libs MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<versao>.jar DEST=build/native/deb ICON=process-icon1.png PACKAGE_NAME=bibyte bash scripts/jpackage-deb.sh`
     - `.rpm`: `jpackage --type rpm ...` (em distros RPM)
   - Observação: use um JDK da mesma arquitetura (amd64 ou arm64) do sistema ao empacotar.
 
@@ -223,10 +223,10 @@ Notas importantes:
       - `gradle packageWinMsi` (gera MSI auto-contido em `build\native\win\msi`) - maior (inclui runtime)
       - `gradle packageWinSlimAll` (build + jlink + Launch4j EXE "slim" em `build\native\win\slim`) - pequeno + JRE portatil ao lado
     - Scripts (PowerShell):
-      - EXE: `$env:VERSION="<versao>"; ./scripts/jpackage-win-exe.ps1`
-      - MSI: `$env:VERSION="<versao>"; ./scripts/jpackage-win.ps1`
+      - EXE: setar `APP_NAME`, `VERSION`, `MAIN_CLASS`, `JAR_DIR`, `MAIN_JAR`, `ICON`, `DEST` e rodar `./scripts/jpackage-win-exe.ps1`
+      - MSI: setar `APP_NAME`, `VERSION`, `MAIN_CLASS`, `JAR_DIR`, `MAIN_JAR`, `ICON`, `DEST` e rodar `./scripts/jpackage-win.ps1`
     - Alternativa enxuta (depende de Java instalado):
-      - Launch4j: `$env:VERSION="<versao>"; $env:LAUNCH4J_EXE="<launch4jc.exe>"; ./scripts/launch4j-win.ps1` (gera .exe pequeno; requer JRE instalado no sistema ou apontar JRE embarcado no XML)
+      - Launch4j: setar `APP_NAME`, `VERSION`, `JAR_DIR`, `MAIN_JAR`, `ICON`, `DEST`, `LAUNCH4J_EXE` e rodar `./scripts/launch4j-win.ps1`
     - Observação: jpackage cria instaladores auto-contidos (sem depender de Java instalado), porém com tamanho maior.
 
 ## JRE Portátil com jlink (Zerar dependência de Java instalado)
@@ -248,13 +248,13 @@ Notas importantes:
 
 - v1.0.x e v1.1.x
   - Ferramenta: Ant (NetBeans opcional)
-  - Java: 7 (histórico) | hoje compila em 25 via Ant
+  - Java: 7 (historico) | Ant atual mantido compativel com Java 8
   - NetBeans: opcional; build em linha de comando é preferível
   - Comando: `ant jar` → `dist/Bitbyte.jar`
 
 - v1.8.x e v1.9.0
   - Ferramenta: Ant (NetBeans opcional)
-  - Java: 17 (histórico) | hoje compila em 25
+  - Java: 17 (historico) | Ant atual mantido compativel com Java 8
   - Comando: `ant clean jar` → `dist/Bitbyte.jar`
 
 - v1.9.1, v1.9.2, v1.9.3

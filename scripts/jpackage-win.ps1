@@ -1,5 +1,5 @@
 # Windows MSI packaging using jpackage.
-# Usage (PowerShell): $env:VERSION="<version>"; $env:MAIN_CLASS="bitbyte.MyJFrame"; $env:MAIN_JAR="BiByte-<version>.jar"; ./scripts/jpackage-win.ps1
+# Usage (PowerShell): set APP_NAME, VERSION, MAIN_CLASS, JAR_DIR, MAIN_JAR, ICON, DEST, then run ./scripts/jpackage-win.ps1
 
 $ErrorActionPreference = 'Stop'
 
