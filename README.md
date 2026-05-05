@@ -296,6 +296,7 @@ Notas:
 
 - Build principal: `build.gradle`, `settings.gradle`, `gradle.properties`.
 - Build legado: `build.xml`, `nbproject/` (compatibilidade NetBeans preservada).
+- `Bitbyte/` e um snapshot legado fora do build ativo. Nao usar como fonte para menus, GUI, scripts ou empacotamento atual.
 - Scripts:
   - jpackage: `scripts/jpackage-*.sh|ps1`
   - launch4j: `scripts/launch4j-win.ps1`

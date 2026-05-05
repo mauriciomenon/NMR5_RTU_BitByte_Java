@@ -41,6 +41,35 @@ public class BuildConfigurationTest {
     }
 
     @Test
+    void swingFormUsesCurrentFieldNames() throws IOException {
+        String form = readProjectFile("src/bitbyte/MyJFrame.form");
+
+        assertTrue(form.contains("name=\"bitByteInput\""));
+        assertTrue(form.contains("name=\"ptnoInput\""));
+        assertTrue(form.contains("name=\"ptnoOutput\""));
+        assertTrue(form.contains("name=\"bitByteOutput\""));
+        assertFalse(form.contains("name=\"t1\""));
+        assertFalse(form.contains("name=\"t2\""));
+        assertFalse(form.contains("name=\"t3\""));
+        assertFalse(form.contains("name=\"t4\""));
+        assertFalse(form.contains("btPTNOActionPerformed"));
+        assertFalse(form.contains("btLimparTudoActionPerformed"));
+        assertFalse(form.contains("t2ActionPerformed"));
+        assertFalse(form.contains("t3ActionPerformed"));
+    }
+
+    @Test
+    void legacyTreeIsDocumentedAsInactiveSnapshot() throws IOException {
+        String readme = readProjectFile("README.md");
+        String gradleBuild = readProjectFile("build.gradle");
+        String antBuild = readProjectFile("build.xml");
+
+        assertTrue(readme.contains("`Bitbyte/` e um snapshot legado fora do build ativo."));
+        assertFalse(gradleBuild.contains("Bitbyte/src"));
+        assertTrue(antBuild.contains("<property name=\"src.dir\" value=\"src\"/>"));
+    }
+
+    @Test
     void nativePackagingValidatesRequiredFiles() throws IOException {
         String distribution = readProjectFile("distribution.gradle");
         String unixCommon = readProjectFile("scripts/jpackage-unix-common.sh");
