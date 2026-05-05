@@ -11,5 +11,8 @@ ARCH="${ARCH:-$(uname -m)}"
 DEST="${DEST:-build/native/mac}"
 ICON="${ICON:-}"
 
+validate_artifact_name_part ARCH "${ARCH}"
+validate_output_root DEST "${DEST}"
+
 final="${DEST}/${APP_NAME}-${VERSION}-macos-${ARCH}.dmg"
 run_jpackage_unix dmg "${APP_NAME}" icns "${final}"

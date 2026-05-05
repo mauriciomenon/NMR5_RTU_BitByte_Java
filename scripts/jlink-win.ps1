@@ -6,11 +6,38 @@
 $ErrorActionPreference = 'Stop'
 
 if (-not $env:JAVA_HOME) { Write-Error "JAVA_HOME not set" }
+
+function Assert-BiByteJLinkDest($Value) {
+  if ([string]::IsNullOrWhiteSpace($Value)) {
+    throw 'DEST must be a non-root output directory'
+  }
+
+  $full = [System.IO.Path]::GetFullPath($Value)
+  $root = [System.IO.Path]::GetPathRoot($full)
+  $trimmedFull = $full.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+  $trimmedRoot = $root.TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+  if ($trimmedFull -eq $trimmedRoot) {
+    throw 'DEST must be a non-root output directory'
+  }
+
+  $parts = $Value -split '[\\/]+'
+  if ($parts -contains '..') {
+    throw "DEST must not contain '..' path components: $Value"
+  }
+}
+
 $JMODS = Join-Path $env:JAVA_HOME 'jmods'
 if (-not (Test-Path $JMODS)) { Write-Error "jmods not found at $JMODS" }
 
 $DEST = if ($env:DEST) { $env:DEST } else { 'build\\native\\win\\slim\\jre' }
-New-Item -ItemType Directory -Force -Path $DEST | Out-Null
+Assert-BiByteJLinkDest $DEST
+if (Test-Path $DEST) {
+  throw "DEST already exists; remove it or choose another DEST: $DEST"
+}
+$parent = Split-Path -Parent $DEST
+if ($parent) {
+  New-Item -ItemType Directory -Force -Path $parent | Out-Null
+}
 
 $MODULES = @(
   'java.base', 'java.datatransfer', 'java.desktop', 'java.logging', 'java.xml', 'java.prefs', 'java.naming', 'jdk.unsupported'

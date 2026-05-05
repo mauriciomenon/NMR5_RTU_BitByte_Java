@@ -8,12 +8,34 @@ set -euo pipefail
 if [[ -z "${JAVA_HOME:-}" ]]; then
   echo "JAVA_HOME not set" >&2; exit 1
 fi
+
+validate_jlink_dest() {
+  local value="$1"
+
+  if [[ -z "${value}" || "${value}" == "/" || "${value}" == "." ]]; then
+    echo "DEST must be a non-root output directory" >&2
+    exit 1
+  fi
+  case "${value}" in
+    ..|../*|*/..|*/../*)
+      echo "DEST must not contain '..' path components: ${value}" >&2
+      exit 1
+      ;;
+  esac
+}
+
 JMODS="$JAVA_HOME/jmods"
 [[ -d "$JMODS" ]] || { echo "jmods not found at $JMODS" >&2; exit 1; }
 
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
 DEST="${DEST:-build/native/${OS}/jre}"
-mkdir -p "$DEST"
+validate_jlink_dest "${DEST}"
+
+if [[ -e "${DEST}" ]]; then
+  echo "DEST already exists; remove it or choose another DEST: ${DEST}" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$DEST")"
 
 MODULES="java.base,java.datatransfer,java.desktop,java.logging,java.xml,java.prefs,java.naming,jdk.unsupported"
 

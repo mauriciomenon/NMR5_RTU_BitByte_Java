@@ -20,5 +20,9 @@ if [[ -z "${ARCH}" ]]; then
   fi
 fi
 
+validate_artifact_name_part PACKAGE_NAME "${PACKAGE_NAME}"
+validate_artifact_name_part ARCH "${ARCH}"
+validate_output_root DEST "${DEST}"
+
 final="${DEST}/${APP_NAME}-${VERSION}-debian-${ARCH}.deb"
 run_jpackage_unix deb "${PACKAGE_NAME}" png "${final}" "${APP_NAME} converter"
