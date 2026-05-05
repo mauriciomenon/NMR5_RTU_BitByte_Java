@@ -100,6 +100,40 @@ public class BuildConfigurationTest {
         assertTrue(frame.contains("frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);"));
     }
 
+    @Test
+    void tableModelsUseSharedDataModelAndDedicatedLauncher() throws IOException {
+        String sharedModel = readProjectFile("src/rtu_location/StaticTableModel.java");
+        String tablePanelSupport = readProjectFile("src/rtu_location/TablePanelSupport.java");
+        String tableData = readProjectFile("src/rtu_location/TableData.java");
+        String tableRtu = readProjectFile("src/rtu_location/TableRTU.java");
+        String tableCableColor = readProjectFile("src/rtu_location/TableCableColor.java");
+        String cableColorLauncher = readProjectFile("src/rtu_location/TableCableColorLauncher.java");
+
+        assertTrue(sharedModel.contains("public Class<?> getColumnClass"));
+        assertTrue(tablePanelSupport.contains("static JScrollPane createScrollPane"));
+        assertTrue(tableData.contains("RTU_DATA"));
+        assertTrue(tableData.contains("CABLE_COLOR_DATA"));
+        assertTrue(tableRtu.contains("TablePanelSupport.createScrollPane"));
+        assertTrue(tableCableColor.contains("TablePanelSupport.createScrollPane"));
+        assertFalse(tableRtu.contains("new JTable"));
+        assertFalse(tableCableColor.contains("new JTable"));
+        assertTrue(tableRtu.contains("TableData.RTU_COLUMN_NAMES"));
+        assertTrue(tableRtu.contains("TableData.RTU_DATA"));
+        assertTrue(tableCableColor.contains("TableData.CABLE_COLOR_COLUMN_NAMES"));
+        assertTrue(tableCableColor.contains("TableData.CABLE_COLOR_DATA"));
+        assertFalse(tableRtu.contains("extends AbstractTableModel"));
+        assertFalse(tableCableColor.contains("extends AbstractTableModel"));
+        assertFalse(tableRtu.contains("Object[][]"));
+        assertFalse(tableCableColor.contains("Object[][]"));
+        assertFalse(tableRtu.contains("public Class getColumnClass"));
+        assertFalse(tableCableColor.contains("public Class getColumnClass"));
+        assertFalse(tableCableColor.contains("public static void main"));
+        assertFalse(tableCableColor.contains("new JFrame"));
+        assertTrue(cableColorLauncher.contains("public static void main"));
+        assertTrue(cableColorLauncher.contains("new JFrame(\"Codigo e Cores dos Cabos de UTRs\")"));
+        assertTrue(cableColorLauncher.contains("frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);"));
+    }
+
     private static String readProjectFile(String path) throws IOException {
         return new String(Files.readAllBytes(Paths.get(path)), StandardCharsets.UTF_8);
     }
