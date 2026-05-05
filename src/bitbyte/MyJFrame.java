@@ -1,6 +1,7 @@
 package bitbyte;
 
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 import rtu_location.TableCableColor;
 import rtu_location.TableRTU;
 import utils.MeuListener;
@@ -12,10 +13,10 @@ public class MyJFrame extends javax.swing.JFrame {
 
     public MyJFrame() {
         initComponents();
-        btPTNO.addActionListener(new MeuListener("btPTNO", bitByteInput, ptnoOutput, errorLabel));
-        btBitByte.addActionListener(new MeuListener("btBitByte", ptnoInput, bitByteOutput, errorLabel));
-        btLimparTudo.addActionListener(new MeuListener("btLimparPTNO", bitByteInput, ptnoOutput, errorLabel));
-        btLimparTudo.addActionListener(new MeuListener("btLimparBit", ptnoInput, bitByteOutput, errorLabel));
+        btPTNO.addActionListener(MeuListener.bitByteToPtno(bitByteInput, ptnoOutput, errorLabel));
+        btBitByte.addActionListener(MeuListener.ptnoToBitByte(ptnoInput, bitByteOutput, errorLabel));
+        btLimparTudo.addActionListener(MeuListener.clear(bitByteInput, ptnoOutput, errorLabel));
+        btLimparTudo.addActionListener(MeuListener.clear(ptnoInput, bitByteOutput, errorLabel));
     }
 
     @SuppressWarnings("unchecked")
@@ -235,19 +236,17 @@ public class MyJFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void ShowUTR1ActionPerformed(java.awt.event.ActionEvent evt) {
-        JFrame frame = new JFrame("Tabela de Localização das Remotas (UTR)");
-        TableRTU newContentPane = new TableRTU();
-        newContentPane.setOpaque(true);
-        frame.setContentPane(newContentPane);
-        frame.pack();
-        frame.setVisible(true);
+        showTable("Tabela de Localização das Remotas (UTR)", new TableRTU());
     }
 
     private void jButton_show_CColorActionPerformed(java.awt.event.ActionEvent evt) {
-        JFrame frame = new JFrame("Cores de Fios (6006DC07199E)");
-        TableCableColor newContentPane = new TableCableColor();
-        newContentPane.setOpaque(true);
-        frame.setContentPane(newContentPane);
+        showTable("Cores de Fios (6006DC07199E)", new TableCableColor());
+    }
+
+    private void showTable(String title, JPanel contentPane) {
+        JFrame frame = new JFrame(title);
+        contentPane.setOpaque(true);
+        frame.setContentPane(contentPane);
         frame.pack();
         frame.setVisible(true);
     }

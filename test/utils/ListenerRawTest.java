@@ -13,7 +13,7 @@ public class ListenerRawTest {
     void btRaw_valid_copiesParsedValue() {
         JTextField in = new JTextField("321");
         JTextField out = new JTextField();
-        ListenerRaw l = new ListenerRaw("btRaw", in, out);
+        ListenerRaw l = ListenerRaw.raw(in, out);
         l.actionPerformed((ActionEvent) null);
         assertEquals("321", out.getText());
     }
@@ -26,5 +26,13 @@ public class ListenerRawTest {
         l.actionPerformed((ActionEvent) null);
         assertEquals("-1", out.getText());
     }
-}
 
+    @Test
+    void unknown_opcode_leavesOutputUnchanged() {
+        JTextField in = new JTextField("321");
+        JTextField out = new JTextField("initial");
+        ListenerRaw l = new ListenerRaw("nope", in, out);
+        l.actionPerformed((ActionEvent) null);
+        assertEquals("initial", out.getText());
+    }
+}

@@ -15,7 +15,7 @@ public class MeuListenerTest {
         JTextField in = new JTextField("2248"); // BitByte -> PTNO = 15100
         JTextField out = new JTextField();
         JLabel err = new JLabel();
-        MeuListener l = new MeuListener("btPTNO", in, out, err);
+        MeuListener l = MeuListener.bitByteToPtno(in, out, err);
         l.actionPerformed((ActionEvent) null);
         assertEquals("15100", out.getText());
         assertEquals("", err.getText());
@@ -36,7 +36,7 @@ public class MeuListenerTest {
         JTextField in = new JTextField("15100"); // PTNO -> BitByte = 2248
         JTextField out = new JTextField();
         JLabel err = new JLabel();
-        MeuListener l = new MeuListener("btBitByte", in, out, err);
+        MeuListener l = MeuListener.ptnoToBitByte(in, out, err);
         l.actionPerformed((ActionEvent) null);
         assertEquals("2248", out.getText());
         assertEquals("", err.getText());
@@ -47,10 +47,11 @@ public class MeuListenerTest {
         JTextField in = new JTextField("123");
         JTextField out = new JTextField("456");
         JLabel err = new JLabel("x");
-        MeuListener l = new MeuListener("btLimparPTNO", in, out, err);
+        MeuListener l = MeuListener.clear(in, out, err);
         l.actionPerformed((ActionEvent) null);
         assertEquals("", in.getText());
         assertEquals("", out.getText());
+        assertEquals("", err.getText());
     }
 
     @Test
@@ -62,5 +63,16 @@ public class MeuListenerTest {
         l.actionPerformed((ActionEvent) null);
         assertTrue(err.getText().toLowerCase().contains("não foi configurado"));
     }
-}
 
+    @Test
+    void legacy_clear_opcode_stillClearsFields() {
+        JTextField in = new JTextField("123");
+        JTextField out = new JTextField("456");
+        JLabel err = new JLabel("x");
+        MeuListener l = new MeuListener("btLimparBit", in, out, err);
+        l.actionPerformed((ActionEvent) null);
+        assertEquals("", in.getText());
+        assertEquals("", out.getText());
+        assertEquals("", err.getText());
+    }
+}

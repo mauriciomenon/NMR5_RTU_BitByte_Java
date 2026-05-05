@@ -5,39 +5,31 @@ import java.awt.event.ActionListener;
 import javax.swing.JTextField;
 import operacoes.Calculos;
 
-/**
- *
- * @author menon
- */
 public class ListenerRaw implements ActionListener {
 
-	private final String opcode;
-	private final JTextField inputField;
-	private final JTextField outputField;
+    private static final String OPCODE_RAW = "btRaw";
 
-	/**
-	 *
-	 * @param opcode
-	 * @param inputField
-	 * @param outputField
-	 */
-	public ListenerRaw(String opcode, JTextField inputField, JTextField outputField) {
-		this.opcode = opcode;
-		this.inputField = inputField;
-		this.outputField = outputField;
-	}
+    private final boolean enabled;
+    private final JTextField inputField;
+    private final JTextField outputField;
 
-	@Override
-	public void actionPerformed(ActionEvent e) {
+    public ListenerRaw(String opcode, JTextField inputField, JTextField outputField) {
+        this.enabled = OPCODE_RAW.equals(opcode);
+        this.inputField = inputField;
+        this.outputField = outputField;
+    }
 
-		int result;
+    public static ListenerRaw raw(JTextField inputField, JTextField outputField) {
+        return new ListenerRaw(OPCODE_RAW, inputField, outputField);
+    }
 
-		switch (opcode) {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (!enabled) {
+            return;
+        }
 
-			case "btRaw":
-				result = Calculos.calcula_raw(inputField.getText());
-				outputField.setText("" + result);
-				break;
-		}
-	}
+        int result = Calculos.calcula_raw(inputField.getText());
+        outputField.setText(String.valueOf(result));
+    }
 }
