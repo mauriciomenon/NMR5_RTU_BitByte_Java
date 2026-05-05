@@ -12,12 +12,6 @@ on:
       base_url:
         required: true
         type: string
-      pat_token:
-        required: true
-        type: string
-      pat_username:
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -31,5 +25,5 @@ jobs:
       issue_number: ${{ fromJson(inputs.issue_number) }}
       llm_models: ${{ inputs.llm_models }}
       base_url: ${{ inputs.base_url }}
-      pat_token: ${{ inputs.pat_token }}
-      pat_username: ${{ inputs.pat_username }}
+      pat_token: ${{ github.token }}
+      pat_username: 'github-actions[bot]'
