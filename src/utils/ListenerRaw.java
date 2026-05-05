@@ -30,6 +30,10 @@ public class ListenerRaw implements ActionListener {
         }
 
         int result = Calculos.calcula_raw(inputField.getText());
-        outputField.setText(String.valueOf(result));
+        if (result >= 0) {
+            outputField.setText(String.valueOf(result));
+        } else {
+            outputField.setText("");
+        }
     }
 }

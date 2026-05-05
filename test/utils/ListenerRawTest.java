@@ -19,12 +19,12 @@ public class ListenerRawTest {
     }
 
     @Test
-    void btRaw_invalid_setsMinusOne() {
+    void btRaw_invalid_clearsStaleOutput() {
         JTextField in = new JTextField("zzz");
-        JTextField out = new JTextField();
+        JTextField out = new JTextField("stale");
         ListenerRaw l = new ListenerRaw("btRaw", in, out);
         l.actionPerformed((ActionEvent) null);
-        assertEquals("-1", out.getText());
+        assertEquals("", out.getText());
     }
 
     @Test
