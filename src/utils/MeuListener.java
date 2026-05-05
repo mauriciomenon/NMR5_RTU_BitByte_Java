@@ -55,6 +55,7 @@ public class MeuListener implements ActionListener {
                     "Por favor, preencha o campo PTNO com um número válido.");
                 break;
             default:
+                outputField.setText("");
                 errorLabel.setText("Este botão ainda não foi configurado.");
                 break;
         }
@@ -69,6 +70,7 @@ public class MeuListener implements ActionListener {
         if (result >= 0) {
             outputField.setText(String.valueOf(result));
         } else {
+            outputField.setText("");
             errorLabel.setText(invalidInputMessage);
         }
     }

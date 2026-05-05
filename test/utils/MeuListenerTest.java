@@ -24,10 +24,11 @@ public class MeuListenerTest {
     @Test
     void btPTNO_invalid_setsError() {
         JTextField in = new JTextField("oops");
-        JTextField out = new JTextField();
+        JTextField out = new JTextField("15100");
         JLabel err = new JLabel();
         MeuListener l = new MeuListener("btPTNO", in, out, err);
         l.actionPerformed((ActionEvent) null);
+        assertEquals("", out.getText());
         assertTrue(err.getText().toLowerCase().contains("número válido"));
     }
 
@@ -40,6 +41,17 @@ public class MeuListenerTest {
         l.actionPerformed((ActionEvent) null);
         assertEquals("2248", out.getText());
         assertEquals("", err.getText());
+    }
+
+    @Test
+    void btBitByte_invalid_clearsStaleOutput() {
+        JTextField in = new JTextField("oops");
+        JTextField out = new JTextField("2248");
+        JLabel err = new JLabel();
+        MeuListener l = MeuListener.ptnoToBitByte(in, out, err);
+        l.actionPerformed((ActionEvent) null);
+        assertEquals("", out.getText());
+        assertTrue(err.getText().contains("campo PTNO"));
     }
 
     @Test
@@ -57,10 +69,11 @@ public class MeuListenerTest {
     @Test
     void unknown_opcode_setsNotConfigured() {
         JTextField in = new JTextField();
-        JTextField out = new JTextField();
+        JTextField out = new JTextField("stale");
         JLabel err = new JLabel();
         MeuListener l = new MeuListener("nope", in, out, err);
         l.actionPerformed((ActionEvent) null);
+        assertEquals("", out.getText());
         assertTrue(err.getText().toLowerCase().contains("não foi configurado"));
     }
 
