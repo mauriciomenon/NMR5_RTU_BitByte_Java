@@ -72,11 +72,9 @@ jobs:
           fi
           (cd "${release_dir}" && shasum -a 256 "BiByte-${RELEASE_VERSION}.jar" > SHA256SUMS.txt)
 
-      - name: Set up Gradle 9.2.0
+      - name: Set up Gradle (via wrapper)
         if: steps.plan.outputs.build_system == 'gradle'
         uses: gradle/actions/setup-gradle@50e97c2cd7a37755bbfafc9c5b7cafaece252f6e
-        with:
-          gradle-version: 9.2.0
 
       - name: Install Debian packaging support
         if: steps.plan.outputs.build_system == 'gradle'
@@ -87,10 +85,10 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.plan.outputs.version }}
         run: |
-          gradle --version
+          ./gradlew --version
           java -version
-          gradle prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget=${{ steps.plan.outputs.java }} --no-daemon --no-configuration-cache --no-build-cache --stacktrace || \
-          (sleep 5 && gradle prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget=${{ steps.plan.outputs.java }} --no-daemon --no-configuration-cache --no-build-cache --stacktrace)
+          ./gradlew prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget=${{ steps.plan.outputs.java }} --no-daemon --no-configuration-cache --no-build-cache --stacktrace || \
+          (sleep 5 && ./gradlew prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget=${{ steps.plan.outputs.java }} --no-daemon --no-configuration-cache --no-build-cache --stacktrace)
           test -f build/release/BiByte-latest.jar
 
       - name: Resolve release upload inputs

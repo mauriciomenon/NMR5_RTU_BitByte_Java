@@ -36,10 +36,8 @@ jobs:
           distribution: temurin
           java-version: 25
 
-      - name: Set up Gradle 9.2.0
+      - name: Set up Gradle (via wrapper)
         uses: gradle/actions/setup-gradle@50e97c2cd7a37755bbfafc9c5b7cafaece252f6e
-        with:
-          gradle-version: 9.2.0
 
       - name: Install Debian packaging support
         run: sudo apt-get update && sudo apt-get install -y fakeroot
@@ -48,7 +46,7 @@ jobs:
         env:
           VER: ${{ steps.tag.outputs.version }}
         run: |
-          gradle clean prepareRelease -PprojVersion="${VER}" -PjavaTarget=25 --no-daemon --no-configuration-cache --no-build-cache --stacktrace
+          ./gradlew clean prepareRelease -PprojVersion="${VER}" -PjavaTarget=25 --no-daemon --no-configuration-cache --no-build-cache --stacktrace
 
       - name: Find assets for tag
         id: aset
