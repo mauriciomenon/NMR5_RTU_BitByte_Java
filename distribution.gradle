@@ -20,24 +20,29 @@ def requireExistingFile = { File source, String label ->
         throw new GradleException("${label} not found: ${source}")
     }
 }
+
+// ── Native output dirs organized by OS and arch ──
 def nativeOutputDirs = [
-    windowsExe : layout.buildDirectory.dir('native/win/exe'),
-    windowsMsi : layout.buildDirectory.dir('native/win/msi'),
-    windowsSlim: layout.buildDirectory.dir('native/win/slim'),
-    windowsSlimZip: layout.buildDirectory.dir('native/win/slim-zip'),
-    mac        : layout.buildDirectory.dir('native/mac'),
-    linux      : layout.buildDirectory.dir('native/deb')
+    windowsExe : layout.buildDirectory.dir("native/win/${hostArch}/exe"),
+    windowsMsi : layout.buildDirectory.dir("native/win/${hostArch}/msi"),
+    windowsSlim: layout.buildDirectory.dir("native/win/${hostArch}/slim"),
+    windowsSlimZip: layout.buildDirectory.dir("native/win/${hostArch}/slim-zip"),
+    mac        : layout.buildDirectory.dir("native/mac/${hostArch}"),
+    linux      : layout.buildDirectory.dir("native/linux/${hostArch}/deb")
 ]
 def releaseRootDir = layout.buildDirectory.dir('release')
 def releaseDir = layout.buildDirectory.dir(appVersion.map { "release/${it}" })
 def builtJarFile = layout.buildDirectory.file(appVersion.map { "libs/${appName}-${it}.jar" })
+
+// ── Release output mapping: native dir → release/<os>-<arch>/ ──
 def nativeReleaseOutputs = [
-    [path: nativeOutputDirs.windowsExe, releasePath: 'win'],
-    [path: nativeOutputDirs.windowsMsi, releasePath: 'win'],
-    [path: nativeOutputDirs.windowsSlimZip, releasePath: 'win'],
-    [path: nativeOutputDirs.mac, releasePath: 'mac'],
-    [path: nativeOutputDirs.linux, releasePath: 'deb']
+    [path: nativeOutputDirs.windowsExe, releasePath: { "win-${packageArch()}" }],
+    [path: nativeOutputDirs.windowsMsi, releasePath: { "win-${packageArch()}" }],
+    [path: nativeOutputDirs.windowsSlimZip, releasePath: { "win-${packageArch()}" }],
+    [path: nativeOutputDirs.mac, releasePath: { "mac-${packageArch()}" }],
+    [path: nativeOutputDirs.linux, releasePath: { "linux-${packageArch()}" }]
 ]
+
 def configureNativePackageTask = { task, String descriptionText, destinationDir, String iconFile, File script ->
     def icon = layout.projectDirectory.file(iconFile).asFile
     task.group = 'distribution'
@@ -60,6 +65,7 @@ def configureNativePackageTask = { task, String descriptionText, destinationDir,
     }
 }
 
+// ── Windows tasks ──
 tasks.register('packageWinExe', Exec) {
     def packageScript = scriptFile('jpackage-win-exe.ps1')
     configureNativePackageTask(delegate, 'Build Windows EXE with jpackage on a Windows host.', nativeOutputDirs.windowsExe, 'process-icon1.ico', packageScript)
@@ -91,10 +97,10 @@ tasks.register('packageDeb', Exec) {
     commandLine 'bash', packageScript.path
 }
 
-// Portable JRE + slim EXE (Windows, Launch4j)
+// ── Portable JRE + slim EXE (Windows, Launch4j) ──
 tasks.register('jlinkWin', Exec) {
     group = 'distribution'
-    description = 'Create portable JRE in build/native/win/slim/jre (Windows) using jlink.'
+    description = 'Create portable JRE in build/native/win/<arch>/slim/jre using jlink.'
     onlyIf { isWindows }
     def packageScript = scriptFile('jlink-win.ps1')
     def jreDir = nativeOutputDirs.windowsSlim.map { new File(it.asFile, 'jre') }
@@ -110,7 +116,7 @@ tasks.register('jlinkWin', Exec) {
 
 tasks.register('packageWinExeSlim', Exec) {
     group = 'distribution'
-    description = 'Build slim Windows EXE via Launch4j using portable JRE (build/native/win/slim/jre).'
+    description = 'Build slim Windows EXE via Launch4j using portable JRE.'
     onlyIf { isWindows }
     dependsOn(tasks.named('build'))
     dependsOn(tasks.named('jlinkWin'))
@@ -149,9 +155,10 @@ tasks.register('packageWinExeSlimZip', Zip) {
     from(nativeOutputDirs.windowsSlim)
 }
 
+// ── Collect release artifacts organized by OS/arch ──
 tasks.register('collectReleaseArtifacts', Sync) {
     group = 'distribution'
-    description = 'Collect JAR and current-host native packages into build/release/<version>.'
+    description = 'Collect JAR and native packages into build/release/<version>/<os>-<arch>/.'
     dependsOn(tasks.named('build'))
     dependsOn(tasks.named('packageWinExe'))
     dependsOn(tasks.named('packageWinMsi'))
@@ -167,7 +174,7 @@ tasks.register('collectReleaseArtifacts', Sync) {
     nativeReleaseOutputs.each { nativeOutput ->
         from(nativeOutput.path) {
             include { details -> details.file.name.contains(appVersion.get()) }
-            into nativeOutput.releasePath
+            into nativeOutput.releasePath()
         }
     }
     doFirst {
