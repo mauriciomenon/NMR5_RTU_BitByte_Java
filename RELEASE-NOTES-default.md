@@ -1,21 +1,21 @@
-# BiByte {{VERSION}}
+# BitByte {{VERSION}}
 
 ## Highlights
 
-- Release major {{VERSION}}.
-- Conversoes BiByte/PTNO estaveis.
-- Empacotamento: JAR, Windows EXE/MSI, macOS DMG, Debian DEB.
+- Conversões BitByte/PTNO estáveis.
+- Empacotamento: JAR universal, app-image auto-contido, DEB.
 
 ## Artefatos
 
-- JAR: `BiByte-{{VERSION}}.jar`.
-- Latest alias: `BiByte-latest.jar`.
+- JAR: `BitByte-{{VERSION}}.jar` (universal, multiplataforma).
+- Latest alias: `BitByte-latest.jar`.
 - Checksums: `SHA256SUMS.txt`.
-- Windows: `win/*` quando gerado em host Windows.
-- macOS: `mac/*` quando gerado em host macOS.
-- Debian: `deb/*` quando gerado em host Linux.
+- Windows: `win-amd64/` (app-image auto-contido) quando gerado em host Windows.
+- macOS: `mac-amd64/` ou `mac-arm64/` quando gerado em host macOS.
+- Linux: `linux-amd64/` ou `linux-arm64/` quando gerado em host Linux.
 
 ## Como usar
 
-- Java: `java -jar BiByte-{{VERSION}}.jar`.
-- Windows MSI/EXE auto-contidos: instalar ou rodar.
+- Java instalado: `java -jar BitByte-{{VERSION}}.jar`.
+- Windows (auto-contido): executar `BitByte.exe` da pasta `win-amd64/BitByte/`.
+- Linux DEB: `sudo dpkg -i BitByte-{{VERSION}}-debian-*.deb`.

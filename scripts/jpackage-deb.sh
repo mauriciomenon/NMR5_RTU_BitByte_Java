@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Debian/Ubuntu DEB packaging using jpackage.
-# Usage: APP_NAME=BiByte VERSION=<version> JAR_DIR=build/libs MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<version>.jar DEST=build/native/deb ICON=process-icon1.png PACKAGE_NAME=bibyte bash scripts/jpackage-deb.sh
+# Usage: APP_NAME=BitByte VERSION=<version> JAR_DIR=build/libs MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BitByte-<version>.jar DEST=build/native/deb ICON=process-icon1.png PACKAGE_NAME=BitByte bash scripts/jpackage-deb.sh
 
 source "$(dirname "$0")/jpackage-unix-common.sh"
 resolve_package_metadata

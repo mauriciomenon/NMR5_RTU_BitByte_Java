@@ -1,84 +1,96 @@
 # Release Distribution Guide
 
-## Overview
+## Visão Geral
 
-Release artifacts for BiByte are large (43+ MiB with embedded JRE) and are **not stored in this repository** for performance reasons.
+Release artifacts para BitByte são gerados localmente por host (cada SO gera seu formato) e publicados no GitHub Releases. Não são commitados no repositório.
 
-## Building Release Artifacts
+## Pré-requisitos
 
-### Prerequisites
-- Java 25 JDK
-- Gradle 9.2.0+
-- jpackage and jlink tools
+- JDK 25 (Temurin, Zulu ou Oracle)
+- Gradle Wrapper (incluído no repo — sem Gradle global necessário)
 
-### Build Steps
+## Build de Artefatos
 
 ```bash
-# Build the project
-gradle clean build
+# Build + testes
+./gradlew clean build
 
-# Generate distribution packages
-gradle packageMacDmg                # macOS host: creates DMG in build/native/mac
-gradle packageDeb                   # Linux host: creates DEB in build/native/deb
-gradle packageWinExe                # Windows host: creates EXE in build/native/win/exe
-gradle packageWinMsi                # Windows host: creates MSI in build/native/win/msi
+# Gerar release local (JAR + pacote do host)
+./gradlew prepareRelease
 ```
 
-### Output Locations
-
-- **JAR files**: `build/libs/BiByte-*.jar`
-- **Latest JAR alias**: `build/release/BiByte-latest.jar`
-- **Checksums**: `build/release/<version>/SHA256SUMS.txt`
-- **macOS**: `build/native/mac/BiByte-*-macos-*.dmg`
-- **Windows**: `build/native/win/exe/BiByte-*-windows-*.exe` and `build/native/win/msi/BiByte-*-windows-*.msi`
-- **Linux**: `build/native/deb/BiByte-*-debian-*.deb`
-
-`prepareRelease` collects the JAR and the native package for the current host.
-Run it on each target host when preparing multi-platform release assets.
-
-## Distribution Strategy
-
-### For GitHub Releases
-1. Use GitHub's **Releases** feature to attach built artifacts
-2. Do NOT commit distribution files to the repository
-3. Upload artifacts via the GitHub UI or using `gh release upload`
-
-### For Automated CI/CD
-Use `.github/workflows/publish-release.yml` workflow to:
-1. Build artifacts automatically on tag push
-2. Create GitHub Release
-3. Upload artifacts directly to release
-
-## .gitignore Rationale
-
-The `build/release/` directory and generated build artifacts are ignored because:
-- **Large file overhead**: macOS bundle is 174 files, 43+ MiB
-- **Slow clone/fetch**: Unnecessary for development
-- **Git push timeouts**: HTTP 408 errors on large pushes
-- **Duplication**: Built locally on each machine as needed
-
-## Manual Release Publishing
-
-To publish a release manually:
+### Empacotamento por Plataforma
 
 ```bash
-# 1. Build locally
-gradle clean prepareRelease
+# Windows (requer WiX para EXE/MSI)
+./gradlew packageWinExe           # build/native/win/amd64/exe/
+./gradlew packageWinMsi           # build/native/win/amd64/msi/
+./gradlew packageWinSlimAll       # build/native/win/amd64/slim/ (Launch4j + JRE portátil)
 
-# 2a. Create GitHub release (using gh CLI)
-gh release create v7.0.0 build/release/7.0.0/BiByte-7.0.0.jar build/release/BiByte-latest.jar \
-  --title "Version 7.0.0" \
-  --notes "Release notes here"
+# App-image Windows (sem WiX, auto-contido)
+jpackage --type app-image --name BitByte --app-version 7.0.2 \
+  --input build/libs --main-jar BitByte-7.0.2.jar --main-class bitbyte.MyJFrame \
+  --icon process-icon1.ico --dest build/native/win/amd64/app-image/
 
-# 2b. Or upload to existing release instead
-gh release upload v7.0.0 build/release/BiByte-latest.jar build/release/7.0.0/*
+# macOS
+./gradlew packageMacDmg           # build/native/mac/<arch>/
+
+# Linux
+./gradlew packageDeb              # build/native/linux/<arch>/deb/
 ```
 
-## Automating with GitHub Actions
+### Saídas
 
-The repository includes a reusable workflow that:
-1. Builds all distribution packages
-2. Creates/updates GitHub Release
-3. Uploads artifacts automatically
+| Artefato | Caminho |
+|----------|---------|
+| JAR | `build/libs/BitByte-<version>.jar` |
+| Latest JAR | `build/release/BitByte-latest.jar` |
+| Checksums | `build/release/<version>/SHA256SUMS.txt` |
+| Windows | `build/native/win/<arch>/app-image/BitByte/BitByte.exe` |
+| macOS | `build/native/mac/<arch>/*.dmg` |
+| Linux | `build/native/linux/<arch>/deb/*.deb` |
 
-Trigger by pushing a tag: `git tag v7.0.0 && git push origin v7.0.0`
+## Estrutura de Release
+
+```
+build/release/<version>/
+├── BitByte-<version>.jar          # universal
+├── BitByte-latest.jar             # alias (symlink no CI)
+├── win-amd64/                     # quando gerado em host Windows
+├── mac-amd64/ ou mac-arm64/       # quando gerado em host macOS
+├── linux-amd64/ ou linux-arm64/   # quando gerado em host Linux
+├── RELEASE-NOTES.md
+└── SHA256SUMS.txt
+```
+
+## Distribuição via GitHub
+
+### Manual (gh CLI)
+
+```bash
+# Build + coleta
+./gradlew clean prepareRelease
+
+# Publicar release
+gh release create v<version> build/release/BitByte-latest.jar build/release/<version>/* \
+  --title "BitByte <version>" \
+  --notes-file build/release/<version>/RELEASE-NOTES.md
+```
+
+### Automática (GitHub Actions)
+
+Basta criar a tag:
+
+```bash
+git tag -a v<version> -m "v<version>: release notes"
+git push origin v<version>
+```
+
+O workflow `release-build.yml` compila, coleta e publica automaticamente.
+
+## Rationale
+
+Arquivos de build/release não são commitados porque:
+- Tamanho grande (app-image Windows ~124MB)
+- Lento clone/fetch
+- Gerado localmente por cada host conforme necessário

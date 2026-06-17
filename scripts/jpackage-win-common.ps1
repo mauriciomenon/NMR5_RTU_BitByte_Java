@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 
-function Invoke-BiBytePackageValidator($Mode, $Type, $IconExtension) {
+function Invoke-BitBytePackageValidator($Mode, $Type, $IconExtension) {
   $validator = Join-Path $PSScriptRoot 'ValidatePackageEnv.java'
   if (-not (Test-Path -LiteralPath $validator -PathType Leaf)) {
     throw "Packaging validator not found: $validator"
@@ -11,7 +11,7 @@ function Invoke-BiBytePackageValidator($Mode, $Type, $IconExtension) {
   }
 }
 
-function Get-BiByteWinPackageConfig($Extension) {
+function Get-BitByteWinPackageConfig($Extension) {
   if ($Extension -notin @('exe', 'msi')) {
     throw "Unsupported package extension: $Extension"
   }
@@ -29,7 +29,7 @@ function Get-BiByteWinPackageConfig($Extension) {
     throw 'Missing package metadata. Run through Gradle or set APP_NAME, VERSION, MAIN_CLASS, JAR_DIR, MAIN_JAR, ICON, and DEST.'
   }
 
-  Invoke-BiBytePackageValidator 'jpackage' $Extension 'ico'
+  Invoke-BitBytePackageValidator 'jpackage' $Extension 'ico'
 
   [pscustomobject]@{
     Version = $version
@@ -44,8 +44,8 @@ function Get-BiByteWinPackageConfig($Extension) {
   }
 }
 
-function Invoke-BiByteWinJPackage($Type) {
-  $config = Get-BiByteWinPackageConfig $Type
+function Invoke-BitByteWinJPackage($Type) {
+  $config = Get-BitByteWinPackageConfig $Type
   New-Item -ItemType Directory -Force -Path $config.Dest | Out-Null
 
   $jarPath = Join-Path $config.JarDir $config.MainJar

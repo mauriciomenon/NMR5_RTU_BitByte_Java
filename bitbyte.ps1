@@ -1,12 +1,12 @@
-# BiByte Launcher — Windows PowerShell
+# BitByte Launcher — Windows PowerShell
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$JarFile = Join-Path $ScriptDir "build\libs\BiByte-7.0.0.jar"
+$JarFile = Join-Path $ScriptDir "build\libs\BitByte-7.0.0.jar"
 
 # Detect JAR if version changed
 if (-not (Test-Path $JarFile)) {
-    $JarFile = Get-ChildItem (Join-Path $ScriptDir "build\libs\BiByte-*.jar") |
+    $JarFile = Get-ChildItem (Join-Path $ScriptDir "build\libs\BitByte-*.jar") |
         Sort-Object Name | Select-Object -Last 1 -ExpandProperty FullName
 }
 

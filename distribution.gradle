@@ -2,7 +2,7 @@
 apply from: 'distribution-utils.gradle'
 apply from: 'release-notes.gradle'
 
-def appName = 'BiByte'
+def appName = 'BitByte'
 def mainClassFqn = providers.gradleProperty('mainClassFqn')
 def appVersion = providers.gradleProperty('projVersion')
 def jarFile = { "${appName}-${appVersion.get()}.jar" }
@@ -186,13 +186,13 @@ tasks.register('collectReleaseArtifacts', Sync) {
 
 tasks.register('aliasLatestJar') {
     group = 'distribution'
-    description = 'Update build/release/BiByte-latest.jar when the current version is newest.'
+    description = 'Update build/release/BitByte-latest.jar when the current version is newest.'
     dependsOn(tasks.named('collectReleaseArtifacts'))
     inputs.file(builtJarFile)
-    outputs.file(releaseRootDir.map { new File(it.asFile, 'BiByte-latest.jar') })
+    outputs.file(releaseRootDir.map { new File(it.asFile, 'BitByte-latest.jar') })
     doLast {
         def releaseRoot = releaseRootDir.get().asFile
-        def latestAlias = new File(releaseRoot, 'BiByte-latest.jar')
+        def latestAlias = new File(releaseRoot, 'BitByte-latest.jar')
         def knownVersions = releaseRoot.listFiles()?.findAll { it.directory }?.collect { it.name } ?: []
         def currentVersion = appVersion.get()
         def newestKnownVersion = knownVersions ? knownVersions.max { a, b -> compareVersions(a, b) } : currentVersion
@@ -251,7 +251,7 @@ tasks.register('generateReleaseChecksums') {
 // Collect local release assets into build/release/<version>
 tasks.register('prepareRelease') {
     group = 'distribution'
-    description = 'Collect JAR and native packages into build/release/<version> with BiByte-latest.jar copy.'
+    description = 'Collect JAR and native packages into build/release/<version> with BitByte-latest.jar copy.'
     dependsOn(tasks.named('aliasLatestJar'))
     dependsOn(tasks.named('generateReleaseChecksums'))
     dependsOn(tasks.named('generateReleaseNotes'))

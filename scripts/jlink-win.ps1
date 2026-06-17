@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 
 if (-not $env:JAVA_HOME) { Write-Error "JAVA_HOME not set" }
 
-function Assert-BiByteJLinkDest($Value) {
+function Assert-BitByteJLinkDest($Value) {
   if ([string]::IsNullOrWhiteSpace($Value)) {
     throw 'DEST must be a non-root output directory'
   }
@@ -30,7 +30,7 @@ $JMODS = Join-Path $env:JAVA_HOME 'jmods'
 if (-not (Test-Path $JMODS)) { Write-Error "jmods not found at $JMODS" }
 
 $DEST = if ($env:DEST) { $env:DEST } else { 'build\\native\\win\\slim\\jre' }
-Assert-BiByteJLinkDest $DEST
+Assert-BitByteJLinkDest $DEST
 if (Test-Path $DEST) {
   throw "DEST already exists; remove it or choose another DEST: $DEST"
 }

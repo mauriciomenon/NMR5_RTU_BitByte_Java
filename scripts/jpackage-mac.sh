@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # macOS DMG packaging using jpackage.
-# Usage: APP_NAME=BiByte VERSION=<version> JAR_DIR=build/libs MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BiByte-<version>.jar DEST=build/native/mac ICON=process-icon1.icns bash scripts/jpackage-mac.sh
+# Usage: APP_NAME=BitByte VERSION=<version> JAR_DIR=build/libs MAIN_CLASS=bitbyte.MyJFrame MAIN_JAR=BitByte-<version>.jar DEST=build/native/mac ICON=process-icon1.icns bash scripts/jpackage-mac.sh
 
 source "$(dirname "$0")/jpackage-unix-common.sh"
 resolve_package_metadata

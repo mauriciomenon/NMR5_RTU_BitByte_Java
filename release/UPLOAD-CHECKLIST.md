@@ -1,18 +1,40 @@
-BiByte – Checklist de Publicação Manual
+# BitByte — Checklist de Publicação Manual
 
-1) Gere os artefatos locais
-- Jar: `gradle build` (gera `build/libs/BiByte-<versao>.jar`)
-- Windows:
-  - Auto‑contido: `gradle packageWinExe` ou `gradle packageWinMsi` (gera `out/win/*`)
-  - Slim (com JRE portátil): `gradle packageWinSlimAll` (gera `out/win/*.exe` + `out/win/jre/`)
-- macOS: `gradle packageMacDmg` (gera `out/mac/*.dmg`)
-- Debian: `gradle packageDeb` (gera `out/deb/*.deb`)
+## 1. Gerar artefatos
 
-2) Colete para upload
-- `gradle prepareRelease -PreleaseVersion=<versao>` → agrupa itens em `release/<versao>/` e cria `BiByte-latest.jar`
+```bash
+./gradlew clean build                    # JAR em build/libs/
+```
 
-3) Crie o Release no GitHub (UI)
-- Título: `BiByte <versao>`
-- Anexe arquivos de `release/<versao>/`
-- Use `RELEASE-NOTES-TEMPLATE.md` como base para notas
+### Empacotamento por plataforma (opcional)
 
+| Plataforma | Comando | Saída |
+|------------|---------|-------|
+| Windows app-image | `jpackage --type app-image ...` | `build/native/win/amd64/app-image/BitByte/` |
+| Windows MSI/EXE | `./gradlew packageWinMsi` / `packageWinExe` | `build/native/win/amd64/msi/` ou `exe/` |
+| Windows slim | `./gradlew packageWinSlimAll` | `build/native/win/amd64/slim/` |
+| macOS DMG | `./gradlew packageMacDmg` | `build/native/mac/<arch>/` |
+| Debian DEB | `./gradlew packageDeb` | `build/native/linux/<arch>/deb/` |
+
+## 2. Coletar para upload
+
+```bash
+./gradlew prepareRelease               # build/release/<version>/
+```
+
+## 3. Criar Release no GitHub
+
+```bash
+gh release create v<version> \
+  build/release/BitByte-latest.jar \
+  build/release/<version>/* \
+  --title "BitByte <version>"
+```
+
+## 4. Verificar
+
+- [ ] JAR anexado: `BitByte-latest.jar`
+- [ ] JAR versionado: `BitByte-<version>.jar`
+- [ ] Pacotes nativos anexados (se gerados)
+- [ ] Checksums: `SHA256SUMS.txt`
+- [ ] Release notes visíveis

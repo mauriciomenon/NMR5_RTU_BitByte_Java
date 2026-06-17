@@ -4,4 +4,4 @@
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot 'jpackage-win-common.ps1')
-Invoke-BiByteWinJPackage 'exe'
+Invoke-BitByteWinJPackage 'exe'

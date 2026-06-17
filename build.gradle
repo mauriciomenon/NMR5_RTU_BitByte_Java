@@ -3,7 +3,7 @@ plugins {
     id 'application'
 }
 
-group = 'br.com.bibyte'
+group = 'br.com.bitbyte'
 version = providers.gradleProperty('projVersion').get()
 def appMainClass = providers.gradleProperty('mainClassFqn').get()
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# BiByte Launcher — Linux/macOS/WSLg
+# BitByte Launcher — Linux/macOS/WSLg
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-JAR_FILE="${SCRIPT_DIR}/build/libs/BiByte-7.0.0.jar"
+JAR_FILE="${SCRIPT_DIR}/build/libs/BitByte-7.0.0.jar"
 
 # Detect JAR if version changed
 if [ ! -f "$JAR_FILE" ]; then
-    JAR_FILE=$(ls "${SCRIPT_DIR}/build/libs/BiByte-"*.jar 2>/dev/null | sort -V | tail -1)
+    JAR_FILE=$(ls "${SCRIPT_DIR}/build/libs/BitByte-"*.jar 2>/dev/null | sort -V | tail -1)
 fi
 
 if [ -z "$JAR_FILE" ] || [ ! -f "$JAR_FILE" ]; then
