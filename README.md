@@ -175,5 +175,7 @@ Apos o primeiro build (que baixa dependencias JUnit):
 - **ASCII only**: nenhum caractere acentuado, cedilha ou especial em arquivos tracked.
 - **Branch lock**: sempre verificar e perguntar em que branch esta antes de trabalhar. NAO mudar de branch a menos que solicitado.
 - **Artifacts de build nunca commitados**: `build/`, `dist/`, `release/` estao em `.gitignore`.
+- **Produtos vs temporarios**: apos build, PRODUTOS gerados (JAR, EXE, zip, deb) devem ser MOVIDOS para destino adequado (`build/release/<version>/`) e SUBIDOS ao GitHub release. Clean aplica-se APENAS a temporarios (classes, tmp, test-results). NUNCA apagar produtos.
+- **Pos-build obrigatorio**: apos gerar produtos, verificar que estao no destino correto ANTES de qualquer clean.
 - **MDs oficiais**: apenas `README.md` e `RELEASE-NOTES-*.md` no root. Outros MDs so com solicitacao.
 - **Config de ferramentas/IA**: pastas e arquivos comecando com `.` (exceto `.git*`, `.github/`) nao tracked.
