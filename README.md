@@ -112,6 +112,19 @@ git push origin v7.0.2
 # ? GitHub Actions compila, publica e anexa artefatos automaticamente
 ```
 
+## Builds Legados (JDK 8)
+
+A pasta `release/compilacao/` contem builds compilados com JDK 8 para
+garantia de compatibilidade com instalacoes antigas de Java.
+
+| Arquivo | Build | Uso |
+---------|-------|-----|
+| `BiByte-ant-compilacao-20260424-1646.jar` | Apache Ant + JDK 8 | Referencia -- rodar com `java -jar` em PCs com JDK 8 |
+| `BiByte-gradle-compilacao-20260424-1646.jar` | Gradle + JDK 8 | Referencia -- rodar com `java -jar` em PCs com JDK 8 |
+
+Estes JARs **nao sao** a versao atual. Use-os apenas se o JAR da
+release mais recente falhar em instalacoes legadas.
+
 ---
 
 ## Releases CI (GitHub Actions)
