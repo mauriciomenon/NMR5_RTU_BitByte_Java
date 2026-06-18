@@ -17,10 +17,11 @@
 *.tar.gz
 *.rar
 
-# JARs (allow gradle-wrapper.jar)
+# JARs (allow gradle-wrapper.jar and release/compilacao backups)
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
 !gradle-wrapper.jar
+!release/compilacao/*.jar
 
 # ZIPs (allow gradle-wrapper distributions)
 *.zip
@@ -54,5 +55,5 @@ out/
 # CI/AI touch files
 .ci-touch
 
-# Legacy build artifacts
+# Legacy build artifacts (JARs above are already un-ignored)
 release/compilacao/
