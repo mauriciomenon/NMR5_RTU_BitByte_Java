@@ -173,8 +173,7 @@ Apos o primeiro build (que baixa dependencias JUnit):
 ## Regras do Repositorio
 
 - **ASCII only**: nenhum caractere acentuado, cedilha ou especial em arquivos tracked.
-- **Build limpo obrigatorio**: apos qualquer `./gradlew build`, rodar `./gradlew clean` antes de commitar.
+- **Branch lock**: sempre verificar e perguntar em que branch esta antes de trabalhar. NAO mudar de branch a menos que solicitado.
 - **Artifacts de build nunca commitados**: `build/`, `dist/`, `release/` estao em `.gitignore`.
 - **MDs oficiais**: apenas `README.md` e `RELEASE-NOTES-*.md` no root. Outros MDs so com solicitacao.
-- **Config de ferramentas/IA**: pastas e arquivos comecando com `.` (exceto `.git*`, `.github/`, `.ci-touch`) nao tracked.
-- **Pos-build**: ao gerar executavel ou pacote nativo, mover imediatamente para `build/release/<version>/` e executar `./gradlew clean`.
+- **Config de ferramentas/IA**: pastas e arquivos comecando com `.` (exceto `.git*`, `.github/`) nao tracked.
