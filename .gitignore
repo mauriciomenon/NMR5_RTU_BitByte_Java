@@ -46,4 +46,13 @@ out/
 .claude/
 .aider*
 .copilot/
-.aider*
+
+# Environment and secrets
+.env
+.env.*
+
+# CI/AI touch files
+.ci-touch
+
+# Legacy build artifacts
+release/compilacao/
