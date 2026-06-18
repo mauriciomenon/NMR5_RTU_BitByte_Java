@@ -1,6 +1,6 @@
 # BitByte Conversor
 
-[![Latest Release](https://img.shields.io/github/v/release/mauriciomenon/BitByte_java?display_name=release)](https://github.com/mauriciomenon/BitByte_java/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/mauriciomenon/BiByte_java?display_name=release)](https://github.com/mauriciomenon/BiByte_java/releases/latest)
 ![Builds](https://img.shields.io/badge/builds-local%20%2B%20on-demand-blue)
 
 BitByte e uma ferramenta desktop em Java para engenheiros de automacao e controle que trabalham com sistemas SCADA (IEC-870-5). Converte valores entre os formatos "BitByte" e "PTNO" e oferece tabelas de consulta rapida (UTRs e codigos de cores de cabos).
