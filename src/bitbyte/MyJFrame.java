@@ -49,10 +49,10 @@ public class MyJFrame extends javax.swing.JFrame {
         setBackground(new java.awt.Color(255, 255, 255));
 
         jLabel4.setFont(new java.awt.Font("Tahoma", 0, 10)); // NOI18N
-        jLabel4.setText("Sugestões/erros: Menon");
+        jLabel4.setText("Sugestoes/erros: Menon");
 
         jLabel7.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
-        jLabel7.setText("Conversão de Pontos Digitais SCADA ");
+        jLabel7.setText("Conversao de Pontos Digitais SCADA ");
 
         jLabel8.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         jLabel8.setText("IEC-870-5 SDRM");
@@ -143,9 +143,9 @@ public class MyJFrame extends javax.swing.JFrame {
         jPanel2.setBackground(new java.awt.Color(204, 204, 204));
 
         jLabel5.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
-        jLabel5.setText("Localização Física, Lógica e Código SOM");
+        jLabel5.setText("Localizacao Fisica, Logica e Codigo SOM");
 
-        ShowUTR1.setText("Localização das UTRs");
+        ShowUTR1.setText("Localizacao das UTRs");
         ShowUTR1.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 ShowUTR1ActionPerformed(evt);
@@ -153,9 +153,9 @@ public class MyJFrame extends javax.swing.JFrame {
         });
 
         jLabel9.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
-        jLabel9.setText("Código de cores dos fios das UTRs (Preto e Branco, Coloridos, 8 ou 9 fios)");
+        jLabel9.setText("Codigo de cores dos fios das UTRs (Preto e Branco, Coloridos, 8 ou 9 fios)");
 
-        jButton_show_CColor.setText("Código e Cores dos Cabos de UTRs");
+        jButton_show_CColor.setText("Codigo e Cores dos Cabos de UTRs");
         jButton_show_CColor.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton_show_CColorActionPerformed(evt);
@@ -235,7 +235,7 @@ public class MyJFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void ShowUTR1ActionPerformed(java.awt.event.ActionEvent evt) {
-        showTable("Tabela de Localização das Remotas (UTR)", new TableRTU());
+        showTable("Tabela de Localizacao das Remotas (UTR)", new TableRTU());
     }
 
     private void jButton_show_CColorActionPerformed(java.awt.event.ActionEvent evt) {

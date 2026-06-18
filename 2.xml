@@ -22,13 +22,13 @@
   <versionInfo>
     <fileVersion>7.0.0.1</fileVersion>
     <txtFileVersion>7.0.0.1</txtFileVersion>
-    <fileDescription>Ferramenta de auxílio na manutenção das UTRs</fileDescription>
+    <fileDescription>Ferramenta de auxilio na manutencao das UTRs</fileDescription>
     <copyright>SMME.DT</copyright>
     <productVersion>7.0.0.1</productVersion>
     <txtProductVersion>7.0.0.1</txtProductVersion>
-    <productName>Ferramenta de auxílio na manutenção das UTRs</productName>
+    <productName>Ferramenta de auxilio na manutencao das UTRs</productName>
     <companyName>Itaipu Binacional</companyName>
-    <internalName>Ferramenta de auxílio na manutenção das UTRs</internalName>
+    <internalName>Ferramenta de auxilio na manutencao das UTRs</internalName>
     <originalFilename>bitbyte.exe</originalFilename>
   </versionInfo>
 </launch4jConfig>

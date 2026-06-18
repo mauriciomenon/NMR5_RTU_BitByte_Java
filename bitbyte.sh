@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BitByte Launcher — Linux/macOS/WSLg
+# BitByte Launcher -- Linux/macOS/WSLg
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -2,7 +2,7 @@
 
 ## Highlights
 
-- Conversões BitByte/PTNO estáveis.
+- Conversoes BitByte/PTNO estaveis.
 - Empacotamento: JAR universal, app-image auto-contido, DEB.
 
 ## Artefatos

@@ -1,13 +1,13 @@
 # Release Distribution Guide
 
-## Visão Geral
+## Visao Geral
 
-Release artifacts para BitByte são gerados localmente por host (cada SO gera seu formato) e publicados no GitHub Releases. Não são commitados no repositório.
+Release artifacts para BitByte sao gerados localmente por host (cada SO gera seu formato) e publicados no GitHub Releases. Nao sao commitados no repositorio.
 
-## Pré-requisitos
+## Pre-requisitos
 
 - JDK 25 (Temurin, Zulu ou Oracle)
-- Gradle Wrapper (incluído no repo — sem Gradle global necessário)
+- Gradle Wrapper (incluido no repo -- sem Gradle global necessario)
 
 ## Build de Artefatos
 
@@ -25,7 +25,7 @@ Release artifacts para BitByte são gerados localmente por host (cada SO gera se
 # Windows (requer WiX para EXE/MSI)
 ./gradlew packageWinExe           # build/native/win/amd64/exe/
 ./gradlew packageWinMsi           # build/native/win/amd64/msi/
-./gradlew packageWinSlimAll       # build/native/win/amd64/slim/ (Launch4j + JRE portátil)
+./gradlew packageWinSlimAll       # build/native/win/amd64/slim/ (Launch4j + JRE portatil)
 
 # App-image Windows (sem WiX, auto-contido)
 jpackage --type app-image --name BitByte --app-version 7.0.2 \
@@ -39,7 +39,7 @@ jpackage --type app-image --name BitByte --app-version 7.0.2 \
 ./gradlew packageDeb              # build/native/linux/<arch>/deb/
 ```
 
-### Saídas
+### Saidas
 
 | Artefato | Caminho |
 |----------|---------|
@@ -54,16 +54,16 @@ jpackage --type app-image --name BitByte --app-version 7.0.2 \
 
 ```
 build/release/<version>/
-├── BitByte-<version>.jar          # universal
-├── BitByte-latest.jar             # alias (symlink no CI)
-├── win-amd64/                     # quando gerado em host Windows
-├── mac-amd64/ ou mac-arm64/       # quando gerado em host macOS
-├── linux-amd64/ ou linux-arm64/   # quando gerado em host Linux
-├── RELEASE-NOTES.md
-└── SHA256SUMS.txt
++-- BitByte-<version>.jar          # universal
++-- BitByte-latest.jar             # alias (symlink no CI)
++-- win-amd64/                     # quando gerado em host Windows
++-- mac-amd64/ ou mac-arm64/       # quando gerado em host macOS
++-- linux-amd64/ ou linux-arm64/   # quando gerado em host Linux
++-- RELEASE-NOTES.md
++-- SHA256SUMS.txt
 ```
 
-## Distribuição via GitHub
+## Distribuicao via GitHub
 
 ### Manual (gh CLI)
 
@@ -77,7 +77,7 @@ gh release create v<version> build/release/BitByte-latest.jar build/release/<ver
   --notes-file build/release/<version>/RELEASE-NOTES.md
 ```
 
-### Automática (GitHub Actions)
+### Automatica (GitHub Actions)
 
 Basta criar a tag:
 
@@ -90,7 +90,7 @@ O workflow `release-build.yml` compila, coleta e publica automaticamente.
 
 ## Rationale
 
-Arquivos de build/release não são commitados porque:
+Arquivos de build/release nao sao commitados porque:
 - Tamanho grande (app-image Windows ~124MB)
 - Lento clone/fetch
-- Gerado localmente por cada host conforme necessário
+- Gerado localmente por cada host conforme necessario

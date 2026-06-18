@@ -1,4 +1,4 @@
-# BitByte — Checklist de Publicação Manual
+# BitByte -- Checklist de Publicacao Manual
 
 ## 1. Gerar artefatos
 
@@ -8,7 +8,7 @@
 
 ### Empacotamento por plataforma (opcional)
 
-| Plataforma | Comando | Saída |
+| Plataforma | Comando | Saida |
 |------------|---------|-------|
 | Windows app-image | `jpackage --type app-image ...` | `build/native/win/amd64/app-image/BitByte/` |
 | Windows MSI/EXE | `./gradlew packageWinMsi` / `packageWinExe` | `build/native/win/amd64/msi/` ou `exe/` |
@@ -37,4 +37,4 @@ gh release create v<version> \
 - [ ] JAR versionado: `BitByte-<version>.jar`
 - [ ] Pacotes nativos anexados (se gerados)
 - [ ] Checksums: `SHA256SUMS.txt`
-- [ ] Release notes visíveis
+- [ ] Release notes visiveis

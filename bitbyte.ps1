@@ -1,4 +1,4 @@
-# BitByte Launcher — Windows PowerShell
+# BitByte Launcher -- Windows PowerShell
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path

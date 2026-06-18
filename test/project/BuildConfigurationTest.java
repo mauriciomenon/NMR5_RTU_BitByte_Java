@@ -73,7 +73,7 @@ public class BuildConfigurationTest {
         String gradleBuild = readProjectFile("build.gradle");
         String antBuild = readProjectFile("build.xml");
 
-        assertTrue(readme.contains("`Bitbyte/` é um snapshot legado fora do build ativo. NÃO usar como fonte."));
+        assertTrue(readme.contains("`Bitbyte/` e um snapshot legado fora do build ativo. NAO usar como fonte."));
         assertFalse(gradleBuild.contains("Bitbyte/src"));
         assertTrue(antBuild.contains("<property name=\"src.dir\" value=\"src\"/>"));
     }

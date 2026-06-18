@@ -48,15 +48,15 @@ public class MeuListener implements ActionListener {
                 break;
             case BITBYTE_TO_PTNO:
                 convert(Calculos.calcula_2(inputField.getText()),
-                    "Por favor, preencha o campo Bit/Byte com um número válido.");
+                    "Por favor, preencha o campo Bit/Byte com um numero valido.");
                 break;
             case PTNO_TO_BITBYTE:
                 convert(Calculos.calcula_1(inputField.getText()),
-                    "Por favor, preencha o campo PTNO com um número válido.");
+                    "Por favor, preencha o campo PTNO com um numero valido.");
                 break;
             default:
                 outputField.setText("");
-                errorLabel.setText("Este botão ainda não foi configurado.");
+                errorLabel.setText("Este botao ainda nao foi configurado.");
                 break;
         }
     }

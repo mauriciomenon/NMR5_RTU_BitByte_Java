@@ -36,3 +36,14 @@ release/
 .gradle/
 out/
 .vscode/
+
+# Tool/AI config (keep only .github for CI)
+.codacy/
+.idea/
+*.iml
+*.code-workspace
+.cursor/
+.claude/
+.aider*
+.copilot/
+.aider*

@@ -29,7 +29,7 @@ public class MeuListenerTest {
         MeuListener l = new MeuListener("btPTNO", in, out, err);
         l.actionPerformed((ActionEvent) null);
         assertEquals("", out.getText());
-        assertTrue(err.getText().toLowerCase().contains("número válido"));
+        assertTrue(err.getText().toLowerCase().contains("numero valido"));
     }
 
     @Test
@@ -74,7 +74,7 @@ public class MeuListenerTest {
         MeuListener l = new MeuListener("nope", in, out, err);
         l.actionPerformed((ActionEvent) null);
         assertEquals("", out.getText());
-        assertTrue(err.getText().toLowerCase().contains("não foi configurado"));
+        assertTrue(err.getText().toLowerCase().contains("nao foi configurado"));
     }
 
     @Test

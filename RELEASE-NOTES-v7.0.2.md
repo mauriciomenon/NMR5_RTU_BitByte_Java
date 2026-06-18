@@ -4,13 +4,13 @@ Data: 2026-06-17
 
 ## Highlights
 
-- Gradle Wrapper adicionado ao projeto — basta `./gradlew build`, sem Gradle instalado.
+- Gradle Wrapper adicionado ao projeto -- basta `./gradlew build`, sem Gradle instalado.
 - Estrutura de build reorganizada por OS e arquitetura (`build/native/<os>/<arch>/`).
 - Release organizado por plataforma (`build/release/<version>/<os>-<arch>/`).
 - App-image Windows auto-contido gerado via `jpackage --type app-image` (sem WiX).
 - Cursor fix WSLg/XWayland (`XCURSOR_THEME=breeze`).
 - Launchers: `bitbyte.sh` (Linux/macOS/WSLg) e `bitbyte.ps1` (Windows).
-- CRLF → LF normalizado em scripts shell (`.gitattributes` com `*.sh text eol=lf`).
+- CRLF ? LF normalizado em scripts shell (`.gitattributes` com `*.sh text eol=lf`).
 - CI migrada do Gradle 9.2.0 hardcoded para Gradle Wrapper (`./gradlew`).
 
 ## Artefatos
@@ -36,6 +36,6 @@ Data: 2026-06-17
 ./gradlew prepareRelease  # gerar release local
 ```
 
-## Histórico de versões anteriores
+## Historico de versoes anteriores
 
-Consulte o README.md para o histórico completo de v1.0.0 a v7.0.0.
+Consulte o README.md para o historico completo de v1.0.0 a v7.0.0.
