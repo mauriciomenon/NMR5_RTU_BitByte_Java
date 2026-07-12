@@ -1,0 +1,27 @@
+definitions:
+  caches:
+    gradle-user-home: .gradle/caches
+  steps:
+    - step: &secret-scan
+        name: Secret scan
+        image: ghcr.io/gitleaks/gitleaks:v8.30.1
+        max-time: 15
+        script:
+          - gitleaks dir . --redact --exit-code 1 --no-banner
+
+pipelines:
+  custom:
+    gradle-gate:
+      - step:
+          name: Java build and tests
+          image: gradle:9.2.0-jdk25
+          max-time: 45
+          caches:
+            - gradle-user-home
+          script:
+            - export GRADLE_USER_HOME="$BITBUCKET_CLONE_DIR/.gradle"
+            - java -version
+            - gradle --version
+            - gradle build -PjavaTarget=25 --no-daemon --no-configuration-cache --no-build-cache --stacktrace
+    secret-scan:
+      - step: *secret-scan
