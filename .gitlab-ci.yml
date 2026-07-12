@@ -22,7 +22,6 @@ gradle_gate:
     key:
       files:
         - build.gradle
-        - settings.gradle
         - gradle.properties
     paths:
       - .gradle/caches/
