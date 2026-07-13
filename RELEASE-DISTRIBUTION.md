@@ -38,6 +38,14 @@ Run it on each target host when preparing multi-platform release assets.
 
 ## Distribution Strategy
 
+### Remote Roles
+
+- `origin`: GitLab (`git@gitlab.com:mauricio.menon/bitbyte_java.git`), used for normal repository sync.
+- `gh`: GitHub (`https://github.com/mauriciomenon/BiByte_java.git`), used for GitHub Releases and GitHub Actions when GitHub is reachable.
+- `bitbucket`: Bitbucket mirror.
+- `git rev-list --left-right --count origin/main...HEAD` returning `0 0` means the local branch is synced with GitLab `origin`.
+- `HTTP 403` from GitHub, the `gh` CLI, or the `gh` remote is a GitHub account/permission failure. Do not report it as an `origin` sync failure.
+
 ### For GitHub Releases
 1. Use GitHub's **Releases** feature to attach built artifacts
 2. Do NOT commit distribution files to the repository
@@ -81,4 +89,15 @@ The repository includes a reusable workflow that:
 2. Creates/updates GitHub Release
 3. Uploads artifacts automatically
 
-Trigger by pushing a tag: `git tag v7.0.0 && git push origin v7.0.0`
+Trigger GitHub Actions by pushing the tag to the GitHub remote:
+
+```bash
+git tag v7.0.0
+git push gh refs/tags/v7.0.0
+```
+
+Push the same tag to `origin` only for GitLab sync:
+
+```bash
+git push origin refs/tags/v7.0.0
+```

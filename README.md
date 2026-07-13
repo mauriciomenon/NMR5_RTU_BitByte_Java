@@ -82,7 +82,15 @@ Após migração para Gradle (1.9.1+ até 2.0.0):
 1. Unificação de estrutura e documentação (v1.8.0).
 2. Atualizar Ant para Java 17 e validar build (v1.9.0).
 3. Introduzir Gradle (Java 17), JUnit 5 e testes (v1.9.1+).
-4. Migrar totalmente para Gradle e remover Ant (v2.0.0).
+4. Migrar fluxo principal para Gradle mantendo Ant como caminho legado compativel (v2.0.0+).
+
+## Remotes e Sync
+
+- `origin`: GitLab (`git@gitlab.com:mauricio.menon/bitbyte_java.git`), usado para sync normal do repositorio.
+- `gh`: GitHub (`https://github.com/mauriciomenon/BiByte_java.git`), usado para GitHub Releases e GitHub Actions quando GitHub estiver acessivel.
+- `bitbucket`: espelho Bitbucket.
+- `git rev-list --left-right --count origin/main...HEAD` retornando `0 0` significa que a branch local esta sincronizada com `origin` (GitLab).
+- Erro `HTTP 403` vindo do GitHub, `gh` CLI ou remote `gh` e problema de permissao/conta GitHub. Nao reportar isso como falha de sync do `origin`.
 
 ## Releases e Artefatos
 
@@ -283,7 +291,8 @@ Notas:
   - Opcional: defina a versão no build do release via tag (o workflow envia `-PprojVersion=<tag>`).
 - Criar tag anotada:
   - `git tag -a v7.0.0 -m "v7.0.0: release major"`
-  - `git push origin refs/tags/v7.0.0`
+  - `git push origin refs/tags/v7.0.0` para sync GitLab.
+  - `git push gh refs/tags/v7.0.0` para GitHub Actions/Releases quando GitHub estiver acessivel.
 - Publicação automática (GitHub Actions):
   - Para tags v1.0.x/v1.1.x → Ant/Java 8 (dist/Bitbyte.jar)
   - v1.8.x/v1.9.0 → Ant/Java 17 (dist/Bitbyte.jar)
