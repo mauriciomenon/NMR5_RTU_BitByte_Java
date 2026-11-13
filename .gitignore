@@ -57,3 +57,6 @@ out/
 
 # Legacy build artifacts (JARs above are already un-ignored)
 release/compilacao/
+
+# Runtime installers shipped for end users (see runtimes/README.md)
+!runtimes/**/*.tar.gz

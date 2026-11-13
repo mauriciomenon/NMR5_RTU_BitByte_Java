@@ -55,7 +55,7 @@ function Invoke-BitByteWinJPackage($Type) {
   New-Item -ItemType Directory -Force -Path $workDir | Out-Null
 
   $jpackage = Get-Command jpackage -ErrorAction Stop
-  $args = @(
+  $jpackageArgs = @(
     '--type', $Type,
     '--name', $config.AppName,
     '--app-version', $config.Version,
@@ -69,7 +69,7 @@ function Invoke-BitByteWinJPackage($Type) {
     if (-not (Test-Path -LiteralPath $config.Icon -PathType Leaf)) {
       throw "Icon not found: $($config.Icon)"
     }
-    $args += @('--icon', $config.Icon)
+    $jpackageArgs += @('--icon', $config.Icon)
   }
 
   $final = Join-Path $config.Dest $config.FinalName
@@ -78,11 +78,13 @@ function Invoke-BitByteWinJPackage($Type) {
   }
 
   try {
-    & $jpackage.Source @args
+    & $jpackage.Source @jpackageArgs
+    if ($LASTEXITCODE -ne 0) { throw "jpackage failed with exit code $LASTEXITCODE" }
 
     $generated = Get-ChildItem -Path $workDir -Filter "*.$Type" -File | Sort-Object Name | Select-Object -Last 1
     if (-not $generated) { throw "No $($Type.ToUpper()) generated in temporary package directory: $workDir" }
-    Move-Item -Force $generated $final
+    # A FileInfo bound positionally becomes its bare Name in Windows PowerShell 5.1.
+    Move-Item -Force -LiteralPath $generated.FullName -Destination $final
   } finally {
     if (Test-Path $workDir) {
       Remove-Item -Recurse -Force $workDir

@@ -1,5 +1,6 @@
 package project;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -7,6 +8,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 public class BuildConfigurationTest {
@@ -132,6 +135,24 @@ public class BuildConfigurationTest {
         assertTrue(cableColorLauncher.contains("public static void main"));
         assertTrue(cableColorLauncher.contains("new JFrame(\"Codigo e Cores dos Cabos de UTRs\")"));
         assertTrue(cableColorLauncher.contains("frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);"));
+    }
+
+    // gradle.properties projVersion is the single source of truth for the version.
+    @Test
+    void docsMentionOnlyTheGradleVersion() throws IOException {
+        Matcher source = Pattern.compile("(?m)^projVersion=(\\d+\\.\\d+\\.\\d+)\\s*$").matcher(readProjectFile("gradle.properties"));
+        assertTrue(source.find(), "projVersion=x.y.z not found in gradle.properties");
+        String version = source.group(1);
+
+        // Current-version mentions only: artifact names and the README "Versao atual" line (not the history table).
+        Pattern mention = Pattern.compile("(?:BitByte-|Versao atual: )(\\d+\\.\\d+\\.\\d+)");
+        for (String doc : new String[] {"README.md", "RELEASE-NOTES-default.md", "RELEASE-DISTRIBUTION.md", "runtimes/README.md", "tools/sfx/README.md"}) {
+            Matcher found = mention.matcher(readProjectFile(doc));
+            while (found.find()) {
+                assertEquals(version, found.group(1), doc + " mentions '" + found.group() + "' but gradle.properties says " + version);
+            }
+        }
+        assertTrue(readProjectFile("README.md").contains("Versao atual: " + version), "README must state 'Versao atual: " + version + "'");
     }
 
     private static String readProjectFile(String path) throws IOException {

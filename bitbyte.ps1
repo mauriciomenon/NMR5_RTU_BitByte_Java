@@ -2,13 +2,11 @@
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$JarFile = Join-Path $ScriptDir "build\libs\BitByte-7.0.0.jar"
-
-# Detect JAR if version changed
-if (-not (Test-Path $JarFile)) {
-    $JarFile = Get-ChildItem (Join-Path $ScriptDir "build\libs\BitByte-*.jar") |
-        Sort-Object Name | Select-Object -Last 1 -ExpandProperty FullName
-}
+# Newest built jar (version-aware sort), so a version bump needs no edit here.
+$JarFile = Get-ChildItem (Join-Path $ScriptDir "build\libs\BitByte-*.jar") -ErrorAction SilentlyContinue |
+    Where-Object { $_.BaseName -match '^BitByte-(\d+(\.\d+)+)$' } |
+    Sort-Object { [version]($_.BaseName -replace '^BitByte-', '') } |
+    Select-Object -Last 1 -ExpandProperty FullName
 
 if (-not $JarFile -or -not (Test-Path $JarFile)) {
     Write-Host "JAR not found. Run 'gradle build' first." -ForegroundColor Red

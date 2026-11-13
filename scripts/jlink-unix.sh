@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
-# Build a portable JRE (macOS/Linux) for Launch4j/jpackage.
-# Output: build/native/<os>/jre (auto-detected)
-# Usage: JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-25.jdk/Contents/Home bash scripts/jlink-unix.sh
+# Build a minimal portable JRE (macOS/Linux) for jpackage.
+# Output: $DEST (default build/native/<os>/jre). DEST must not exist yet.
+# Usage: JAVA_HOME=/usr/lib/jvm/java-25-openjdk-amd64 bash scripts/jlink-unix.sh
 
 if [[ -z "${JAVA_HOME:-}" ]]; then
   echo "JAVA_HOME not set" >&2; exit 1
@@ -24,8 +24,8 @@ validate_jlink_dest() {
   esac
 }
 
-JMODS="$JAVA_HOME/jmods"
-[[ -d "$JMODS" ]] || { echo "jmods not found at $JMODS" >&2; exit 1; }
+JLINK="$JAVA_HOME/bin/jlink"
+[[ -x "$JLINK" ]] || { echo "jlink not found at $JLINK (JAVA_HOME must point to a JDK)" >&2; exit 1; }
 
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
 DEST="${DEST:-build/native/${OS}/jre}"
@@ -37,15 +37,19 @@ if [[ -e "${DEST}" ]]; then
 fi
 mkdir -p "$(dirname "$DEST")"
 
-MODULES="java.base,java.datatransfer,java.desktop,java.logging,java.xml,java.prefs,java.naming,jdk.unsupported"
+# Module set reported by jdeps for the app jar. No --module-path: jlink uses $JAVA_HOME/jmods when
+# present, otherwise links from the run-time image.
+MODULES="java.base,java.desktop,java.logging"
 
-jlink \
-  --module-path "$JMODS" \
+"$JLINK" \
   --add-modules "$MODULES" \
   --no-header-files \
   --no-man-pages \
   --strip-debug \
   --compress=zip-6 \
   --output "$DEST"
+
+# Debian's JDK ships detached debug info (libjvm.debuginfo ~700 MB) that jlink keeps; not needed at runtime.
+find "$DEST" -name '*.debuginfo' -delete
 
 echo "Portable JRE created at $DEST"

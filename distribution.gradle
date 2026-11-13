@@ -15,6 +15,8 @@ def hostArch = osArch in ['x86_64', 'amd64'] ? 'amd64' : (osArch in ['aarch64', 
 def packageArch = { (findProperty('packageArch') ?: hostArch).toString() }
 def scriptFile = { String name -> layout.projectDirectory.file("scripts/${name}").asFile }
 def powershellCommand = { File script -> ['powershell', '-NoProfile', '-ExecutionPolicy', 'RemoteSigned', '-File', script.path] }
+// JDK home of the Gradle toolchain (the JDK that compiled the app), so packaging never depends on JAVA_HOME/PATH.
+def toolchainJavaHome = { javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile.path }
 def requireExistingFile = { File source, String label ->
     if (!source.isFile()) {
         throw new GradleException("${label} not found: ${source}")
@@ -48,6 +50,7 @@ def configureNativePackageTask = { task, String descriptionText, destinationDir,
     task.group = 'distribution'
     task.description = descriptionText
     task.dependsOn(tasks.named('build'))
+    task.inputs.file(builtJarFile).withPropertyName("${task.name}.jar")
     task.inputs.file(script).withPropertyName("${task.name}.script")
     task.inputs.file(icon).withPropertyName("${task.name}.icon")
     task.outputs.dir(destinationDir)
@@ -97,6 +100,32 @@ tasks.register('packageDeb', Exec) {
     commandLine 'bash', packageScript.path
 }
 
+// -- Distributables for the root build shortcuts (build_<os>_<arch>): dist/<os>/<arch>/ --
+// dist/ is outside build/ so products survive a clean; these tasks always rerun when requested.
+def configureDistTask = { task, String descriptionText, String os, String nativeOs, String iconFile, File script ->
+    def destinationDir = providers.provider { layout.projectDirectory.dir("dist/${os}/${hostArch}") }
+    configureNativePackageTask(task, descriptionText, destinationDir, iconFile, script)
+    task.outputs.upToDateWhen { false }
+    task.doFirst {
+        task.environment 'JAVA_HOME', toolchainJavaHome()
+        task.environment 'WORK', layout.buildDirectory.dir("native/${nativeOs}/${hostArch}/dist").get().asFile.path
+    }
+}
+
+tasks.register('packageWinDist', Exec) {
+    def packageScript = scriptFile('package-win-dist.ps1')
+    configureDistTask(delegate, 'Build Windows single-file EXEs and zips (minimal and full runtime) into dist/w11/<arch>/.', 'w11', 'win', 'process-icon1.ico', packageScript)
+    onlyIf { isWindows }
+    commandLine powershellCommand(packageScript)
+}
+
+tasks.register('packageDebianDist', Exec) {
+    def packageScript = scriptFile('package-debian-dist.sh')
+    configureDistTask(delegate, 'Build Debian .run, zip and .deb (minimal runtime) into dist/debian/<arch>/.', 'debian', 'linux', 'process-icon1.png', packageScript)
+    onlyIf { isLinux }
+    commandLine 'bash', packageScript.path
+}
+
 // -- Portable JRE + slim EXE (Windows, Launch4j) --
 tasks.register('jlinkWin', Exec) {
     group = 'distribution'
@@ -108,7 +137,9 @@ tasks.register('jlinkWin', Exec) {
     outputs.dir(jreDir)
     doFirst {
         requireExistingFile(packageScript, 'jlinkWin script')
-        environment 'JAVA_HOME', System.getenv('JAVA_HOME')
+        // Gradle pre-creates the declared output dir (and a previous run leaves one), but jlink needs a fresh path.
+        project.delete(jreDir.get())
+        environment 'JAVA_HOME', toolchainJavaHome()
         environment 'DEST', jreDir.get().path
     }
     commandLine powershellCommand(packageScript)
@@ -156,17 +187,18 @@ tasks.register('packageWinExeSlimZip', Zip) {
 }
 
 // -- Collect release artifacts organized by OS/arch --
-tasks.register('collectReleaseArtifacts', Sync) {
+// Copy, not Sync: products already collected in build/release/<version>/ (other hosts, manual uploads) must survive.
+// WiX (packageWinExe/packageWinMsi) and Launch4j (packageWinExeSlimZip) are opt-in: request them on the
+// command line together with prepareRelease and their outputs are collected too.
+tasks.register('collectReleaseArtifacts', Copy) {
     group = 'distribution'
     description = 'Collect JAR and native packages into build/release/<version>/<os>-<arch>/.'
     dependsOn(tasks.named('build'))
-    dependsOn(tasks.named('packageWinExe'))
-    dependsOn(tasks.named('packageWinMsi'))
-    dependsOn(tasks.named('packageWinExeSlimZip'))
+    mustRunAfter(tasks.named('packageWinExe'), tasks.named('packageWinMsi'), tasks.named('packageWinExeSlimZip'))
     dependsOn(tasks.named('packageMacDmg'))
     dependsOn(tasks.named('packageDeb'))
     inputs.file(builtJarFile)
-    ['packageWinExe', 'packageWinMsi', 'packageWinExeSlimZip', 'packageMacDmg', 'packageDeb'].each { taskName ->
+    ['packageMacDmg', 'packageDeb'].each { taskName ->
         inputs.files(tasks.named(taskName).map { it.outputs.files }).optional()
     }
     into(releaseDir)

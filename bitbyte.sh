@@ -3,12 +3,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-JAR_FILE="${SCRIPT_DIR}/build/libs/BitByte-7.0.0.jar"
-
-# Detect JAR if version changed
-if [ ! -f "$JAR_FILE" ]; then
-    JAR_FILE=$(ls "${SCRIPT_DIR}/build/libs/BitByte-"*.jar 2>/dev/null | sort -V | tail -1)
-fi
+# Newest built jar (version-aware sort), so a version bump needs no edit here.
+JAR_FILE=$(printf '%s\n' "${SCRIPT_DIR}/build/libs/BitByte-"[0-9]*.jar | sort -V | tail -1)
 
 if [ -z "$JAR_FILE" ] || [ ! -f "$JAR_FILE" ]; then
     echo "JAR not found. Run 'gradle build' first."
