@@ -54,7 +54,7 @@ Notas:
 | CI: actions/checkout | v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1` | Checkout | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
 | CI: actions/setup-java | v6.2.0 `77dd5b2ce225ea11469928ac317850245a74ae78` | JDK no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
 | CI: gradle/actions/setup-gradle | v6.4.1 `8da46b539cd8fe6ab27ca75128919a18d757604c` | Gradle no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
-| CI: softprops/action-gh-release | v3.0.4 `8a0cd651e5b2365bd640854a3fa5dfc70e4875f3` | Publicar release | `release-build.yml`, `publish-release.yml` | Trocar SHA + comentario da tag |
+| CI: softprops/action-gh-release | `b4309332981a82ec1c5618f44dd2e27cc8bfbfda` | Publicar release | `release-build.yml`, `publish-release.yml` | So SHAs da allowlist do repo (Settings > Actions > General); atualizar a allowlist antes de trocar o SHA |
 
 Nao usados neste repositorio: Qt, Python, uv, PyInstaller, Nuitka, CMake, Ninja, gcc (o app e Java puro).
 
