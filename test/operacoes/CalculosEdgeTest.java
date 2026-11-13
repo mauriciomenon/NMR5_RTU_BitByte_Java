@@ -118,4 +118,68 @@ public class CalculosEdgeTest {
                 () -> assertEquals(-1, Calculos.calcula_raw(null))
         );
     }
+
+    @ParameterizedTest
+    @DisplayName("calcula_1: values just outside each PTNO range return -1")
+    @ValueSource(strings = {"2048", "9999", "11024", "14999", "16024", "24999", "25064", "35999", "36096"})
+    void testCalcula1_RangeEdgesOutside(String input) {
+        assertEquals(-1, Calculos.calcula_1(input));
+    }
+
+    @Test
+    @DisplayName("calcula_1: latch hole [36064,36087] returns -1")
+    void testCalcula1_LatchHole() {
+        for (int ptno = 36064; ptno <= 36087; ptno++) {
+            assertEquals(-1, Calculos.calcula_1(Integer.toString(ptno)), "PTNO " + ptno);
+        }
+    }
+
+    @ParameterizedTest
+    @DisplayName("calcula_2: values just outside each BitByte range return -1")
+    @ValueSource(strings = {"4095", "4096", "4607", "4728", "5631", "5752", "5807", "6999", "8193"})
+    void testCalcula2_RangeEdgesOutside(String input) {
+        assertEquals(-1, Calculos.calcula_2(input));
+    }
+
+    @Test
+    @DisplayName("calcula_2: gap [4096,4607] returns -1")
+    void testCalcula2_GapAfter2wTs() {
+        for (int bitByte = 4096; bitByte <= 4607; bitByte++) {
+            assertEquals(-1, Calculos.calcula_2(Integer.toString(bitByte)), "BitByte " + bitByte);
+        }
+    }
+
+    @Test
+    @DisplayName("block interior: slot 7 is valid, slot 8 is not")
+    void testBlockInteriorSlots() {
+        assertAll(
+                () -> assertEquals(25015, Calculos.calcula_2("4631")),
+                () -> assertEquals(4631, Calculos.calcula_1("25015")),
+                () -> assertEquals(-1, Calculos.calcula_2("4632")),
+                () -> assertEquals(36015, Calculos.calcula_2("5655")),
+                () -> assertEquals(5655, Calculos.calcula_1("36015")),
+                () -> assertEquals(-1, Calculos.calcula_2("5656"))
+        );
+    }
+
+    @ParameterizedTest
+    @DisplayName("input parsing: anything that is not an int returns -1")
+    @ValueSource(strings = {"", "   ", "2147483648", "1e3", "12.0"})
+    void testNonIntegerInputs(String input) {
+        assertAll(
+                () -> assertEquals(-1, Calculos.calcula_1(input)),
+                () -> assertEquals(-1, Calculos.calcula_2(input)),
+                () -> assertEquals(-1, Calculos.calcula_raw(input))
+        );
+    }
+
+    @Test
+    @DisplayName("input parsing: explicit plus sign is accepted")
+    void testPlusSignInput() {
+        assertAll(
+                () -> assertEquals(100, Calculos.calcula_1("+100")),
+                () -> assertEquals(10050, Calculos.calcula_2("+100")),
+                () -> assertEquals(100, Calculos.calcula_raw("+100"))
+        );
+    }
 }

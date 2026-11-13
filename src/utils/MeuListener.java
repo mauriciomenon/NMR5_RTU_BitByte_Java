@@ -13,6 +13,7 @@ public class MeuListener implements ActionListener {
     private static final String OPCODE_CLEAR_BIT = "btLimparBit";
     private static final String OPCODE_CLEAR_PTNO = "btLimparPTNO";
     private static final String OPCODE_CLEAR_ALL = "btLimparTudo";
+    static final String OUT_OF_RANGE_MESSAGE = "Valor fora das faixas conhecidas ou endereco invalido.";
 
     private final Operation operation;
     private final JTextField inputField;
@@ -71,7 +72,17 @@ public class MeuListener implements ActionListener {
             outputField.setText(String.valueOf(result));
         } else {
             outputField.setText("");
-            errorLabel.setText(invalidInputMessage);
+            errorLabel.setText(isInteger(inputField.getText()) ? OUT_OF_RANGE_MESSAGE : invalidInputMessage);
+        }
+    }
+
+    // Calculos returns -1 for both cases, so the listener tells them apart with the same parse rule.
+    private static boolean isInteger(String text) {
+        try {
+            Integer.parseInt(text.trim());
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
 

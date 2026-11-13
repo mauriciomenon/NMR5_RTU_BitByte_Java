@@ -88,4 +88,49 @@ public class MeuListenerTest {
         assertEquals("", out.getText());
         assertEquals("", err.getText());
     }
+
+    private static String errorFor(boolean bitByteToPtno, String input) {
+        JTextField in = new JTextField(input);
+        JTextField out = new JTextField("stale");
+        JLabel err = new JLabel();
+        MeuListener l = bitByteToPtno
+                ? MeuListener.bitByteToPtno(in, out, err)
+                : MeuListener.ptnoToBitByte(in, out, err);
+        l.actionPerformed((ActionEvent) null);
+        assertEquals("", out.getText());
+        return err.getText();
+    }
+
+    @Test
+    void emptyField_keepsFillInMessage() {
+        assertEquals("Por favor, preencha o campo Bit/Byte com um numero valido.", errorFor(true, ""));
+        assertEquals("Por favor, preencha o campo PTNO com um numero valido.", errorFor(false, "   "));
+        assertEquals("Por favor, preencha o campo PTNO com um numero valido.", errorFor(false, "12.0"));
+    }
+
+    @Test
+    void validNumberOutsideRanges_setsOutOfRangeMessage() {
+        String expected = "Valor fora das faixas conhecidas ou endereco invalido.";
+        assertEquals(expected, errorFor(false, "12000"));
+        assertEquals(expected, errorFor(false, " 36070 "));
+        assertEquals(expected, errorFor(true, "6999"));
+        assertEquals(expected, errorFor(true, "-5"));
+    }
+
+    @Test
+    void validNumberInInvalidSlot_setsOutOfRangeMessage() {
+        String expected = "Valor fora das faixas conhecidas ou endereco invalido.";
+        assertEquals(expected, errorFor(true, "1"));
+        assertEquals(expected, errorFor(true, "4632"));
+    }
+
+    @Test
+    void pseudoRange_keepsLegacyZeroWithoutError() {
+        JTextField in = new JTextField("7000");
+        JTextField out = new JTextField();
+        JLabel err = new JLabel();
+        MeuListener.bitByteToPtno(in, out, err).actionPerformed((ActionEvent) null);
+        assertEquals("0", out.getText());
+        assertEquals("", err.getText());
+    }
 }

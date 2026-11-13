@@ -51,6 +51,10 @@ public class MyJFrame extends javax.swing.JFrame {
         jLabel4.setFont(new java.awt.Font("Tahoma", 0, 10)); // NOI18N
         jLabel4.setText("Sugestoes/erros: Menon");
 
+        // A single space reserves the error line at pack(); an empty label has zero height and
+        // the first error message would push jLabel4 out of the packed window.
+        errorLabel.setText(" ");
+
         jLabel7.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         jLabel7.setText("Conversao de Pontos Digitais SCADA ");
 
