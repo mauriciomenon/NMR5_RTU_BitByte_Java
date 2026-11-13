@@ -243,7 +243,7 @@ public class MyJFrame extends javax.swing.JFrame {
     }
 
     private void jButton_show_CColorActionPerformed(java.awt.event.ActionEvent evt) {
-        showTable("Cores de Fios (6006DC07199E)", new TableCableColor());
+        showTable("Cores de Fios (6006-DC-7199-E R1)", new TableCableColor());
     }
 
     private void clearAllFields() {
