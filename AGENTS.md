@@ -13,8 +13,9 @@
 
 ## Build
 - Use Gradle Wrapper: ./gradlew (never global gradle)
-- JDK 25 in WSL: /usr/lib/jvm/java-25-openjdk-amd64
-- JDK 25 Windows: Temurin 25.0.5 at C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot (installed 2026-11-13 with user approval)
+- Tool versions, URLs and SHA-256: tools/versions.env (single source; a test checks README and the wrapper against it)
+- Root shortcuts download the pinned Temurin JDK into .tools/ (gitignored, never cleaned) and ignore system JDKs
+- System JDKs for ad-hoc ./gradlew runs: WSL /usr/lib/jvm/java-25-openjdk-amd64; Windows C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot
 - Launch4j: optional, only for the legacy packageWinExeSlim task (not installed)
 - Full distributables: root shortcuts build_<os>_<arch> (see README "Build rapido")
 - Version: read from gradle.properties (projVersion)

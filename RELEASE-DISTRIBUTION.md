@@ -7,9 +7,9 @@ Nao sao commitados no repositorio. Ferramentas e versoes fixadas: ver README, se
 
 ## Pre-requisitos
 
-- Windows 11: Temurin JDK 25 (`C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot` ou `JAVA_HOME`). Sem WiX, sem Launch4j.
-- Debian 13: `sudo apt install git openjdk-25-jdk zip fakeroot`.
-- Gradle Wrapper (incluido no repo -- sem Gradle global necessario).
+- Windows 11 x64: nada a instalar. O atalho baixa o Temurin JDK fixado em `tools/versions.env` para `.tools/` e confere o SHA-256.
+- Debian 13: `sudo apt install git curl zip fakeroot` (o JDK tambem vai para `.tools/`).
+- Gradle Wrapper (incluido no repo, distribuicao conferida por `distributionSha256Sum` -- sem Gradle global necessario).
 
 ## Build de todos os distribuiveis (atalhos na raiz)
 
@@ -23,7 +23,9 @@ Nao sao commitados no repositorio. Ferramentas e versoes fixadas: ver README, se
 ./build_debian_amd64.sh
 ```
 
-Cada atalho confere host/arquitetura (codigo de saida 2 se nao bater), limpa temporarios, compila, testa e empacota.
+Cada atalho confere host/arquitetura (codigo de saida 2 se nao bater), prepara as ferramentas fixadas (codigo 3 +
+comando exato se faltar algo), limpa temporarios, compila, testa e empacota. As linhas `[bootstrap]` do log registram
+caminho e versao de cada ferramenta usada.
 Existem tambem `build_w11_arm64.ps1`, `build_debian_arm64.sh` e `build_macos_arm64.sh` (nao testados).
 
 ### Saidas
@@ -81,9 +83,17 @@ No disparo manual o workflow faz checkout da tag informada.
 
 ### Manual (gh CLI) - produtos locais de dist/
 
-```bash
-# --clobber: o .deb local (runtime minimo) substitui o .deb de mesmo nome anexado pelo CI
-gh release upload --clobber v<version> dist/w11/amd64/* dist/debian/amd64/*
+O CI so compila no Linux (JAR + DEB). Os produtos do Windows e o `.run`/`.zip` do Debian sao gerados localmente e anexados:
+
+```powershell
+# 1. Windows 11 x64, na raiz do clone
+.\build_w11_amd64.ps1
+# 2. Debian amd64 pelo WSL, em um clone dentro do WSL
+wsl -d Debian -- bash -lc 'cd ~/BiByte_java && git pull && ./build_debian_amd64.sh'
+# 3. Trazer os produtos do Debian para dist\debian\amd64\ do clone Windows
+wsl -d Debian -- bash -lc 'mkdir -p /mnt/c/Users/<usuario>/git/BiByte_java/dist/debian/amd64 && cp ~/BiByte_java/dist/debian/amd64/* /mnt/c/Users/<usuario>/git/BiByte_java/dist/debian/amd64/'
+# 4. Anexar (--clobber: o .deb local, de runtime minimo, substitui o .deb de mesmo nome anexado pelo CI)
+gh release upload --clobber v<version> (Get-ChildItem dist\w11\amd64\*, dist\debian\amd64\*).FullName
 ```
 
 ## Rationale

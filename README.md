@@ -21,9 +21,12 @@ Baixar em https://github.com/mauriciomenon/BiByte_java/releases/latest. Nenhum d
 | Debian 13 amd64 | `BitByte-<versao>-debian-amd64.run` (~35 MB) | `chmod +x` e executar. Arquivo unico | Nenhum (Java minimo embutido) |
 | Debian 13 amd64 | `BitByte-<versao>-debian-amd64.deb` (~32 MB) | `sudo apt install ./BitByte-<versao>-debian-amd64.deb`, abrir pelo menu ou `/opt/bitbyte/bin/BitByte` | Nenhum (dependencias via apt) |
 | Debian 13 amd64 | `BitByte-<versao>-debian-amd64.zip` (~35 MB) | Extrair e executar `BitByte/bin/BitByte` | Nenhum |
-| Qualquer SO | `BitByte-<versao>.jar` (~26 KB) | `java -jar BitByte-<versao>.jar` | Java 25+ (ver [Runtimes](#runtimes)) |
+| Qualquer SO | `BitByte-<versao>.jar` (~26 KB) | Variante "thin": `java -jar BitByte-<versao>.jar` | Java 25+ (ver [Runtimes](#runtimes)) |
 
 Notas:
+- Variante NORMAL = `runtime-minimo` (`.exe` no Windows, `.run` no Debian): leva o Java junto, e so executar.
+  Variante THIN = o JAR: precisa de um Java 25+ instalado no sistema. O `.deb` e a variante do gerenciador de pacotes
+  (tambem leva o Java; o apt resolve as bibliotecas de sistema).
 - O `.exe` e o `.run` de arquivo unico extraem o app uma unica vez para um cache do usuario
   (`%LOCALAPPDATA%\NMR5_RTU_cache` no Windows, `~/.cache/nmr5_rtu` no Linux) e abrem direto nas proximas vezes.
   Formato descrito em `tools/sfx/README.md`.
@@ -33,24 +36,28 @@ Notas:
 
 ## Ferramentas e versoes
 
+Fonte unica das versoes, URLs de download e SHA-256 das ferramentas do build: `tools/versions.env`
+(lido por `scripts/bootstrap-tools.sh` e `scripts/bootstrap-tools.ps1`; um teste falha se este README ou o
+Gradle Wrapper divergirem do manifesto).
+
 | Ferramenta | Versao | Para que serve | Onde esta fixada | Como atualizar |
 |------------|--------|----------------|------------------|----------------|
 | Windows | 11 (x64; arm64 nao testado) | Host do build Windows | `build_w11_amd64.ps1`, `build_w11_arm64.ps1` | -- |
 | Debian | 13 "trixie" (amd64; arm64 nao testado) | Host do build Debian | `build_debian_amd64.sh`, `build_debian_arm64.sh` | -- |
 | WSL | Distro `Debian` (13.x) | Build Debian a partir do Windows | -- (ver "Build rapido") | `wsl --update`; `sudo apt upgrade` |
-| JDK (Windows) | Eclipse Temurin 25.0.5+8 | Compilar, testar, `jlink`, `jpackage` | `scripts/build-dist.ps1:19` (`$pinnedJdk`); toolchain em `build.gradle:12` | Instalar novo Temurin 25, ajustar `$pinnedJdk` e `runtimes/` |
-| JDK (Debian) | `openjdk-25-jdk` 25.0.5+8 | Compilar, testar, `jlink`, `jpackage` | Pacote apt; toolchain em `build.gradle:12` | `sudo apt upgrade` |
-| jlink / jpackage | Os do JDK 25 acima | Runtime minimo / app-image e `.deb` | `scripts/jlink-win.ps1:45`, `scripts/jlink-unix.sh:42` (modulos) | Rodar `jdeps --print-module-deps build/libs/BitByte-<versao>.jar` e ajustar a lista |
-| Gradle Wrapper | 9.5.1 | Build (nunca Gradle global) | `gradle/wrapper/gradle-wrapper.properties:3` | `./gradlew wrapper --gradle-version <nova>` |
+| JDK | Eclipse Temurin 25.0.5+8 | Compilar, testar, `jlink`, `jpackage` (Windows x64, Debian amd64/arm64) | `tools/versions.env` (`JDK_*`: versao, URL da API Adoptium, SHA-256); baixado pelo atalho para `.tools/jdk-<versao>/`; toolchain em `build.gradle:12` | Trocar `JDK_VERSION`, URLs e SHA-256 no manifesto (checksums: `https://api.adoptium.net/v3/assets/release_name/eclipse/jdk-<versao>?image_type=jdk`), esta linha e `runtimes/` |
+| jlink / jpackage | Os do JDK acima | Runtime minimo / app-image e `.deb` | `scripts/jlink-win.ps1:45`, `scripts/jlink-unix.sh:42` (modulos) | Rodar `jdeps --print-module-deps build/libs/BitByte-<versao>.jar` e ajustar a lista |
+| Gradle Wrapper | 9.5.1 | Build (nunca Gradle global) | `tools/versions.env` (`GRADLE_*`) e `gradle/wrapper/gradle-wrapper.properties` (`distributionUrl`, `distributionSha256Sum`) | `./gradlew wrapper --gradle-version <nova> --gradle-distribution-sha256-sum <sha de services.gradle.org/distributions/gradle-<nova>-bin.zip.sha256>` e repetir no manifesto |
 | JUnit | 6.1.3 (BOM) | Testes | `build.gradle:22` | Trocar a versao do `junit-bom` |
-| zip, fakeroot | 3.0 / 1.37 (Debian 13) | `.zip` e `.deb` no Debian | Pacotes apt | `sudo apt upgrade` |
+| zip, fakeroot, dpkg-deb | 3.0 / 1.37 / 1.22 (Debian 13) | `.zip` e `.deb` no Debian | Pacotes apt (o atalho confere e imprime a linha `sudo apt install`) | `sudo apt upgrade` |
+| curl (ou wget) | Do sistema | Baixar o JDK no Debian (no Windows: `Invoke-WebRequest`) | -- | -- |
 | Visual Studio / MSVC | VS 2026 (18) Community, toolset 14.5x, x64 + ARM64 | SO para recompilar o launcher `tools/sfx` (opcional) | `tools/sfx/build_launcher.ps1` (acha via vswhere) | Atualizar o VS e rodar `build_launcher.ps1` |
 | Launcher SFX | Pre-compilado, `/MT` | `.exe` de arquivo unico | `tools/sfx/bin/nmr5_sfx_launcher-<arch>.exe` | `tools/sfx/build_launcher.ps1 -Arch amd64` e `-Arch arm64` |
 | WiX Toolset | Nao usado por padrao | So para `packageWinExe` / `packageWinMsi` (opcionais) | -- | -- |
 | Launch4j | Nao usado por padrao | So para `packageWinSlimAll` (opcional, `LAUNCH4J_EXE`) | `scripts/launch4j-win.ps1` | -- |
 | Ant | Legado | Tags antigas (<= v1.9.0) | `build.xml`, `scripts/get-build-config.sh` | Nao atualizar |
-| CI: imagem | `ubuntu-latest` | GitHub Actions | `.github/workflows/*.yml` | Editar `runs-on` |
-| CI: Java | Temurin 25 | GitHub Actions | `.github/workflows/*.yml`, `scripts/get-build-config.sh:23` | Editar `java-version` |
+| CI: imagem | `ubuntu-26.04` | GitHub Actions | `.github/workflows/*.yml` | Editar `runs-on` |
+| CI: Java | Temurin 25 (ultima 25.x do `setup-java`) | GitHub Actions | `.github/workflows/*.yml`, `scripts/get-build-config.sh:23` | Editar `java-version` |
 | CI: actions/checkout | v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1` | Checkout | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
 | CI: actions/setup-java | v6.2.0 `77dd5b2ce225ea11469928ac317850245a74ae78` | JDK no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
 | CI: gradle/actions/setup-gradle | v6.4.1 `8da46b539cd8fe6ab27ca75128919a18d757604c` | Gradle no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
@@ -61,23 +68,26 @@ Nao usados neste repositorio: Qt, Python, uv, PyInstaller, Nuitka, CMake, Ninja,
 ## Build rapido
 
 Um atalho por SO + arquitetura, na raiz. Cada um confere o host (sai com codigo 2 se nao bater; nao ha build cruzado),
+prepara as ferramentas fixadas em `tools/versions.env` (baixa o JDK para `.tools/`, confere o SHA-256 e imprime caminho e
+versao de cada ferramenta; sai com codigo 3 e imprime o comando exato se faltar algo que so o usuario pode instalar),
 limpa os temporarios (`build/` exceto `build/release/`, `.gradle/` e `dist/<os>/<arch>/`), compila, roda os testes e gera
 TODOS os distribuiveis em `dist/<os>/<arch>/`, listando os produtos com tamanho.
 
 | Atalho | Host | Produz em | Produtos |
 |--------|------|-----------|----------|
 | `.\build_w11_amd64.ps1` | Windows 11 x64 | `dist\w11\amd64\` | 2 `.exe` de arquivo unico (runtime minimo e completo), 2 `.zip`, JAR |
-| `.\build_w11_arm64.ps1` | Windows 11 arm64 (JDK 25 aarch64) | `dist\w11\arm64\` | Idem (nao testado) |
+| `.\build_w11_arm64.ps1` | Windows 11 arm64 (`JAVA_HOME` = JDK 25.0.5+8 arm64; sem download fixado) | `dist\w11\arm64\` | Idem (nao testado) |
 | `./build_debian_amd64.sh` | Debian 13 amd64 | `dist/debian/amd64/` | `.run`, `.zip`, `.deb` (runtime minimo), JAR |
 | `./build_debian_arm64.sh` | Debian 13 arm64 | `dist/debian/arm64/` | Idem (nao testado) |
-| `./build_macos_arm64.sh` | macOS arm64 | `dist/macos/arm64/` | `.dmg`, JAR (nao testado) |
+| `./build_macos_arm64.sh` | macOS arm64 (`JAVA_HOME` = JDK 25.0.5+8; sem download fixado) | `dist/macos/arm64/` | `.dmg`, JAR (nao testado) |
 
-Requisitos a partir de um clone limpo:
+Requisitos a partir de um clone limpo (nenhum JDK ou Gradle instalado no sistema e usado):
 
-- Windows: Temurin JDK 25 em `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot` ou `JAVA_HOME` apontando para um JDK 25.
-  Nada mais (sem WiX, sem Launch4j, sem compilador). Se o PowerShell bloquear scripts:
-  `powershell -ExecutionPolicy Bypass -File .\build_w11_amd64.ps1`.
-- Debian: `sudo apt install git openjdk-25-jdk zip fakeroot`.
+- Windows x64: nada alem do Windows 11 e de internet no primeiro build (JDK ~135 MB para `.tools/`, Gradle e JUnit para
+  `%USERPROFILE%\.gradle`). Sem WiX, sem Launch4j, sem compilador. Nada e instalado nem alterado no PATH/registro.
+  Se o PowerShell bloquear scripts: `powershell -ExecutionPolicy Bypass -File .\build_w11_amd64.ps1`.
+- Debian: `sudo apt install git curl zip fakeroot` (o atalho confere e imprime esta linha se faltar algo; o JDK vai para `.tools/`).
+- Apagar `.tools/` so forca um novo download; o atalho nunca apaga essa pasta.
 - Debian via WSL (a partir do Windows): `wsl -d Debian -- bash -lc 'cd ~/BiByte_java && ./build_debian_amd64.sh'`
   (clonar dentro do WSL; em `/mnt/c` funciona, mas e mais lento).
 
@@ -134,7 +144,9 @@ BitByte_java/
 |   `-- utils/                     # Listeners e utilitarios
 |-- test/                         # Testes (JUnit)
 |-- scripts/                       # Scripts de build e empacotamento (jlink, jpackage, atalhos)
+|-- tools/versions.env             # Manifesto: versoes, URLs e SHA-256 das ferramentas do build
 |-- tools/sfx/                     # Launcher de arquivo unico (.exe / .run), ver tools/sfx/README.md
+|-- .tools/                        # (nao versionado) JDK baixado pelos atalhos
 |-- runtimes/                      # Instaladores oficiais do Java (Temurin JRE 25)
 |-- build_<os>_<arch>.ps1 / .sh    # Atalhos de build por SO + arquitetura
 |-- build.gradle                   # Build principal (Gradle)
@@ -239,7 +251,7 @@ Apos o primeiro build (que baixa dependencias JUnit):
 - O JAR e multiplataforma -- roda em qualquer SO/arquitetura com JVM 25+.
 - `Bitbyte/` e um snapshot legado fora do build ativo. NAO usar como fonte.
 - NetBeans (`nbproject/`) e opcional e mantido apenas para compatibilidade historica.
-- Empacotamento nativo (`jpackage`) requer JDK completo; os atalhos usam o JDK do toolchain Gradle (nao depende do PATH).
+- Empacotamento nativo (`jpackage`) requer JDK completo; os atalhos usam o JDK de `.tools/` (nao depende do PATH nem de `JAVA_HOME`).
 
 ## Regras do Repositorio
 
