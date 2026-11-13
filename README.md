@@ -133,6 +133,15 @@ A pasta `runtimes/` traz os instaladores oficiais do Java (Eclipse Temurin JRE 2
 
 ---
 
+## Origem dos dados
+
+| Tabela | Fonte | Verificacao |
+|---|---|---|
+| Cores de fios (cabos de UTR) | Documento Itaipu `6006-DC-7199-E R1`, "Tabla de correspondencia para diagramas de interconexiones - cables para TADMIC y SCADA", copia em `docs/6006-DC-7199-E_R1.pdf` | `CableTableSourceTest` fixa as linhas agrupadas do documento; em 2026-11-13 o fio do grupo II Laranja foi corrigido de 61-99 para 61-69 |
+| Localizacao das UTRs | Configuracao do SCADA NMR5 (UTRs e seus canais/enlaces de comunicacao); nao ha documento publicado | Pendente: conferir na base do NMR5 o Link da UTR506 ("1"; as vizinhas seguem o numero Logic) |
+
+Ao alterar uma tabela, cite a fonte aqui e atualize o teste correspondente.
+
 ## Estrutura do Repositorio
 
 ```
