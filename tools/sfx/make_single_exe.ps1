@@ -16,7 +16,11 @@ if ($CacheId -notmatch '^[A-Za-z0-9._-]+$') { throw "CacheId has unsupported cha
 if ($ExeRel -match '\.\.' -or $ExeRel -match '^[\\/]' -or $ExeRel -match ':') { throw "ExeRel must be a relative path inside the zip: $ExeRel" }
 
 # Content hash in the cache dir name: a rebuilt payload never reuses a stale extraction.
-$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $Zip).Hash.Substring(0, 12).ToLower()
+# .NET instead of Get-FileHash: that cmdlet fails to load when Windows PowerShell inherits a PowerShell 7 PSModulePath.
+$zipStream = [IO.File]::OpenRead($Zip)
+try {
+    $hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($zipStream)).Replace('-', '').Substring(0, 12).ToLower()
+} finally { $zipStream.Dispose() }
 $cfg = [Text.Encoding]::UTF8.GetBytes("$CacheId-$hash|$ExeRel")
 $zipLen = (Get-Item -LiteralPath $Zip).Length
 $stream = [IO.File]::Create($Out)

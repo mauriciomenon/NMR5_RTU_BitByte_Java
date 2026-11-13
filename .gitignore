@@ -35,6 +35,8 @@ dist/
 release/
 .DS_Store
 .gradle/
+# Repo-local tool cache filled by scripts/bootstrap-tools.* (pinned in tools/versions.env)
+.tools/
 out/
 .vscode/
 

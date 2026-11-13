@@ -5,9 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -153,6 +155,33 @@ public class BuildConfigurationTest {
             }
         }
         assertTrue(readProjectFile("README.md").contains("Versao atual: " + version), "README must state 'Versao atual: " + version + "'");
+    }
+
+    // tools/versions.env is the single source of truth for tool versions, URLs and checksums.
+    @Test
+    void toolManifestAgreesWithWrapperAndReadme() throws IOException {
+        Properties manifest = new Properties();
+        manifest.load(new StringReader(readProjectFile("tools/versions.env")));
+        String jdk = manifest.getProperty("JDK_VERSION");
+        String gradle = manifest.getProperty("GRADLE_VERSION");
+
+        String wrapper = readProjectFile("gradle/wrapper/gradle-wrapper.properties");
+        assertTrue(wrapper.contains("/gradle-" + gradle + "-bin.zip"), "wrapper distributionUrl must be Gradle " + gradle);
+        assertTrue(wrapper.contains("distributionSha256Sum=" + manifest.getProperty("GRADLE_SHA256")),
+                "wrapper distributionSha256Sum must equal GRADLE_SHA256");
+        assertTrue(manifest.getProperty("GRADLE_URL").endsWith("/gradle-" + gradle + "-bin.zip"));
+
+        for (String key : manifest.stringPropertyNames()) {
+            if (key.startsWith("JDK_") && key.endsWith("_URL")) {
+                assertTrue(manifest.getProperty(key).contains("/jdk-" + jdk.replace("+", "%2B") + "/"), key + " must download JDK " + jdk);
+                assertTrue(manifest.getProperty(key.replace("_URL", "_SHA256"), "").matches("[0-9a-f]{64}"), key + " needs a SHA-256");
+            }
+        }
+
+        String readme = readProjectFile("README.md");
+        assertTrue(readme.contains("`tools/versions.env`"), "README must point to tools/versions.env");
+        assertTrue(readme.contains("| JDK | Eclipse Temurin " + jdk + " |"), "README JDK row must say " + jdk);
+        assertTrue(readme.contains("| Gradle Wrapper | " + gradle + " |"), "README Gradle row must say " + gradle);
     }
 
     private static String readProjectFile(String path) throws IOException {

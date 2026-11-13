@@ -30,13 +30,19 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo"
 dist="${repo}/dist/${os}/${arch}"
 
+# Pinned tools (tools/versions.env): exports JAVA_HOME of the repo-local JDK, exit 3 when a manual step is needed.
+# shellcheck source=scripts/bootstrap-tools.sh
+source "${repo}/scripts/bootstrap-tools.sh"
+bootstrap_tools "$repo" "$os" "$arch"
+
 # Clean intermediates only. build/release/ holds collected release products and is never touched.
 rm -rf -- "$dist" .gradle
 if [[ -d build ]]; then
   find build -mindepth 1 -maxdepth 1 ! -name release -exec rm -rf -- {} +
 fi
 
-bash ./gradlew --no-daemon build "$gradle_task"
+# auto-detect off: the toolchain can only be the bootstrap JDK that runs Gradle, never another JDK of this machine.
+bash ./gradlew --no-daemon -Dorg.gradle.java.installations.auto-detect=false build "$gradle_task"
 
 if [[ "$os" == macos ]]; then
   # packageMacDmg writes to build/native; the shortcut contract is dist/<os>/<arch>/.

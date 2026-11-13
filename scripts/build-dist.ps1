@@ -15,14 +15,9 @@ if ($env:OS -ne 'Windows_NT' -or $hostArch -ne $Arch) {
 }
 
 $repo = Split-Path -Parent $PSScriptRoot
-# Pinned JDK (README "Ferramentas e versoes"); JAVA_HOME wins when it points to a real JDK.
-$pinnedJdk = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot'
-if (-not $env:JAVA_HOME -or -not (Test-Path -LiteralPath (Join-Path $env:JAVA_HOME 'bin\java.exe'))) {
-    if (-not (Test-Path -LiteralPath (Join-Path $pinnedJdk 'bin\java.exe'))) {
-        throw "JDK not found. Install Temurin JDK 25 ($pinnedJdk) or set JAVA_HOME to a JDK 25."
-    }
-    $env:JAVA_HOME = $pinnedJdk
-}
+# Pinned tools (tools\versions.env): sets JAVA_HOME to the repo-local JDK, exit 3 when a manual step is needed.
+& (Join-Path $PSScriptRoot 'bootstrap-tools.ps1') -Repo $repo -Arch $Arch
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # Clean intermediates only. build\release\ holds collected release products and is never touched.
 $dist = Join-Path $repo "dist\w11\$Arch"
@@ -37,7 +32,8 @@ foreach ($path in $stale) {
 
 Push-Location $repo
 try {
-    & (Join-Path $repo 'gradlew.bat') --no-daemon build packageWinDist
+    # auto-detect off: the toolchain can only be the bootstrap JDK that runs Gradle, never another JDK of this machine.
+    & (Join-Path $repo 'gradlew.bat') --no-daemon '-Dorg.gradle.java.installations.auto-detect=false' build packageWinDist
     if ($LASTEXITCODE -ne 0) { throw "Gradle build failed with exit code $LASTEXITCODE" }
 } finally {
     Pop-Location

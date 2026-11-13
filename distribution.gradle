@@ -138,7 +138,7 @@ tasks.register('jlinkWin', Exec) {
     doFirst {
         requireExistingFile(packageScript, 'jlinkWin script')
         // Gradle pre-creates the declared output dir (and a previous run leaves one), but jlink needs a fresh path.
-        project.delete(jreDir.get())
+        jreDir.get().deleteDir()
         environment 'JAVA_HOME', toolchainJavaHome()
         environment 'DEST', jreDir.get().path
     }
@@ -245,7 +245,7 @@ tasks.register('generateReleaseNotes') {
         def dir = releaseDir.get().asFile
         dir.mkdirs()
         new File(dir, 'RELEASE-NOTES-TEMPLATE.md').delete()
-        new File(dir, 'RELEASE-NOTES.md').text = project.ext.releaseNotesText(appVersion.get())
+        new File(dir, 'RELEASE-NOTES.md').text = releaseNotesText(appVersion.get())
     }
 }
 
