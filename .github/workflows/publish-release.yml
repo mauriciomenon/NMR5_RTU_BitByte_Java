@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04 # explicit image (ubuntu-latest moved to 26.04 in 2026-10; last green runs used it)
     steps:
       - name: Validate release tag
         id: tag

@@ -23,7 +23,7 @@ concurrency:
 
 jobs:
   build-release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04 # explicit image (ubuntu-latest moved to 26.04 in 2026-10; last green runs used it)
     steps:
       # Resolve the tag before checkout so a manual dispatch builds the tag it publishes,
       # not the ref it was dispatched from.
