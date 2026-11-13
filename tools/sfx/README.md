@@ -30,7 +30,7 @@ Uso:
 
 ```powershell
 powershell -File tools\sfx\make_single_exe.ps1 -Launcher tools\sfx\bin\nmr5_sfx_launcher-amd64.exe `
-  -Zip app.zip -CacheId BitByte-7.0.3-runtime-minimo -ExeRel BitByte\BitByte.exe -Out BitByte.exe
+  -Zip app.zip -CacheId BitByte-7.0.4-runtime-minimo -ExeRel BitByte\BitByte.exe -Out BitByte.exe
 ```
 
 Quando recompilar o launcher (`build_launcher.ps1 -Arch amd64` e `-Arch arm64`):
