@@ -13,26 +13,50 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: write
+
+# One release job per tag at a time (tag push and "release published" fire for the same tag).
+concurrency:
+  group: release-${{ github.event.release.tag_name || inputs.tags || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   build-release:
     runs-on: ubuntu-latest
     steps:
+      # Resolve the tag before checkout so a manual dispatch builds the tag it publishes,
+      # not the ref it was dispatched from.
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAGS: ${{ inputs.tags }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag="${INPUT_TAGS%%,*}"
+          tag="${tag//[[:space:]]/}"
+          tag="${tag:-${RELEASE_TAG:-${REF_NAME}}}"
+          if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.+][A-Za-z0-9._-]+)?$ ]]; then
+            echo "Unsupported tag format: ${tag}" >&2
+            exit 1
+          fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
+
       - name: Checkout tag
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ github.event.release.tag_name || github.ref_name }}
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
 
       - name: Determine build strategy
         id: plan
         env:
-          INPUT_TAGS: ${{ github.event.inputs.tags }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          REF_NAME: ${{ github.ref_name }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
         run: bash scripts/get-build-config.sh >> "$GITHUB_OUTPUT"
 
       - name: Set up Java (toolchain target)
-        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
         with:
           distribution: temurin
           java-version: ${{ steps.plan.outputs.java }}
@@ -51,6 +75,7 @@ jobs:
           TAG: ${{ steps.plan.outputs.tag }}
           RELEASE_VERSION: ${{ steps.plan.outputs.version }}
           SOURCE_ARTIFACT: ${{ steps.plan.outputs.source_artifact }}
+          JAVA_VERSION: ${{ steps.plan.outputs.java }}
         run: |
           release_dir="build/release/${RELEASE_VERSION}"
           mkdir -p "${release_dir}" build/release
@@ -61,20 +86,14 @@ jobs:
           if [ -f "${notes_file}" ]; then
             cp "${notes_file}" "${release_dir}/RELEASE-NOTES.md"
           else
-            cat > "${release_dir}/RELEASE-NOTES.md" << EOF
-          Release ${TAG}
-
-          Build system: ant
-          Java: ${{ steps.plan.outputs.java }}
-
-          Consulte o README no tag para detalhes de versao e uso.
-          EOF
+            printf '%s\n' "Release ${TAG}" '' 'Build system: ant' "Java: ${JAVA_VERSION}" '' \
+              'Consulte o README no tag para detalhes de versao e uso.' > "${release_dir}/RELEASE-NOTES.md"
           fi
           (cd "${release_dir}" && shasum -a 256 "BitByte-${RELEASE_VERSION}.jar" > SHA256SUMS.txt)
 
       - name: Set up Gradle (via wrapper)
         if: steps.plan.outputs.build_system == 'gradle'
-        uses: gradle/actions/setup-gradle@50e97c2cd7a37755bbfafc9c5b7cafaece252f6e
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Install Debian packaging support
         if: steps.plan.outputs.build_system == 'gradle'
@@ -84,35 +103,26 @@ jobs:
         if: steps.plan.outputs.build_system == 'gradle'
         env:
           RELEASE_VERSION: ${{ steps.plan.outputs.version }}
+          JAVA_VERSION: ${{ steps.plan.outputs.java }}
         run: |
           ./gradlew --version
           java -version
-          ./gradlew prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget=${{ steps.plan.outputs.java }} --no-daemon --no-configuration-cache --no-build-cache --stacktrace || \
-          (sleep 5 && ./gradlew prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget=${{ steps.plan.outputs.java }} --no-daemon --no-configuration-cache --no-build-cache --stacktrace)
+          ./gradlew prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget="${JAVA_VERSION}" --no-daemon --no-configuration-cache --no-build-cache --stacktrace || \
+          (sleep 5 && ./gradlew prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget="${JAVA_VERSION}" --no-daemon --no-configuration-cache --no-build-cache --stacktrace)
           test -f build/release/BitByte-latest.jar
 
-      - name: Resolve release upload inputs
-        id: upload
-        env:
-          ARTIFACT: ${{ steps.plan.outputs.artifact }}
-        run: |
-          {
-            echo 'files<<EOF'
-            echo 'build/release/BitByte-latest.jar'
-            echo "${ARTIFACT}/*"
-            echo "${ARTIFACT}/mac/*"
-            echo "${ARTIFACT}/win/*"
-            echo "${ARTIFACT}/deb/*"
-            echo 'EOF'
-            echo "body_path=${ARTIFACT}/RELEASE-NOTES.md"
-          } >> "$GITHUB_OUTPUT"
-
+      # Native packages are collected per OS/arch: build/release/<version>/<os>-<arch>/.
       - name: Create/Upload release assets
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ steps.plan.outputs.tag }}
-          files: ${{ steps.upload.outputs.files }}
+          files: |
+            build/release/BitByte-latest.jar
+            ${{ steps.plan.outputs.artifact }}/*
+            ${{ steps.plan.outputs.artifact }}/linux-*/*
+            ${{ steps.plan.outputs.artifact }}/win-*/*
+            ${{ steps.plan.outputs.artifact }}/mac-*/*
           generate_release_notes: true
-          body_path: ${{ steps.upload.outputs.body_path }}
+          body_path: ${{ steps.plan.outputs.artifact }}/RELEASE-NOTES.md
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
