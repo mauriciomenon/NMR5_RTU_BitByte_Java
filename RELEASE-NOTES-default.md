@@ -3,19 +3,21 @@
 ## Highlights
 
 - Conversoes BitByte/PTNO estaveis.
-- Empacotamento: JAR universal, app-image auto-contido, DEB.
+- Empacotamento: JAR universal, executaveis de arquivo unico (Windows `.exe`, Debian `.run`), zips e DEB.
 
 ## Artefatos
 
-- JAR: `BitByte-{{VERSION}}.jar` (universal, multiplataforma).
+- JAR: `BitByte-{{VERSION}}.jar` (universal, requer Java 25+).
 - Latest alias: `BitByte-latest.jar`.
 - Checksums: `SHA256SUMS.txt`.
-- Windows: `win-amd64/` (app-image auto-contido) quando gerado em host Windows.
+- Windows 11 x64, arquivo unico: `BitByte-{{VERSION}}-w11-amd64-runtime-minimo.exe` ou `-runtime-completo.exe` (quando gerados em host Windows).
+- Windows 11 x64, zip: `BitByte-{{VERSION}}-w11-amd64-runtime-minimo.zip` ou `-runtime-completo.zip`.
+- Debian amd64: `BitByte-{{VERSION}}-debian-amd64.deb`; `.run` e `.zip` quando gerados em host Debian.
 - macOS: `mac-amd64/` ou `mac-arm64/` quando gerado em host macOS.
-- Linux: `linux-amd64/` ou `linux-arm64/` quando gerado em host Linux.
 
 ## Como usar
 
-- Java instalado: `java -jar BitByte-{{VERSION}}.jar`.
-- Windows (auto-contido): executar `BitByte.exe` da pasta `win-amd64/BitByte/`.
-- Linux DEB: `sudo dpkg -i BitByte-{{VERSION}}-debian-*.deb`.
+- Windows (sem Java instalado): duplo clique no `.exe`, ou extrair o zip e executar `BitByte\BitByte.exe`.
+- Debian (sem Java instalado): `chmod +x BitByte-{{VERSION}}-debian-amd64.run && ./BitByte-{{VERSION}}-debian-amd64.run`.
+- Debian DEB: `sudo apt install ./BitByte-{{VERSION}}-debian-amd64.deb`.
+- Java 25+ instalado: `java -jar BitByte-{{VERSION}}.jar`.

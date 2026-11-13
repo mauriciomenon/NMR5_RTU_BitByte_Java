@@ -2,95 +2,96 @@
 
 ## Visao Geral
 
-Release artifacts para BitByte sao gerados localmente por host (cada SO gera seu formato) e publicados no GitHub Releases. Nao sao commitados no repositorio.
+Os distribuiveis do BitByte sao gerados localmente por host (cada SO gera seu formato) e publicados no GitHub Releases.
+Nao sao commitados no repositorio. Ferramentas e versoes fixadas: ver README, secao "Ferramentas e versoes".
 
 ## Pre-requisitos
 
-- JDK 25 (Temurin, Zulu ou Oracle)
-- Gradle Wrapper (incluido no repo -- sem Gradle global necessario)
+- Windows 11: Temurin JDK 25 (`C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot` ou `JAVA_HOME`). Sem WiX, sem Launch4j.
+- Debian 13: `sudo apt install git openjdk-25-jdk zip fakeroot`.
+- Gradle Wrapper (incluido no repo -- sem Gradle global necessario).
 
-## Build de Artefatos
+## Build de todos os distribuiveis (atalhos na raiz)
 
-```bash
-# Build + testes
-./gradlew clean build
-
-# Gerar release local (JAR + pacote do host)
-./gradlew prepareRelease
+```powershell
+# Windows 11 x64
+.\build_w11_amd64.ps1
 ```
 
-### Empacotamento por Plataforma
-
 ```bash
-# Windows (requer WiX para EXE/MSI)
-./gradlew packageWinExe           # build/native/win/amd64/exe/
-./gradlew packageWinMsi           # build/native/win/amd64/msi/
-./gradlew packageWinSlimAll       # build/native/win/amd64/slim/ (Launch4j + JRE portatil)
-
-# App-image Windows (sem WiX, auto-contido)
-jpackage --type app-image --name BitByte --app-version 7.0.2 \
-  --input build/libs --main-jar BitByte-7.0.2.jar --main-class bitbyte.MyJFrame \
-  --icon process-icon1.ico --dest build/native/win/amd64/app-image/
-
-# macOS
-./gradlew packageMacDmg           # build/native/mac/<arch>/
-
-# Linux
-./gradlew packageDeb              # build/native/linux/<arch>/deb/
+# Debian 13 amd64 (nativo ou WSL)
+./build_debian_amd64.sh
 ```
+
+Cada atalho confere host/arquitetura (codigo de saida 2 se nao bater), limpa temporarios, compila, testa e empacota.
+Existem tambem `build_w11_arm64.ps1`, `build_debian_arm64.sh` e `build_macos_arm64.sh` (nao testados).
 
 ### Saidas
 
-| Artefato | Caminho |
-|----------|---------|
-| JAR | `build/libs/BitByte-<version>.jar` |
-| Latest JAR | `build/release/BitByte-latest.jar` |
-| Checksums | `build/release/<version>/SHA256SUMS.txt` |
-| Windows | `build/native/win/<arch>/app-image/BitByte/BitByte.exe` |
-| macOS | `build/native/mac/<arch>/*.dmg` |
-| Linux | `build/native/linux/<arch>/deb/*.deb` |
+| Host | Pasta | Arquivos |
+|------|-------|----------|
+| Windows | `dist\w11\<arch>\` | `BitByte-<versao>-w11-<arch>-runtime-minimo.exe`, `-runtime-completo.exe`, os dois `.zip`, `BitByte-<versao>.jar` |
+| Debian | `dist/debian/<arch>/` | `BitByte-<versao>-debian-<arch>.run`, `.zip`, `.deb`, `BitByte-<versao>.jar` |
+| macOS | `dist/macos/<arch>/` | `BitByte-<versao>-macos-<arch>.dmg`, `BitByte-<versao>.jar` |
 
-## Estrutura de Release
+- `runtime-minimo`: runtime `jlink` com `java.base`, `java.desktop`, `java.logging` (lista do `jdeps`).
+- `runtime-completo`: runtime padrao do `jpackage`.
+- `.exe` / `.run` de arquivo unico: launcher autoextraivel de `tools/sfx/` (ver `tools/sfx/README.md`).
+- Temporarios do empacotamento: `build/native/<os>/<arch>/dist/`.
+
+### Limpeza
+
+Os atalhos apagam `build/` (exceto `build/release/`), `.gradle/` e `dist/<os>/<arch>/` do proprio host.
+`dist/` fica fora de `build/`, entao `./gradlew clean` nao apaga os produtos de `dist/`
+(mas apaga `build/release/`: copie o que precisar antes).
+
+## Coleta para o CI (`prepareRelease`)
+
+```bash
+./gradlew prepareRelease
+```
 
 ```
-build/release/<version>/
-+-- BitByte-<version>.jar          # universal
-+-- BitByte-latest.jar             # alias (symlink no CI)
-+-- win-amd64/                     # quando gerado em host Windows
-+-- mac-amd64/ ou mac-arm64/       # quando gerado em host macOS
-+-- linux-amd64/ ou linux-arm64/   # quando gerado em host Linux
-+-- RELEASE-NOTES.md
-+-- SHA256SUMS.txt
+build/release/
++-- BitByte-latest.jar             # alias do JAR mais novo
++-- <version>/
+    +-- BitByte-<version>.jar      # universal
+    +-- win-<arch>/                # so se tarefas opcionais WiX/Launch4j forem pedidas
+    +-- mac-<arch>/                # host macOS (packageMacDmg)
+    +-- linux-<arch>/              # host Linux (packageDeb)
+    +-- RELEASE-NOTES.md
+    +-- SHA256SUMS.txt
 ```
+
+- A coleta COPIA (nao sincroniza): o que ja estava em `build/release/<version>/` e preservado.
+- No Windows, `prepareRelease` nao exige WiX nem Launch4j. Para incluir MSI/EXE do WiX ou o EXE do Launch4j:
+  `./gradlew packageWinMsi packageWinExe prepareRelease` ou `./gradlew packageWinExeSlimZip prepareRelease` (com `LAUNCH4J_EXE`).
 
 ## Distribuicao via GitHub
 
-### Manual (gh CLI)
-
-```bash
-# Build + coleta
-./gradlew clean prepareRelease
-
-# Publicar release
-gh release create v<version> build/release/BitByte-latest.jar build/release/<version>/* \
-  --title "BitByte <version>" \
-  --notes-file build/release/<version>/RELEASE-NOTES.md
-```
-
 ### Automatica (GitHub Actions)
-
-Basta criar a tag:
 
 ```bash
 git tag -a v<version> -m "v<version>: release notes"
 git push origin v<version>
 ```
 
-O workflow `release-build.yml` compila, coleta e publica automaticamente.
+O workflow `release-build.yml` compila no Linux, coleta e publica JAR, alias, DEB (`linux-amd64/`), notas e checksums.
+No disparo manual o workflow faz checkout da tag informada.
+
+### Manual (gh CLI) - produtos locais de dist/
+
+```bash
+# --clobber: o .deb local (runtime minimo) substitui o .deb de mesmo nome anexado pelo CI
+gh release upload --clobber v<version> dist/w11/amd64/* dist/debian/amd64/*
+```
 
 ## Rationale
 
 Arquivos de build/release nao sao commitados porque:
-- Tamanho grande (app-image Windows ~124MB)
+- Tamanho grande (30 a 50 MB por executavel)
 - Lento clone/fetch
 - Gerado localmente por cada host conforme necessario
+
+Excecoes commitadas de proposito: `runtimes/` (instaladores oficiais do Java, < 90 MB cada) e
+`tools/sfx/bin/` (launcher pre-compilado, ~0,5 MB por arquitetura).

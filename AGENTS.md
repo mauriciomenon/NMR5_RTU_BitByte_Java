@@ -14,8 +14,9 @@
 ## Build
 - Use Gradle Wrapper: ./gradlew (never global gradle)
 - JDK 25 in WSL: /usr/lib/jvm/java-25-openjdk-amd64
-- JDK 25 portable Windows: C:\Users\mauri\Downloads\bibyte-portable\jdk-25.0.3+9
-- Launch4j portable Windows: C:\Users\mauri\Downloads\bibyte-portable\launch4j-3.50-win32\launch4j\launch4jc.exe
+- JDK 25 Windows: Temurin 25.0.5 at C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot (installed 2026-11-13 with user approval)
+- Launch4j: optional, only for the legacy packageWinExeSlim task (not installed)
+- Full distributables: root shortcuts build_<os>_<arch> (see README "Build rapido")
 - Version: read from gradle.properties (projVersion)
 
 ## Encoding
@@ -24,7 +25,8 @@
 - XML files with Latin-1 encoding in Bitbyte/ snapshot: do NOT touch
 
 ## Repo Rules
-- Products (JAR, EXE, zip, deb) must be MOVED to build/release/<version>/ and UPLOADED to GitHub release
+- Shortcut products land in dist/<os>/<arch>/; Gradle prepareRelease products in build/release/<version>/; both are UPLOADED to the GitHub release
+- Shortcut clean removes build/ except build/release/, plus .gradle/ and dist/<os>/<arch>/
 - Clean applies ONLY to temp files (classes, tmp, test-results), NEVER to products
 - ALWAYS verify products are at destination BEFORE any clean
 - NEVER remove files without explicit user approval
@@ -34,8 +36,8 @@
 
 ## Windows Build
 - From WSL, call Windows tools via cmd.exe
-- Launch4j: generates single EXE (wraps JAR, ~345KB, needs JDK 25+)
-- jpackage app-image: self-contained with JRE (~124MB, no Java needed, ~46MB zipped)
+- Single-file EXE: tools/sfx launcher + jpackage app-image zip (runtime minimo ~33MB, completo ~46MB), no Java needed
+- Launch4j (legacy, optional): wraps JAR, ~345KB, needs JDK 25+ installed
 - WiX not installed -- do NOT attempt packageWinExe/packageWinMsi
 
 ## Key Files

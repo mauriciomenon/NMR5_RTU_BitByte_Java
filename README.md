@@ -7,58 +7,119 @@ BitByte e uma ferramenta desktop em Java para engenheiros de automacao e control
 
 ---
 
-## Quick Start
+Versao atual: 7.0.3 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 
-```bash
-# Requisito: JDK 25
-./gradlew build
-./gradlew run
-# ou: java -jar build/libs/BitByte-7.0.2.jar
-```
+## Downloads prontos
 
-Download direto: https://github.com/mauriciomenon/BitByte_java/releases/latest/download/BitByte-latest.jar
+Baixar em https://github.com/mauriciomenon/BiByte_java/releases/latest. Nenhum dos executaveis abaixo precisa de Java instalado.
 
----
+| Sistema | Arquivo | Como usar | Runtime necessario |
+|---------|---------|-----------|--------------------|
+| Windows 11 x64 | `BitByte-<versao>-w11-amd64-runtime-minimo.exe` (~33 MB) | Duplo clique. Arquivo unico, sem instalar | Nenhum (Java minimo embutido) |
+| Windows 11 x64 | `BitByte-<versao>-w11-amd64-runtime-completo.exe` (~46 MB) | Duplo clique. Use se o "minimo" falhar | Nenhum (Java completo embutido) |
+| Windows 11 x64 | `BitByte-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Extrair e abrir `BitByte\BitByte.exe` | Nenhum |
+| Debian 13 amd64 | `BitByte-<versao>-debian-amd64.run` (~35 MB) | `chmod +x` e executar. Arquivo unico | Nenhum (Java minimo embutido) |
+| Debian 13 amd64 | `BitByte-<versao>-debian-amd64.deb` (~32 MB) | `sudo apt install ./BitByte-<versao>-debian-amd64.deb`, abrir pelo menu ou `/opt/bitbyte/bin/BitByte` | Nenhum (dependencias via apt) |
+| Debian 13 amd64 | `BitByte-<versao>-debian-amd64.zip` (~35 MB) | Extrair e executar `BitByte/bin/BitByte` | Nenhum |
+| Qualquer SO | `BitByte-<versao>.jar` (~26 KB) | `java -jar BitByte-<versao>.jar` | Java 25+ (ver [Runtimes](#runtimes)) |
 
-## Como Compilar e Executar
+Notas:
+- O `.exe` e o `.run` de arquivo unico extraem o app uma unica vez para um cache do usuario
+  (`%LOCALAPPDATA%\NMR5_RTU_cache` no Windows, `~/.cache/nmr5_rtu` no Linux) e abrem direto nas proximas vezes.
+  Formato descrito em `tools/sfx/README.md`.
+- "runtime minimo" = Java reduzido com `jlink` aos modulos que o app usa (`java.base`, `java.desktop`, `java.logging`).
+  "runtime completo" = runtime padrao do `jpackage` (todos os modulos).
+- Download direto do JAR mais recente: https://github.com/mauriciomenon/BiByte_java/releases/latest/download/BitByte-latest.jar
+
+## Ferramentas e versoes
+
+| Ferramenta | Versao | Para que serve | Onde esta fixada | Como atualizar |
+|------------|--------|----------------|------------------|----------------|
+| Windows | 11 (x64; arm64 nao testado) | Host do build Windows | `build_w11_amd64.ps1`, `build_w11_arm64.ps1` | -- |
+| Debian | 13 "trixie" (amd64; arm64 nao testado) | Host do build Debian | `build_debian_amd64.sh`, `build_debian_arm64.sh` | -- |
+| WSL | Distro `Debian` (13.x) | Build Debian a partir do Windows | -- (ver "Build rapido") | `wsl --update`; `sudo apt upgrade` |
+| JDK (Windows) | Eclipse Temurin 25.0.5+8 | Compilar, testar, `jlink`, `jpackage` | `scripts/build-dist.ps1:19` (`$pinnedJdk`); toolchain em `build.gradle:12` | Instalar novo Temurin 25, ajustar `$pinnedJdk` e `runtimes/` |
+| JDK (Debian) | `openjdk-25-jdk` 25.0.5+8 | Compilar, testar, `jlink`, `jpackage` | Pacote apt; toolchain em `build.gradle:12` | `sudo apt upgrade` |
+| jlink / jpackage | Os do JDK 25 acima | Runtime minimo / app-image e `.deb` | `scripts/jlink-win.ps1:45`, `scripts/jlink-unix.sh:42` (modulos) | Rodar `jdeps --print-module-deps build/libs/BitByte-<versao>.jar` e ajustar a lista |
+| Gradle Wrapper | 9.5.1 | Build (nunca Gradle global) | `gradle/wrapper/gradle-wrapper.properties:3` | `./gradlew wrapper --gradle-version <nova>` |
+| JUnit | 6.1.3 (BOM) | Testes | `build.gradle:22` | Trocar a versao do `junit-bom` |
+| zip, fakeroot | 3.0 / 1.37 (Debian 13) | `.zip` e `.deb` no Debian | Pacotes apt | `sudo apt upgrade` |
+| Visual Studio / MSVC | VS 2026 (18) Community, toolset 14.5x, x64 + ARM64 | SO para recompilar o launcher `tools/sfx` (opcional) | `tools/sfx/build_launcher.ps1` (acha via vswhere) | Atualizar o VS e rodar `build_launcher.ps1` |
+| Launcher SFX | Pre-compilado, `/MT` | `.exe` de arquivo unico | `tools/sfx/bin/nmr5_sfx_launcher-<arch>.exe` | `tools/sfx/build_launcher.ps1 -Arch amd64` e `-Arch arm64` |
+| WiX Toolset | Nao usado por padrao | So para `packageWinExe` / `packageWinMsi` (opcionais) | -- | -- |
+| Launch4j | Nao usado por padrao | So para `packageWinSlimAll` (opcional, `LAUNCH4J_EXE`) | `scripts/launch4j-win.ps1` | -- |
+| Ant | Legado | Tags antigas (<= v1.9.0) | `build.xml`, `scripts/get-build-config.sh` | Nao atualizar |
+| CI: imagem | `ubuntu-latest` | GitHub Actions | `.github/workflows/*.yml` | Editar `runs-on` |
+| CI: Java | Temurin 25 | GitHub Actions | `.github/workflows/*.yml`, `scripts/get-build-config.sh:23` | Editar `java-version` |
+| CI: actions/checkout | v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1` | Checkout | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
+| CI: actions/setup-java | v6.2.0 `77dd5b2ce225ea11469928ac317850245a74ae78` | JDK no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
+| CI: gradle/actions/setup-gradle | v6.4.1 `8da46b539cd8fe6ab27ca75128919a18d757604c` | Gradle no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
+| CI: softprops/action-gh-release | v3.0.4 `8a0cd651e5b2365bd640854a3fa5dfc70e4875f3` | Publicar release | `release-build.yml`, `publish-release.yml` | Trocar SHA + comentario da tag |
+
+Nao usados neste repositorio: Qt, Python, uv, PyInstaller, Nuitka, CMake, Ninja, gcc (o app e Java puro).
+
+## Build rapido
+
+Um atalho por SO + arquitetura, na raiz. Cada um confere o host (sai com codigo 2 se nao bater; nao ha build cruzado),
+limpa os temporarios (`build/` exceto `build/release/`, `.gradle/` e `dist/<os>/<arch>/`), compila, roda os testes e gera
+TODOS os distribuiveis em `dist/<os>/<arch>/`, listando os produtos com tamanho.
+
+| Atalho | Host | Produz em | Produtos |
+|--------|------|-----------|----------|
+| `.\build_w11_amd64.ps1` | Windows 11 x64 | `dist\w11\amd64\` | 2 `.exe` de arquivo unico (runtime minimo e completo), 2 `.zip`, JAR |
+| `.\build_w11_arm64.ps1` | Windows 11 arm64 (JDK 25 aarch64) | `dist\w11\arm64\` | Idem (nao testado) |
+| `./build_debian_amd64.sh` | Debian 13 amd64 | `dist/debian/amd64/` | `.run`, `.zip`, `.deb` (runtime minimo), JAR |
+| `./build_debian_arm64.sh` | Debian 13 arm64 | `dist/debian/arm64/` | Idem (nao testado) |
+| `./build_macos_arm64.sh` | macOS arm64 | `dist/macos/arm64/` | `.dmg`, JAR (nao testado) |
+
+Requisitos a partir de um clone limpo:
+
+- Windows: Temurin JDK 25 em `C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot` ou `JAVA_HOME` apontando para um JDK 25.
+  Nada mais (sem WiX, sem Launch4j, sem compilador). Se o PowerShell bloquear scripts:
+  `powershell -ExecutionPolicy Bypass -File .\build_w11_amd64.ps1`.
+- Debian: `sudo apt install git openjdk-25-jdk zip fakeroot`.
+- Debian via WSL (a partir do Windows): `wsl -d Debian -- bash -lc 'cd ~/BiByte_java && ./build_debian_amd64.sh'`
+  (clonar dentro do WSL; em `/mnt/c` funciona, mas e mais lento).
+
+Comandos Gradle do dia a dia:
 
 | Comando | O que faz |
 |--------|-----------|
-| `./gradlew clean build` | Compilar + testar (JAR em `build/libs/`) |
+| `./gradlew build` | Compilar + testar (JAR em `build/libs/`) |
 | `./gradlew run` | Executar a aplicacao |
 | `./gradlew test` | Rodar testes |
-| `./gradlew prepareRelease` | Gerar release local completo |
+| `./gradlew packageWinDist` / `packageDebianDist` | So os distribuiveis do host em `dist/<os>/<arch>/` (usado pelos atalhos) |
+| `./gradlew prepareRelease` | Coletar JAR + pacote do host em `build/release/<versao>/` (usado pelo CI) |
 
-Launchers (nao requerem Gradle):
-- Linux/macOS/WSLg: `./bitbyte.sh`
-- Windows: `.\bitbyte.ps1`
+Launchers para rodar o JAR de `build/libs/` (requerem Java 25): `./bitbyte.sh` (Linux/macOS/WSLg) e `.\bitbyte.ps1` (Windows).
 
----
+Tarefas opcionais (ferramentas extras, fora dos atalhos):
 
-## Empacotamento Nativo
+| Tarefa | Requer | Saida |
+|--------|--------|-------|
+| `./gradlew packageWinExe` / `packageWinMsi` | WiX Toolset | `build/native/win/<arch>/exe/` ou `msi/` |
+| `./gradlew packageWinSlimAll` | Launch4j (`LAUNCH4J_EXE`) | `build/native/win/<arch>/slim/` |
+| `./gradlew jlinkWin` | -- | `build/native/win/<arch>/slim/jre/` (runtime minimo) |
+| `./gradlew packageMacDmg` | macOS | `build/native/mac/<arch>/*.dmg` |
+| `./gradlew packageDeb` | Linux + fakeroot | `build/native/linux/<arch>/deb/*.deb` (runtime completo; usado pelo CI) |
 
-Gerado por host (cada SO gera seu formato):
+`prepareRelease` nao depende das tarefas WiX/Launch4j; para inclui-las, pedir junto: `./gradlew packageWinMsi prepareRelease`.
 
-| Plataforma | Comando | Saida |
-|------------|--------|-------|
-| Windows app-image | `./gradlew packageWinExe` (requer WiX) ou `jpackage --type app-image` | `build/native/win/amd64/app-image/BitByte/BitByte.exe` |
-| Windows MSI | `./gradlew packageWinMsi` (requer WiX) | `build/native/win/amd64/msi/*.msi` |
-| Windows slim EXE | `./gradlew packageWinSlimAll` (Launch4j + jlink) | `build/native/win/amd64/slim/` |
-| macOS DMG | `./gradlew packageMacDmg` | `build/native/mac/<arch>/*.dmg` |
-| Debian DEB | `./gradlew packageDeb` | `build/native/linux/<arch>/deb/*.deb` |
+## Runtimes
 
-> **App-image Windows** e auto-contido (inclui JRE portatil ~124MB). Nao requer Java instalado nem WiX. Para distribuir: zipar a pasta `BitByte/`.
+A pasta `runtimes/` traz os instaladores oficiais do Java (Eclipse Temurin JRE 25.0.5+8) para quem for rodar o JAR universal:
 
-> **EXE/MSI** requerem WiX Toolset no Windows. Sem WiX, use `--type app-image`.
+| Arquivo | Quando usar |
+|---------|-------------|
+| `runtimes/windows-amd64/OpenJDK25U-jre_x64_windows_hotspot_25.0.5_8.msi` | Windows x64 sem Java, para `java -jar` |
+| `runtimes/linux-amd64/OpenJDK25U-jre_x64_linux_hotspot_25.0.5_8.tar.gz` | Linux x64 sem Java |
+| `runtimes/linux-arm64/OpenJDK25U-jre_aarch64_linux_hotspot_25.0.5_8.tar.gz` | Linux arm64 sem Java |
 
-### JRE Portatil com jlink
-
-```bash
-# Windows (PowerShell)
-./gradlew jlinkWin
-# Linux/macOS (bash)
-bash scripts/jlink-unix.sh
-```
+- Os `.exe`, `.run`, `.zip` e `.deb` NAO precisam disso (Java embutido).
+- Debian tambem pode usar o pacote do sistema: `sudo apt install openjdk-25-jre`.
+- Todos os arquivos tem menos de 90 MB e estao no repositorio. Windows arm64 (nao incluido):
+  https://adoptium.net/temurin/releases/?version=25&os=windows&arch=aarch64&package=jre
+- Versao, URL de origem, SHA-256 e licenca: `runtimes/README.md`.
 
 ---
 
@@ -71,8 +132,11 @@ BitByte_java/
 |   |-- operacoes/Calculos.java    # Logica de conversao
 |   |-- rtu_location/              # Tabelas RTU e cores de cabos
 |   `-- utils/                     # Listeners e utilitarios
-|-- test/                         # 7 arquivos .java (JUnit 5)
-|-- scripts/                       # Scripts de build nativo (jpackage, jlink, Launch4j)
+|-- test/                         # Testes (JUnit)
+|-- scripts/                       # Scripts de build e empacotamento (jlink, jpackage, atalhos)
+|-- tools/sfx/                     # Launcher de arquivo unico (.exe / .run), ver tools/sfx/README.md
+|-- runtimes/                      # Instaladores oficiais do Java (Temurin JRE 25)
+|-- build_<os>_<arch>.ps1 / .sh    # Atalhos de build por SO + arquitetura
 |-- build.gradle                   # Build principal (Gradle)
 |-- distribution.gradle             # Empacotamento nativo
 |-- gradlew / gradlew.bat          # Gradle Wrapper (sem Gradle global necessario)
@@ -90,26 +154,30 @@ Cada release no GitHub inclui:
 
 | Artefato | Descricao |
 |----------|-----------|
-| `BitByte-<version>.jar` | JAR universal (multiplataforma, ~25KB) |
+| `BitByte-<versao>.jar` | JAR universal (multiplataforma, ~26 KB) |
 | `BitByte-latest.jar` | Alias para o JAR mais recente |
-| `win-amd64/BitByte.exe` | App-image auto-contido Windows |
-| `linux-amd64/*.deb` | Debian package |
-| `mac-<arch>/*.dmg` | macOS DMG |
+| `BitByte-<versao>-w11-amd64-runtime-minimo.exe` / `-runtime-completo.exe` | Windows, arquivo unico (gerados por `build_w11_amd64.ps1`) |
+| `BitByte-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Windows, pasta do app zipada |
+| `BitByte-<versao>-debian-amd64.run` / `.zip` / `.deb` | Debian (gerados por `build_debian_amd64.sh`) |
 | `SHA256SUMS.txt` | Checksums SHA-256 |
+
+O CI (Linux) anexa sozinho o JAR, o alias, o `.deb` e os checksums. Os produtos de `dist/` gerados nos
+atalhos locais (Windows, `.run`, zips) sao anexados a mao (ver "Processo de Release").
 
 ### Processo de Release
 
 ```bash
-# 1. Build local
-./gradlew clean build
+# 1. Build local completo (atalho do host; ver "Build rapido")
+./build_debian_amd64.sh        # ou build_w11_amd64.ps1 no Windows
 
-# 2. Gerar release
-./gradlew prepareRelease
+# 2. Criar tag e publicar
+git tag -a v<versao> -m "v<versao>: release notes here"
+git push origin v<versao>
+# GitHub Actions compila, publica e anexa JAR + DEB automaticamente
 
-# 3. Criar tag e publicar
-git tag -a v7.0.2 -m "v7.0.2: release notes here"
-git push origin v7.0.2
-# ? GitHub Actions compila, publica e anexa artefatos automaticamente
+# 3. Anexar os produtos locais de dist/
+# (--clobber: o .deb local, de runtime minimo, substitui o .deb de mesmo nome anexado pelo CI)
+gh release upload --clobber v<versao> dist/w11/amd64/* dist/debian/amd64/*
 ```
 
 ## Builds Legados (JDK 8)
@@ -133,6 +201,7 @@ release mais recente falhar em instalacoes legadas.
   - Tags legadas (v1.0.x, v1.1.x): build via Ant + Java 8.
   - Tags v1.8.x/v1.9.0: build via Ant + Java 17.
   - Tags v1.9.1+, v2.x, v7.x: build via Gradle Wrapper + Java 25.
+  - Disparo manual: faz checkout da tag informada (nao do branch) e publica nela.
 - **`ci.yml`**: Build + testes em push/PR para `main`.
 - **`publish-release.yml`**: Release manual via workflow dispatch.
 
@@ -150,7 +219,8 @@ release mais recente falhar em instalacoes legadas.
 | v2.0.0 | Gradle | 25 | Gradle como build principal; Ant legado mantido |
 | v2.1.0 | Gradle | 25 | Empacotamento jpackage + Launch4j + jlink |
 | v7.0.0 | Gradle | 25 | Release major, coleta de artefatos por OS/arch |
-| **v7.0.2** | **Gradle Wrapper** | **25** | **Wrapper, app-image, WSLg fix, nome corrigido** |
+| v7.0.2 | Gradle Wrapper | 25 | Wrapper, app-image, WSLg fix, nome corrigido |
+| **v7.0.3** | **Gradle Wrapper** | **25** | **Executaveis de arquivo unico, runtime minimo (jlink), atalhos de build por SO/arch** |
 
 ---
 
@@ -168,14 +238,14 @@ Apos o primeiro build (que baixa dependencias JUnit):
 - O JAR e multiplataforma -- roda em qualquer SO/arquitetura com JVM 25+.
 - `Bitbyte/` e um snapshot legado fora do build ativo. NAO usar como fonte.
 - NetBeans (`nbproject/`) e opcional e mantido apenas para compatibilidade historica.
-- Empacotamento nativo (`jpackage`) requer JDK completo (com `jpackage` no PATH).
+- Empacotamento nativo (`jpackage`) requer JDK completo; os atalhos usam o JDK do toolchain Gradle (nao depende do PATH).
 
 ## Regras do Repositorio
 
 - **ASCII only**: nenhum caractere acentuado, cedilha ou especial em arquivos tracked.
 - **Branch lock**: sempre verificar e perguntar em que branch esta antes de trabalhar. NAO mudar de branch a menos que solicitado.
 - **Artifacts de build nunca commitados**: `build/`, `dist/`, `release/` estao em `.gitignore`.
-- **Produtos vs temporarios**: apos build, PRODUTOS gerados (JAR, EXE, zip, deb) devem ser MOVIDOS para destino adequado (`build/release/<version>/`) e SUBIDOS ao GitHub release. Clean aplica-se APENAS a temporarios (classes, tmp, test-results). NUNCA apagar produtos.
+- **Produtos vs temporarios**: os atalhos de build gravam os PRODUTOS (JAR, EXE, zip, run, deb) em `dist/<os>/<arch>/` e o CI em `build/release/<version>/`; ambos devem ser SUBIDOS ao GitHub release. Clean aplica-se APENAS a temporarios (classes, tmp, test-results). NUNCA apagar produtos.
 - **Pos-build obrigatorio**: apos gerar produtos, verificar que estao no destino correto ANTES de qualquer clean.
-- **MDs oficiais**: apenas `README.md` e `RELEASE-NOTES-*.md` no root. Outros MDs so com solicitacao.
+- **MDs oficiais**: apenas `README.md`, `RELEASE-DISTRIBUTION.md` e `RELEASE-NOTES-*.md` no root (mais `runtimes/README.md` e `tools/sfx/README.md`). Outros MDs so com solicitacao.
 - **Config de ferramentas/IA**: pastas e arquivos comecando com `.` (exceto `.git*`, `.github/`) nao tracked.
