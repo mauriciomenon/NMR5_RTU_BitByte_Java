@@ -2,6 +2,11 @@ package rtu_location;
 
 final class TableData {
 
+    // Shown below the RTU table: the two IEC 104 units keep their historic Link values (owner decision 2026-11-13).
+    static final String RTU_TABLE_NOTE =
+        "Obs.: UTR506 e UTR506-1 agora usam o protocolo IEC 60870-5-104 (TCP); os valores de Link "
+        + "mantidos sao os do enlace anterior. As demais UTRs usam IEC 60870-5-101.";
+
     static final String[] RTU_COLUMN_NAMES = {
         " Nome da UTR       ", "  Codigo SOM    ", "  Logic   ", "  Link    ", " Local   ",
         "  Unidade ", "  Cota    ", "  Eixo (CF)"
