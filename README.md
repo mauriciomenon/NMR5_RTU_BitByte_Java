@@ -46,9 +46,9 @@ Gradle Wrapper divergirem do manifesto).
 
 | Ferramenta | Versao | Para que serve | Onde esta fixada | Como atualizar |
 |------------|--------|----------------|------------------|----------------|
-| Windows | 11 (x64 validado localmente; arm64 so no CI) | Host do build Windows | `build_w11_amd64.ps1`, `build_w11_arm64.ps1` | -- |
-| Debian | 13 "trixie" (amd64 validado localmente; arm64 so no CI) | Host do build Debian | `build_debian_amd64.sh`, `build_debian_arm64.sh` | -- |
-| macOS | arm64 e amd64 (so no CI) | Host do build macOS | `build_macos_arm64.sh`, `build_macos_amd64.sh` | -- |
+| Windows | 11 (x64 validado localmente; arm64: rodar no proprio host) | Host do build Windows | `build_w11_amd64.ps1`, `build_w11_arm64.ps1` | -- |
+| Debian | 13 "trixie" (amd64 validado localmente; arm64: rodar no proprio host) | Host do build Debian | `build_debian_amd64.sh`, `build_debian_arm64.sh` | -- |
+| macOS | arm64 e amd64 (rodar no proprio Mac) | Host do build macOS | `build_macos_arm64.sh`, `build_macos_amd64.sh` | -- |
 | WSL | Distro `Debian` (13.x) | Build Debian a partir do Windows | -- (ver "Build rapido") | `wsl --update`; `sudo apt upgrade` |
 | JDK | Eclipse Temurin 25.0.5+8 | Compilar, testar, `jlink`, `jpackage` (Windows x64, Debian amd64/arm64, macOS arm64/amd64) | `tools/versions.env` (`JDK_*`: versao, URL da API Adoptium, SHA-256); baixado pelo atalho para `.tools/jdk-<versao>/`; toolchain em `build.gradle:12` | Trocar `JDK_VERSION`, URLs e SHA-256 no manifesto (checksums: `https://api.adoptium.net/v3/assets/release_name/eclipse/jdk-<versao>?image_type=jdk`), esta linha e `runtimes/` |
 | JDK (Windows arm64) | Microsoft Build of OpenJDK 25.0.5.0.2+1 | O mesmo, no Windows arm64 (a Adoptium nao publica Temurin 25.0.5+8 para Windows aarch64) | `tools/versions.env` (`JDK_WINDOWS_ARM64_VERSION`, `_URL`, `_SHA256`) | Trocar as tres chaves (SHA-256 em `<URL>.sha256sum.txt`); remover `_VERSION` e apontar para a Adoptium quando houver Temurin |
@@ -64,15 +64,11 @@ Gradle Wrapper divergirem do manifesto).
 | Launch4j | Nao usado por padrao | So para `packageWinSlimAll` (opcional, `LAUNCH4J_EXE`) | `scripts/launch4j-win.ps1` | -- |
 | Ant | Legado | Tags antigas (<= v1.9.0) | `build.xml`, `scripts/get-build-config.sh` | Nao atualizar |
 | CI: imagem | `ubuntu-26.04` | GitHub Actions | `.github/workflows/*.yml` | Editar `runs-on` |
-| CI: imagens do `release.yml` | `windows-2025`, `windows-11-arm`, `ubuntu-26.04`, `ubuntu-26.04-arm`, `macos-26`, `macos-15-intel` | Um runner nativo por SO/arquitetura (`jpackage` nao faz build cruzado) | `.github/workflows/release.yml` (matriz) | Editar `runner` |
-| CI: container Debian | `debian:trixie@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6` | Builds Debian do `release.yml` (dependencias do `.deb` resolvidas no Debian 13) | `.github/workflows/release.yml` (matriz) | Trocar o digest (indice multi-arquitetura de `debian:trixie` no Docker Hub) |
-| CI: Java | Temurin 25 (ultima 25.x do `setup-java`); o `release.yml` usa o JDK do manifesto | GitHub Actions | `.github/workflows/*.yml`, `scripts/get-build-config.sh:23` | Editar `java-version` |
-| CI: actions/upload-artifact | v7.0.2 `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | Artefatos do `release.yml` | `.github/workflows/release.yml` | Trocar SHA + comentario da tag |
-| CI: actions/download-artifact | v8.0.2 `9000827ccba6bdab643e8b6fd33ac0654aef8333` | Artefatos do `release.yml` | `.github/workflows/release.yml` | Trocar SHA + comentario da tag |
+| CI: Java | Temurin 25 (ultima 25.x do `setup-java`) | GitHub Actions | `.github/workflows/*.yml`, `scripts/get-build-config.sh:23` | Editar `java-version` |
 | CI: actions/checkout | v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1` | Checkout | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
 | CI: actions/setup-java | v6.2.0 `77dd5b2ce225ea11469928ac317850245a74ae78` | JDK no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
 | CI: gradle/actions/setup-gradle | v6.4.1 `8da46b539cd8fe6ab27ca75128919a18d757604c` | Gradle no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
-| CI: softprops/action-gh-release | `b4309332981a82ec1c5618f44dd2e27cc8bfbfda` | Publicar release | `release.yml`, `release-build.yml`, `publish-release.yml` | So SHAs da allowlist do repo (Settings > Actions > General); atualizar a allowlist antes de trocar o SHA |
+| CI: softprops/action-gh-release | `b4309332981a82ec1c5618f44dd2e27cc8bfbfda` | Publicar release (so disparo manual) | `release-build.yml`, `publish-release.yml` | So SHAs da allowlist do repo (Settings > Actions > General); atualizar a allowlist antes de trocar o SHA |
 
 Nao usados neste repositorio: Qt, Python, uv, PyInstaller, Nuitka, CMake, Ninja, gcc (o app e Java puro).
 
@@ -87,11 +83,11 @@ TODOS os distribuiveis em `dist/<os>/<arch>/`, listando os produtos com tamanho.
 | Atalho | Host | Produz em | Produtos |
 |--------|------|-----------|----------|
 | `.\build_w11_amd64.ps1` | Windows 11 x64 | `dist\w11\amd64\` | 2 `.exe` de arquivo unico (runtime minimo e completo), 2 `.zip`, instalador NSIS `-installer.exe`, JAR |
-| `.\build_w11_arm64.ps1` | Windows 11 arm64 (JDK: Microsoft Build of OpenJDK, ver tabela acima) | `dist\w11\arm64\` | Idem (so no CI) |
+| `.\build_w11_arm64.ps1` | Windows 11 arm64 (JDK: Microsoft Build of OpenJDK, ver tabela acima) | `dist\w11\arm64\` | Idem (rodar no proprio host) |
 | `./build_debian_amd64.sh` | Debian 13 amd64 | `dist/debian/amd64/` | `.run`, `.zip`, `.deb` (runtime minimo), JAR |
-| `./build_debian_arm64.sh` | Debian 13 arm64 | `dist/debian/arm64/` | Idem (so no CI) |
-| `./build_macos_arm64.sh` | macOS arm64 | `dist/macos/arm64/` | `.dmg` e `.zip` com `BitByte.app` (runtime minimo, sem assinatura Developer ID), JAR (so no CI) |
-| `./build_macos_amd64.sh` | macOS amd64 (Intel) | `dist/macos/amd64/` | Idem (so no CI) |
+| `./build_debian_arm64.sh` | Debian 13 arm64 | `dist/debian/arm64/` | Idem (rodar no proprio host) |
+| `./build_macos_arm64.sh` | macOS arm64 | `dist/macos/arm64/` | `.dmg` e `.zip` com `BitByte.app` (runtime minimo, sem assinatura Developer ID), JAR (rodar no proprio Mac) |
+| `./build_macos_amd64.sh` | macOS amd64 (Intel) | `dist/macos/amd64/` | Idem (rodar no proprio host) |
 
 Requisitos a partir de um clone limpo (nenhum JDK ou Gradle instalado no sistema e usado):
 
@@ -112,7 +108,7 @@ Comandos Gradle do dia a dia:
 | `./gradlew run` | Executar a aplicacao |
 | `./gradlew test` | Rodar testes |
 | `./gradlew packageWinDist` / `packageDebianDist` / `packageMacDist` | So os distribuiveis do host em `dist/<os>/<arch>/` (usado pelos atalhos) |
-| `./gradlew prepareRelease` | Coletar JAR + pacote do host em `build/release/<versao>/` (usado pelo CI) |
+| `./gradlew prepareRelease` | Coletar JAR + pacote do host em `build/release/<versao>/` (usado pelos workflows manuais) |
 
 Launchers para rodar o JAR de `build/libs/` (requerem Java 25): `./bitbyte.sh` (Linux/macOS/WSLg) e `.\bitbyte.ps1` (Windows).
 
@@ -124,7 +120,7 @@ Tarefas opcionais (ferramentas extras, fora dos atalhos):
 | `./gradlew packageWinSlimAll` | Launch4j (`LAUNCH4J_EXE`) | `build/native/win/<arch>/slim/` |
 | `./gradlew jlinkWin` | -- | `build/native/win/<arch>/slim/jre/` (runtime minimo) |
 | `./gradlew packageMacDmg` | macOS, `jpackage` no PATH | `build/native/mac/<arch>/*.dmg` (runtime completo; o atalho usa `packageMacDist`) |
-| `./gradlew packageDeb` | Linux + fakeroot | `build/native/linux/<arch>/deb/*.deb` (runtime completo; usado pelo CI) |
+| `./gradlew packageDeb` | Linux + fakeroot | `build/native/linux/<arch>/deb/*.deb` (runtime completo; usado pelos workflows manuais) |
 
 `prepareRelease` nao depende das tarefas WiX/Launch4j; para inclui-las, pedir junto: `./gradlew packageWinMsi prepareRelease`.
 
@@ -199,22 +195,22 @@ Cada release no GitHub inclui:
 | `SHA256SUMS.txt` | Checksums SHA-256 de todos os arquivos acima |
 | `RELEASE-NOTES.md` | Notas da versao |
 
-Windows e Debian saem tambem em `arm64`; macOS tambem em `amd64` (Intel). O workflow `release.yml` gera e anexa
-tudo sozinho, chamando em cada runner o mesmo atalho `build_<os>_<arch>` do build local.
+Windows e Debian saem tambem em `arm64`; macOS tambem em `amd64` (Intel). Tudo e gerado LOCALMENTE, em cada host,
+pelo atalho `build_<os>_<arch>`, e anexado a mao; o GitHub Actions nao gera pacotes.
 
 ### Processo de Release
 
 ```bash
-# 1. Ensaio sem publicar: gera os artefatos do workflow (Actions > Release) para baixar e testar
-gh workflow run release.yml -f publish=false
+# 1. Em cada host (Windows, Debian, Mac; amd64 ou arm64): build local completo (ver "Build rapido")
+./build_debian_amd64.sh        # ou build_w11_amd64.ps1, build_macos_arm64.sh, ...
 
-# 2. Criar tag (igual a projVersion do gradle.properties) e publicar
+# 2. Criar a tag (v + projVersion do gradle.properties) e o release
 git tag -a v<versao> -m "v<versao>: release notes here"
 git push origin v<versao>
-# release.yml compila nas seis plataformas e anexa tudo ao release da tag
+gh release create v<versao> --title "v<versao>" --notes-file RELEASE-NOTES-v<versao>.md
 
-# Refazer a publicacao de uma tag existente:
-gh workflow run release.yml --ref v<versao> -f publish=true
+# 3. Anexar os produtos de dist/ de cada host (--clobber substitui um arquivo de mesmo nome)
+gh release upload --clobber v<versao> dist/<os>/<arch>/*
 ```
 
 ## Builds Legados (JDK 8)
@@ -232,23 +228,19 @@ release mais recente falhar em instalacoes legadas.
 
 ---
 
-## Releases CI (GitHub Actions)
+## CI (GitHub Actions)
 
-- **`release.yml`**: Dispara em tags `v*` e por disparo manual (`publish=false` por padrao: so artefatos do workflow,
-  nenhum release e criado ou alterado).
-  - Uma tarefa por plataforma (Windows 11 amd64/arm64, Debian amd64/arm64, macOS arm64/amd64), cada uma em runner
-    nativo, chamando o atalho `build_<os>_<arch>`; as ferramentas vem de `tools/versions.env` (sem `setup-java`).
-  - `checksums`: confere o conjunto completo (22 arquivos) e gera `SHA256SUMS.txt` e `RELEASE-NOTES.md`.
-  - `publish`: so em push de tag, ou disparo manual em uma tag com `publish=true`. A tag precisa ser `v` +
-    `projVersion`; o workflow nunca cria tags. Publica so se todas as plataformas passarem.
-- **`release-build.yml`**: Caminho so-Linux (JAR + DEB). Dispara em releases publicados a mao e por disparo manual
-  (`-f tags=v<versao>`); nao dispara mais em push de tag (isso e do `release.yml`).
+Regra do repositorio: builds e pacotes sao gerados localmente (atalhos da raiz). O GitHub Actions so roda checagens
+leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou arm.
+
+- **`ci.yml`**: Build + testes em push/PR para `main` (Linux, sem empacotar).
+- **`release-build.yml`**: So disparo manual (`-f tags=v<versao>`); nao dispara em tag nem em release publicado.
+  Caminho so-Linux (JAR + DEB) para uma tag existente.
   - Tags legadas (v1.0.x, v1.1.x): build via Ant + Java 8.
   - Tags v1.8.x/v1.9.0: build via Ant + Java 17.
   - Tags v1.9.1+, v2.x, v7.x: build via Gradle Wrapper + Java 25.
-  - Disparo manual: faz checkout da tag informada (nao do branch) e publica nela.
-- **`ci.yml`**: Build + testes em push/PR para `main`.
-- **`publish-release.yml`**: Release manual via workflow dispatch.
+  - Faz checkout da tag informada (nao do branch) e publica nela.
+- **`publish-release.yml`**: So disparo manual; mesmo caminho so-Linux para uma tag.
 
 ---
 
@@ -292,7 +284,7 @@ Apos o primeiro build (que baixa dependencias JUnit):
 - **ASCII only**: nenhum caractere acentuado, cedilha ou especial em arquivos tracked.
 - **Branch lock**: sempre verificar e perguntar em que branch esta antes de trabalhar. NAO mudar de branch a menos que solicitado.
 - **Artifacts de build nunca commitados**: `build/`, `dist/`, `release/` estao em `.gitignore`.
-- **Produtos vs temporarios**: os atalhos de build gravam os PRODUTOS (JAR, EXE, zip, run, deb) em `dist/<os>/<arch>/` e o CI em `build/release/<version>/`; ambos devem ser SUBIDOS ao GitHub release. Clean aplica-se APENAS a temporarios (classes, tmp, test-results). NUNCA apagar produtos.
+- **Produtos vs temporarios**: os atalhos de build gravam os PRODUTOS (JAR, EXE, zip, run, deb) em `dist/<os>/<arch>/` e o `prepareRelease` em `build/release/<version>/`; ambos devem ser SUBIDOS ao GitHub release. Clean aplica-se APENAS a temporarios (classes, tmp, test-results). NUNCA apagar produtos.
 - **Pos-build obrigatorio**: apos gerar produtos, verificar que estao no destino correto ANTES de qualquer clean.
 - **MDs oficiais**: apenas `README.md`, `RELEASE-DISTRIBUTION.md` e `RELEASE-NOTES-*.md` no root (mais `runtimes/README.md` e `tools/sfx/README.md`). Outros MDs so com solicitacao.
 - **Config de ferramentas/IA**: pastas e arquivos comecando com `.` (exceto `.git*`, `.github/`) nao tracked.

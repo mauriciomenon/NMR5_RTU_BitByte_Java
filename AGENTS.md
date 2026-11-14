@@ -59,12 +59,13 @@
 - nbproject/ (legacy NetBeans config)
 
 ## CI
-- ci.yml: build + tests on push/PR
-- publish-release.yml: manual workflow dispatch
-- release.yml: v* tags and manual dispatch (publish=false = workflow artifacts only); runs the root shortcuts on one
-  native runner per OS/arch (w11, debian, macos x amd64, arm64) and publishes all products + SHA256SUMS.txt
-- release-build.yml: Linux-only path (release published by hand, or manual dispatch with a tag); legacy Ant path for
-  tags <= v1.9.0, Gradle wrapper for v1.9.1+; no longer tag-triggered
+- Owner rule (2026-11-14): builds and packages are generated LOCALLY with the root shortcuts; GitHub Actions only
+  runs light checks (quick Linux build + tests). No packaging job, no Windows/macOS/arm job, nothing automatic on
+  tags or releases
+- ci.yml: Linux build + tests on push/PR (no packaging)
+- publish-release.yml, release-build.yml: manual workflow dispatch only (Linux JAR + DEB for one tag; legacy Ant path
+  for tags <= v1.9.0, Gradle wrapper for v1.9.1+); never triggered by tags or published releases
+- Release: run build_<os>_<arch> on each host, then gh release create / gh release upload by hand
 
 ## User Preferences
 - Portuguese (Brazilian) for communication

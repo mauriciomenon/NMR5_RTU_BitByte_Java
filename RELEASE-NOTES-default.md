@@ -8,8 +8,8 @@
 
 ## Artefatos
 
-`<arch>` = `amd64` (x64 / Intel) ou `arm64`. Os arquivos nativos existem quando o release foi gerado pelo workflow
-`release.yml` (todas as plataformas) ou anexado de um host daquele sistema.
+`<arch>` = `amd64` (x64 / Intel) ou `arm64`. Os arquivos nativos de cada plataforma existem quando foram
+gerados em um host daquele sistema (atalho `build_<os>_<arch>`) e anexados ao release.
 
 - JAR: `BitByte-{{VERSION}}.jar` (universal, requer Java 25+).
 - Latest alias: `BitByte-latest.jar`.

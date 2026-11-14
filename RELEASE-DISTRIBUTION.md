@@ -2,8 +2,8 @@
 
 ## Visao Geral
 
-Os distribuiveis do BitByte sao gerados por host (cada SO gera seu formato), localmente pelos atalhos da raiz ou no
-GitHub Actions pelo workflow `release.yml` (que chama os mesmos atalhos), e publicados no GitHub Releases.
+Os distribuiveis do BitByte sao gerados LOCALMENTE por host (cada SO gera seu formato) pelos atalhos da raiz e
+publicados a mao no GitHub Releases. O GitHub Actions nao gera pacotes: so roda build + testes rapidos no Linux.
 Nao sao commitados no repositorio. Ferramentas e versoes fixadas: ver README, secao "Ferramentas e versoes".
 
 ## Pre-requisitos
@@ -30,7 +30,7 @@ Cada atalho confere host/arquitetura (codigo de saida 2 se nao bater), prepara a
 comando exato se faltar algo), limpa temporarios, compila, testa e empacota. As linhas `[bootstrap]` do log registram
 caminho e versao de cada ferramenta usada.
 Existem tambem `build_w11_arm64.ps1`, `build_debian_arm64.sh`, `build_macos_arm64.sh` e `build_macos_amd64.sh`
-(exercitados so no CI, pelo `release.yml`).
+(rodar no proprio host arm64 / Mac; nao ha build cruzado).
 
 ### Saidas
 
@@ -51,7 +51,7 @@ Os atalhos apagam `build/` (exceto `build/release/`), `.gradle/` e `dist/<os>/<a
 `dist/` fica fora de `build/`, entao `./gradlew clean` nao apaga os produtos de `dist/`
 (mas apaga `build/release/`: copie o que precisar antes).
 
-## Coleta para o CI (`prepareRelease`)
+## Coleta opcional (`prepareRelease`)
 
 ```bash
 ./gradlew prepareRelease
@@ -75,32 +75,10 @@ build/release/
 
 ## Distribuicao via GitHub
 
-### Automatica (GitHub Actions)
-
-```bash
-git tag -a v<version> -m "v<version>: release notes"
-git push origin v<version>
-```
-
-O workflow `release.yml` roda o atalho `build_<os>_<arch>` em um runner nativo por plataforma (Windows 11 amd64/arm64,
-Debian amd64/arm64 em container `debian:trixie`, macOS arm64/amd64), confere o conjunto completo, gera
-`SHA256SUMS.txt` e `RELEASE-NOTES.md` e anexa tudo ao release da tag. A tag precisa ser `v` + `projVersion`.
-
-```bash
-# Ensaio: so artefatos do workflow, nenhum release e criado ou alterado
-gh workflow run release.yml -f publish=false
-# Refazer a publicacao de uma tag existente
-gh workflow run release.yml --ref v<version> -f publish=true
-```
-
-`release-build.yml` continua como caminho so-Linux (JAR, alias, DEB em `linux-amd64/`, notas e checksums): dispara em
-release publicado a mao ou com `gh workflow run release-build.yml -f tags=v<version>` (faz checkout da tag informada).
-Nao dispara mais em push de tag. Usar um ou outro para a mesma tag: os dois anexam um `.deb` e um `SHA256SUMS.txt`
-de mesmo nome.
+Regra do repositorio: builds e pacotes sao gerados localmente. Nenhum workflow roda sozinho em tag ou release; o
+`ci.yml` so compila e testa no Linux.
 
 ### Manual (gh CLI) - produtos locais de dist/
-
-Alternativa ao `release.yml`, com os produtos gerados localmente:
 
 ```powershell
 # 1. Windows 11 x64, na raiz do clone
@@ -109,9 +87,22 @@ Alternativa ao `release.yml`, com os produtos gerados localmente:
 wsl -d Debian -- bash -lc 'cd ~/BiByte_java && git pull && ./build_debian_amd64.sh'
 # 3. Trazer os produtos do Debian para dist\debian\amd64\ do clone Windows
 wsl -d Debian -- bash -lc 'mkdir -p /mnt/c/Users/<usuario>/git/BiByte_java/dist/debian/amd64 && cp ~/BiByte_java/dist/debian/amd64/* /mnt/c/Users/<usuario>/git/BiByte_java/dist/debian/amd64/'
-# 4. Anexar (--clobber: o .deb local, de runtime minimo, substitui o .deb de mesmo nome anexado pelo CI)
+# 4. Criar a tag (v + projVersion) e o release
+git tag -a v<version> -m "v<version>: release notes"
+git push origin v<version>
+gh release create v<version> --title "v<version>" --notes-file RELEASE-NOTES-v<version>.md
+# 5. Anexar os produtos (--clobber substitui um arquivo de mesmo nome ja anexado)
 gh release upload --clobber v<version> (Get-ChildItem dist\w11\amd64\*, dist\debian\amd64\*).FullName
 ```
+
+Outros hosts (Windows arm64, Debian arm64, macOS arm64/amd64): rodar o atalho `build_<os>_<arch>` no proprio host e
+anexar com `gh release upload --clobber v<version> dist/<os>/<arch>/*`.
+
+### Workflows manuais (opcionais)
+
+`release-build.yml` e `publish-release.yml` so rodam por disparo manual (`workflow_dispatch`); nao disparam em tag
+nem em release publicado. Geram no Linux JAR, alias, DEB (`linux-amd64/`), notas e checksums para uma tag e anexam
+ao release. O caminho normal e o manual acima.
 
 ## Rationale
 
