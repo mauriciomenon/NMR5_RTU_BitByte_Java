@@ -22,7 +22,8 @@
 
 ## Encoding
 - ASCII only in ALL tracked files (no accents, cedillas, special chars)
-- gradlew license text is the ONLY exception (never modify)
+- Exceptions: gradlew license text (never modify); docs/nmr5_db4_*/ NMR5 database extracts keep the original
+  Unicode (UTF-8, e.g. degree sign and m3 superscript in units), owner decision 2026-11-13
 - XML files with Latin-1 encoding in Bitbyte/ snapshot: do NOT touch
 
 ## Repo Rules
