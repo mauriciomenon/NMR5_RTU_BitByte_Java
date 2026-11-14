@@ -173,7 +173,12 @@ public class BuildConfigurationTest {
 
         for (String key : manifest.stringPropertyNames()) {
             if (key.startsWith("JDK_") && key.endsWith("_URL")) {
-                assertTrue(manifest.getProperty(key).contains("/jdk-" + jdk.replace("+", "%2B") + "/"), key + " must download JDK " + jdk);
+                // A platform served by another vendor pins its own build (JDK_<OS>_<ARCH>_VERSION) of the same update.
+                String pinned = manifest.getProperty(key.replace("_URL", "_VERSION"), jdk);
+                String url = manifest.getProperty(key);
+                assertTrue(pinned.startsWith(jdk.substring(0, jdk.indexOf('+'))), key + " must be a build of JDK " + jdk);
+                assertTrue(url.contains("/jdk-" + pinned.replace("+", "%2B") + "/")
+                        || url.contains("-jdk-" + pinned.substring(0, pinned.indexOf('+')) + "-"), key + " must download JDK " + pinned);
                 assertTrue(manifest.getProperty(key.replace("_URL", "_SHA256"), "").matches("[0-9a-f]{64}"), key + " needs a SHA-256");
             }
         }

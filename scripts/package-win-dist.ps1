@@ -1,7 +1,8 @@
 # Windows distributables (no WiX, no Launch4j, no compiler): for each runtime variant
 #   runtime-minimo   = jlink runtime with only the modules the app needs
 #   runtime-completo = jpackage default runtime (all JDK modules)
-# builds a jpackage app-image, its zip, and a single-file exe (tools/sfx). Also copies the universal jar.
+# builds a jpackage app-image, its zip, and a single-file exe (tools/sfx). Also builds the NSIS installer of the
+# runtime-minimo app folder (tools/nsis/installer.nsi) and copies the universal jar.
 # Run through Gradle (packageWinDist), which sets JAVA_HOME, APP_NAME, VERSION, MAIN_CLASS, JAR_DIR,
 # MAIN_JAR, ARCH, ICON, DEST and WORK.
 
@@ -59,6 +60,18 @@ foreach ($variant in 'runtime-minimo', 'runtime-completo') {
   & (Join-Path $repo 'tools\sfx\make_single_exe.ps1') -Launcher $launcher -Zip "$base.zip" `
     -CacheId "$app-$version-$variant" -ExeRel "$app\$app.exe" -Out "$base.exe"
 }
+
+# Installer of the minimal-runtime app folder. makensis is the pinned copy the root shortcut bootstrap unpacks.
+$nsisVersion = (Select-String -LiteralPath (Join-Path $repo 'tools\versions.env') -Pattern '^NSIS_VERSION=(.*)$').Matches[0].Groups[1].Value
+$makensis = Join-Path $repo ".tools\nsis-$nsisVersion\makensis.exe"
+if (-not (Test-Path -LiteralPath $makensis -PathType Leaf)) {
+  throw "makensis not found: $makensis (run .\build_w11_$($env:ARCH).ps1 once; its bootstrap downloads NSIS $nsisVersion)"
+}
+$installer = Join-Path $dest "$app-$version-w11-$($env:ARCH)-installer.exe"
+if (Test-Path -LiteralPath $installer) { Remove-Item -Force -LiteralPath $installer }
+& $makensis /V2 "/DAPP_NAME=$app" "/DVERSION=$version" "/DSRC_DIR=$(Join-Path $work "runtime-minimo\$app")" `
+  "/DICON=$icon" "/DOUT_FILE=$installer" (Join-Path $repo 'tools\nsis\installer.nsi')
+if ($LASTEXITCODE -ne 0) { throw "makensis failed with exit code $LASTEXITCODE" }
 
 Copy-Item -Force -LiteralPath $jar -Destination $dest
 Write-Host "Windows distributables created in $dest"

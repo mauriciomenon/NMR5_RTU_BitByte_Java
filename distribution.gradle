@@ -114,7 +114,7 @@ def configureDistTask = { task, String descriptionText, String os, String native
 
 tasks.register('packageWinDist', Exec) {
     def packageScript = scriptFile('package-win-dist.ps1')
-    configureDistTask(delegate, 'Build Windows single-file EXEs and zips (minimal and full runtime) into dist/w11/<arch>/.', 'w11', 'win', 'process-icon1.ico', packageScript)
+    configureDistTask(delegate, 'Build Windows single-file EXEs and zips (minimal and full runtime) and the NSIS installer into dist/w11/<arch>/.', 'w11', 'win', 'process-icon1.ico', packageScript)
     onlyIf { isWindows }
     commandLine powershellCommand(packageScript)
 }
@@ -123,6 +123,13 @@ tasks.register('packageDebianDist', Exec) {
     def packageScript = scriptFile('package-debian-dist.sh')
     configureDistTask(delegate, 'Build Debian .run, zip and .deb (minimal runtime) into dist/debian/<arch>/.', 'debian', 'linux', 'process-icon1.png', packageScript)
     onlyIf { isLinux }
+    commandLine 'bash', packageScript.path
+}
+
+tasks.register('packageMacDist', Exec) {
+    def packageScript = scriptFile('package-macos-dist.sh')
+    configureDistTask(delegate, 'Build macOS .dmg and .zip with the .app (minimal runtime) into dist/macos/<arch>/.', 'macos', 'macos', 'process-icon1.icns', packageScript)
+    onlyIf { isMac }
     commandLine 'bash', packageScript.path
 }
 

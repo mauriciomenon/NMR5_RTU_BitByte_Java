@@ -18,7 +18,7 @@ elif [[ "$host_os" == Darwin ]]; then
 fi
 case "$os" in
   debian) gradle_task=packageDebianDist ;;
-  macos) gradle_task=packageMacDmg ;;
+  macos) gradle_task=packageMacDist ;;
   *) echo "Usage: $0 <debian|macos> <amd64|arm64>" >&2; exit 2 ;;
 esac
 if [[ "$host_os" != "$os" || "$host_arch" != "$arch" ]]; then
@@ -43,12 +43,6 @@ fi
 
 # auto-detect off: the toolchain can only be the bootstrap JDK that runs Gradle, never another JDK of this machine.
 bash ./gradlew --no-daemon -Dorg.gradle.java.installations.auto-detect=false build "$gradle_task"
-
-if [[ "$os" == macos ]]; then
-  # packageMacDmg writes to build/native; the shortcut contract is dist/<os>/<arch>/.
-  mkdir -p "$dist"
-  cp -f -- build/native/mac/"$arch"/*.dmg build/libs/*.jar "$dist/"
-fi
 
 [[ -n "$(find "$dist" -maxdepth 1 -type f -print -quit)" ]] || { echo "No products found in ${dist}" >&2; exit 1; }
 echo "Products in ${dist}:"
