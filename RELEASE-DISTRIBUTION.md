@@ -10,7 +10,7 @@ Nao sao commitados no repositorio. Ferramentas e versoes fixadas: ver README, se
 
 - Windows 11: nada a instalar. O atalho baixa o JDK e o NSIS fixados em `tools/versions.env` para `.tools/` e confere o SHA-256
   (x64: Temurin; arm64: Microsoft Build of OpenJDK, pois nao ha Temurin 25.0.5+8 para Windows aarch64).
-- Debian 13: `sudo apt install git curl zip fakeroot` (o JDK tambem vai para `.tools/`).
+- Debian 13: `sudo apt install git curl zip fakeroot binutils` (o JDK tambem vai para `.tools/`).
 - macOS: nada a instalar (JDK em `.tools/`; `ditto` e `hdiutil` sao do sistema).
 - Gradle Wrapper (incluido no repo, distribuicao conferida por `distributionSha256Sum` -- sem Gradle global necessario).
 

@@ -18,11 +18,11 @@ bootstrap_tools() {
   local sha256=(sha256sum) jdk_os=LINUX jdk_home_rel=""
   if [[ "$os" == debian ]]; then
     local missing=() tool
-    for tool in zip fakeroot dpkg-deb tar sha256sum; do
+    for tool in zip fakeroot dpkg-deb tar sha256sum objcopy; do
       command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
     done
     if ((${#missing[@]})); then
-      bootstrap_stop "Missing system tools: ${missing[*]}. Run:" "  sudo apt install zip fakeroot dpkg tar coreutils"
+      bootstrap_stop "Missing system tools: ${missing[*]}. Run:" "  sudo apt install zip fakeroot dpkg tar coreutils binutils"
     fi
     for tool in zip fakeroot dpkg; do
       echo "[bootstrap] ${tool}: $(command -v "${tool/dpkg/dpkg-deb}") $(dpkg-query -W -f='${Version}' "$tool")"

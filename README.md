@@ -56,7 +56,7 @@ Gradle Wrapper divergirem do manifesto).
 | jlink / jpackage | Os do JDK acima | Runtime minimo / app-image e `.deb` | `scripts/jlink-win.ps1:45`, `scripts/jlink-unix.sh:42` (modulos) | Rodar `jdeps --print-module-deps build/libs/BitByte-<versao>.jar` e ajustar a lista |
 | Gradle Wrapper | 9.9.1 | Build (nunca Gradle global) | `tools/versions.env` (`GRADLE_*`) e `gradle/wrapper/gradle-wrapper.properties` (`distributionUrl`, `distributionSha256Sum`) | `./gradlew wrapper --gradle-version <nova> --gradle-distribution-sha256-sum <sha de services.gradle.org/distributions/gradle-<nova>-bin.zip.sha256>` e repetir no manifesto |
 | JUnit | 6.1.3 (BOM) | Testes | `build.gradle:22` | Trocar a versao do `junit-bom` |
-| zip, fakeroot, dpkg-deb | 3.0 / 1.37 / 1.22 (Debian 13) | `.zip` e `.deb` no Debian | Pacotes apt (o atalho confere e imprime a linha `sudo apt install`) | `sudo apt upgrade` |
+| zip, fakeroot, dpkg-deb, binutils | 3.0 / 1.37 / 1.22 / 2.44 (Debian 13) | `.zip` e `.deb` no Debian; `objcopy` para o `jlink --strip-debug` | Pacotes apt (o atalho confere e imprime a linha `sudo apt install`) | `sudo apt upgrade` |
 | curl (ou wget) | Do sistema | Baixar o JDK no Debian (no Windows: `Invoke-WebRequest`) | -- | -- |
 | Visual Studio / MSVC | VS 2026 (18) Community, toolset 14.5x, x64 + ARM64 | SO para recompilar o launcher `tools/sfx` (opcional) | `tools/sfx/build_launcher.ps1` (acha via vswhere) | Atualizar o VS e rodar `build_launcher.ps1` |
 | Launcher SFX | Pre-compilado, `/MT` | `.exe` de arquivo unico | `tools/sfx/bin/nmr5_sfx_launcher-<arch>.exe` | `tools/sfx/build_launcher.ps1 -Arch amd64` e `-Arch arm64` |
@@ -98,7 +98,7 @@ Requisitos a partir de um clone limpo (nenhum JDK ou Gradle instalado no sistema
 - Windows: nada alem do Windows 11 e de internet no primeiro build (JDK ~135 MB e NSIS ~2 MB para `.tools/`, Gradle e JUnit para
   `%USERPROFILE%\.gradle`). Sem WiX, sem Launch4j, sem compilador. Nada e instalado nem alterado no PATH/registro.
   Se o PowerShell bloquear scripts: `powershell -ExecutionPolicy Bypass -File .\build_w11_amd64.ps1`.
-- Debian: `sudo apt install git curl zip fakeroot` (o atalho confere e imprime esta linha se faltar algo; o JDK vai para `.tools/`).
+- Debian: `sudo apt install git curl zip fakeroot binutils` (o atalho confere e imprime esta linha se faltar algo; o JDK vai para `.tools/`).
 - macOS: nada a instalar (o JDK vai para `.tools/`; `ditto` e `hdiutil` sao do sistema). Roda no bash 3.2 do sistema.
 - Apagar `.tools/` so forca um novo download; o atalho nunca apaga essa pasta.
 - Debian via WSL (a partir do Windows): `wsl -d Debian -- bash -lc 'cd ~/BiByte_java && ./build_debian_amd64.sh'`

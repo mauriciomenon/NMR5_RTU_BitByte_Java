@@ -101,13 +101,13 @@ jobs:
     container: ${{ matrix.container }}
     timeout-minutes: 45
     steps:
-      # zip/fakeroot/curl: what the shortcut asks for. The X11/font libraries let the tests load java.desktop and
+      # zip/fakeroot/binutils/curl: what the shortcut asks for (jlink --strip-debug runs objcopy). The X11/font libraries let the tests load java.desktop and
       # let jpackage list them as dependencies of the .deb.
       - name: Install Debian build tools
         if: matrix.os == 'debian'
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends ca-certificates curl zip fakeroot \
+          apt-get install -y --no-install-recommends ca-certificates curl zip fakeroot binutils \
             libx11-6 libxext6 libxi6 libxrender1 libxtst6 libfreetype6 libfontconfig1 libasound2t64
 
       - name: Checkout
