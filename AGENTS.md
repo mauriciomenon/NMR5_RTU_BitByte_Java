@@ -61,7 +61,10 @@
 ## CI
 - ci.yml: build + tests on push/PR
 - publish-release.yml: manual workflow dispatch
-- release-build.yml: tag-triggered, legacy Ant path for tags <= v1.9.0, Gradle wrapper for v1.9.1+
+- release.yml: v* tags and manual dispatch (publish=false = workflow artifacts only); runs the root shortcuts on one
+  native runner per OS/arch (w11, debian, macos x amd64, arm64) and publishes all products + SHA256SUMS.txt
+- release-build.yml: Linux-only path (release published by hand, or manual dispatch with a tag); legacy Ant path for
+  tags <= v1.9.0, Gradle wrapper for v1.9.1+; no longer tag-triggered
 
 ## User Preferences
 - Portuguese (Brazilian) for communication

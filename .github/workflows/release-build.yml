@@ -1,11 +1,11 @@
 name: Build and Attach Release Artifacts
 
+# Tag pushes are handled by release.yml (all platforms; it uploads the jar, the Debian packages and the checksums
+# with the same softprops step). This workflow stays as the Linux-only path: a release published by hand, or a
+# manual dispatch for one tag (also the only path for the legacy Ant tags <= v1.9.0).
 on:
   release:
     types: [published]
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       tags:
@@ -16,7 +16,7 @@ on:
 permissions:
   contents: write
 
-# One release job per tag at a time (tag push and "release published" fire for the same tag).
+# One release job per tag at a time (same group as release.yml and publish-release.yml).
 concurrency:
   group: release-${{ github.event.release.tag_name || inputs.tags || github.ref_name }}
   cancel-in-progress: false

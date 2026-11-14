@@ -2,13 +2,16 @@
 
 ## Visao Geral
 
-Os distribuiveis do BitByte sao gerados localmente por host (cada SO gera seu formato) e publicados no GitHub Releases.
+Os distribuiveis do BitByte sao gerados por host (cada SO gera seu formato), localmente pelos atalhos da raiz ou no
+GitHub Actions pelo workflow `release.yml` (que chama os mesmos atalhos), e publicados no GitHub Releases.
 Nao sao commitados no repositorio. Ferramentas e versoes fixadas: ver README, secao "Ferramentas e versoes".
 
 ## Pre-requisitos
 
-- Windows 11 x64: nada a instalar. O atalho baixa o Temurin JDK fixado em `tools/versions.env` para `.tools/` e confere o SHA-256.
+- Windows 11: nada a instalar. O atalho baixa o JDK e o NSIS fixados em `tools/versions.env` para `.tools/` e confere o SHA-256
+  (x64: Temurin; arm64: Microsoft Build of OpenJDK, pois nao ha Temurin 25.0.5+8 para Windows aarch64).
 - Debian 13: `sudo apt install git curl zip fakeroot` (o JDK tambem vai para `.tools/`).
+- macOS: nada a instalar (JDK em `.tools/`; `ditto` e `hdiutil` sao do sistema).
 - Gradle Wrapper (incluido no repo, distribuicao conferida por `distributionSha256Sum` -- sem Gradle global necessario).
 
 ## Build de todos os distribuiveis (atalhos na raiz)
@@ -26,15 +29,16 @@ Nao sao commitados no repositorio. Ferramentas e versoes fixadas: ver README, se
 Cada atalho confere host/arquitetura (codigo de saida 2 se nao bater), prepara as ferramentas fixadas (codigo 3 +
 comando exato se faltar algo), limpa temporarios, compila, testa e empacota. As linhas `[bootstrap]` do log registram
 caminho e versao de cada ferramenta usada.
-Existem tambem `build_w11_arm64.ps1`, `build_debian_arm64.sh` e `build_macos_arm64.sh` (nao testados).
+Existem tambem `build_w11_arm64.ps1`, `build_debian_arm64.sh`, `build_macos_arm64.sh` e `build_macos_amd64.sh`
+(exercitados so no CI, pelo `release.yml`).
 
 ### Saidas
 
 | Host | Pasta | Arquivos |
 |------|-------|----------|
-| Windows | `dist\w11\<arch>\` | `BitByte-<versao>-w11-<arch>-runtime-minimo.exe`, `-runtime-completo.exe`, os dois `.zip`, `BitByte-<versao>.jar` |
+| Windows | `dist\w11\<arch>\` | `BitByte-<versao>-w11-<arch>-runtime-minimo.exe`, `-runtime-completo.exe`, os dois `.zip`, `-installer.exe` (NSIS, runtime minimo), `BitByte-<versao>.jar` |
 | Debian | `dist/debian/<arch>/` | `BitByte-<versao>-debian-<arch>.run`, `.zip`, `.deb`, `BitByte-<versao>.jar` |
-| macOS | `dist/macos/<arch>/` | `BitByte-<versao>-macos-<arch>.dmg`, `BitByte-<versao>.jar` |
+| macOS | `dist/macos/<arch>/` | `BitByte-<versao>-macos-<arch>.dmg`, `.zip` (`BitByte.app`, runtime minimo, sem assinatura Developer ID nem notarizacao), `BitByte-<versao>.jar` |
 
 - `runtime-minimo`: runtime `jlink` com `java.base`, `java.desktop`, `java.logging` (lista do `jdeps`).
 - `runtime-completo`: runtime padrao do `jpackage`.
@@ -78,12 +82,25 @@ git tag -a v<version> -m "v<version>: release notes"
 git push origin v<version>
 ```
 
-O workflow `release-build.yml` compila no Linux, coleta e publica JAR, alias, DEB (`linux-amd64/`), notas e checksums.
-No disparo manual o workflow faz checkout da tag informada.
+O workflow `release.yml` roda o atalho `build_<os>_<arch>` em um runner nativo por plataforma (Windows 11 amd64/arm64,
+Debian amd64/arm64 em container `debian:trixie`, macOS arm64/amd64), confere o conjunto completo, gera
+`SHA256SUMS.txt` e `RELEASE-NOTES.md` e anexa tudo ao release da tag. A tag precisa ser `v` + `projVersion`.
+
+```bash
+# Ensaio: so artefatos do workflow, nenhum release e criado ou alterado
+gh workflow run release.yml -f publish=false
+# Refazer a publicacao de uma tag existente
+gh workflow run release.yml --ref v<version> -f publish=true
+```
+
+`release-build.yml` continua como caminho so-Linux (JAR, alias, DEB em `linux-amd64/`, notas e checksums): dispara em
+release publicado a mao ou com `gh workflow run release-build.yml -f tags=v<version>` (faz checkout da tag informada).
+Nao dispara mais em push de tag. Usar um ou outro para a mesma tag: os dois anexam um `.deb` e um `SHA256SUMS.txt`
+de mesmo nome.
 
 ### Manual (gh CLI) - produtos locais de dist/
 
-O CI so compila no Linux (JAR + DEB). Os produtos do Windows e o `.run`/`.zip` do Debian sao gerados localmente e anexados:
+Alternativa ao `release.yml`, com os produtos gerados localmente:
 
 ```powershell
 # 1. Windows 11 x64, na raiz do clone

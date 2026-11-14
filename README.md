@@ -18,6 +18,10 @@ Baixar em https://github.com/mauriciomenon/BiByte_java/releases/latest. Nenhum d
 | Windows 11 x64 | `BitByte-<versao>-w11-amd64-runtime-minimo.exe` (~33 MB) | Duplo clique. Arquivo unico, sem instalar | Nenhum (Java minimo embutido) |
 | Windows 11 x64 | `BitByte-<versao>-w11-amd64-runtime-completo.exe` (~46 MB) | Duplo clique. Use se o "minimo" falhar | Nenhum (Java completo embutido) |
 | Windows 11 x64 | `BitByte-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Extrair e abrir `BitByte\BitByte.exe` | Nenhum |
+| Windows 11 x64 | `BitByte-<versao>-w11-amd64-installer.exe` (~30 MB) | Instalador (pede administrador): `Arquivos de Programas\BitByte`, atalho no menu Iniciar, desinstalador | Nenhum (Java minimo embutido) |
+| Windows 11 arm64 | Os mesmos cinco arquivos com `-w11-arm64-` | Idem | Nenhum |
+| Debian 13 arm64 | Os mesmos tres arquivos com `-debian-arm64` | Idem as linhas Debian abaixo | Nenhum |
+| macOS arm64 (Apple Silicon) / amd64 (Intel) | `BitByte-<versao>-macos-<arch>.dmg` ou `.zip` | Abrir o `.dmg` e arrastar `BitByte.app` para Aplicativos (ou extrair o `.zip`). Sem assinatura Developer ID nem notarizacao: na primeira vez, botao direito > Abrir, ou `xattr -dr com.apple.quarantine BitByte.app` | Nenhum (Java minimo embutido) |
 | Debian 13 amd64 | `BitByte-<versao>-debian-amd64.run` (~35 MB) | `chmod +x` e executar. Arquivo unico | Nenhum (Java minimo embutido) |
 | Debian 13 amd64 | `BitByte-<versao>-debian-amd64.deb` (~32 MB) | `sudo apt install ./BitByte-<versao>-debian-amd64.deb`, abrir pelo menu ou `/opt/bitbyte/bin/BitByte` | Nenhum (dependencias via apt) |
 | Debian 13 amd64 | `BitByte-<versao>-debian-amd64.zip` (~35 MB) | Extrair e executar `BitByte/bin/BitByte` | Nenhum |
@@ -42,10 +46,13 @@ Gradle Wrapper divergirem do manifesto).
 
 | Ferramenta | Versao | Para que serve | Onde esta fixada | Como atualizar |
 |------------|--------|----------------|------------------|----------------|
-| Windows | 11 (x64; arm64 nao testado) | Host do build Windows | `build_w11_amd64.ps1`, `build_w11_arm64.ps1` | -- |
-| Debian | 13 "trixie" (amd64; arm64 nao testado) | Host do build Debian | `build_debian_amd64.sh`, `build_debian_arm64.sh` | -- |
+| Windows | 11 (x64 validado localmente; arm64 so no CI) | Host do build Windows | `build_w11_amd64.ps1`, `build_w11_arm64.ps1` | -- |
+| Debian | 13 "trixie" (amd64 validado localmente; arm64 so no CI) | Host do build Debian | `build_debian_amd64.sh`, `build_debian_arm64.sh` | -- |
+| macOS | arm64 e amd64 (so no CI) | Host do build macOS | `build_macos_arm64.sh`, `build_macos_amd64.sh` | -- |
 | WSL | Distro `Debian` (13.x) | Build Debian a partir do Windows | -- (ver "Build rapido") | `wsl --update`; `sudo apt upgrade` |
-| JDK | Eclipse Temurin 25.0.5+8 | Compilar, testar, `jlink`, `jpackage` (Windows x64, Debian amd64/arm64) | `tools/versions.env` (`JDK_*`: versao, URL da API Adoptium, SHA-256); baixado pelo atalho para `.tools/jdk-<versao>/`; toolchain em `build.gradle:12` | Trocar `JDK_VERSION`, URLs e SHA-256 no manifesto (checksums: `https://api.adoptium.net/v3/assets/release_name/eclipse/jdk-<versao>?image_type=jdk`), esta linha e `runtimes/` |
+| JDK | Eclipse Temurin 25.0.5+8 | Compilar, testar, `jlink`, `jpackage` (Windows x64, Debian amd64/arm64, macOS arm64/amd64) | `tools/versions.env` (`JDK_*`: versao, URL da API Adoptium, SHA-256); baixado pelo atalho para `.tools/jdk-<versao>/`; toolchain em `build.gradle:12` | Trocar `JDK_VERSION`, URLs e SHA-256 no manifesto (checksums: `https://api.adoptium.net/v3/assets/release_name/eclipse/jdk-<versao>?image_type=jdk`), esta linha e `runtimes/` |
+| JDK (Windows arm64) | Microsoft Build of OpenJDK 25.0.5.0.2+1 | O mesmo, no Windows arm64 (a Adoptium nao publica Temurin 25.0.5+8 para Windows aarch64) | `tools/versions.env` (`JDK_WINDOWS_ARM64_VERSION`, `_URL`, `_SHA256`) | Trocar as tres chaves (SHA-256 em `<URL>.sha256sum.txt`); remover `_VERSION` e apontar para a Adoptium quando houver Temurin |
+| NSIS | 3.12 (zip portatil, x86) | Instalador `-installer.exe` do Windows | `tools/versions.env` (`NSIS_*`); baixado pelo atalho para `.tools/nsis-<versao>/`; script em `tools/nsis/installer.nsi` | Trocar `NSIS_VERSION`, `NSIS_URL` e `NSIS_SHA256` (calcular do zip do SourceForge) |
 | jlink / jpackage | Os do JDK acima | Runtime minimo / app-image e `.deb` | `scripts/jlink-win.ps1:45`, `scripts/jlink-unix.sh:42` (modulos) | Rodar `jdeps --print-module-deps build/libs/BitByte-<versao>.jar` e ajustar a lista |
 | Gradle Wrapper | 9.9.1 | Build (nunca Gradle global) | `tools/versions.env` (`GRADLE_*`) e `gradle/wrapper/gradle-wrapper.properties` (`distributionUrl`, `distributionSha256Sum`) | `./gradlew wrapper --gradle-version <nova> --gradle-distribution-sha256-sum <sha de services.gradle.org/distributions/gradle-<nova>-bin.zip.sha256>` e repetir no manifesto |
 | JUnit | 6.1.3 (BOM) | Testes | `build.gradle:22` | Trocar a versao do `junit-bom` |
@@ -57,11 +64,15 @@ Gradle Wrapper divergirem do manifesto).
 | Launch4j | Nao usado por padrao | So para `packageWinSlimAll` (opcional, `LAUNCH4J_EXE`) | `scripts/launch4j-win.ps1` | -- |
 | Ant | Legado | Tags antigas (<= v1.9.0) | `build.xml`, `scripts/get-build-config.sh` | Nao atualizar |
 | CI: imagem | `ubuntu-26.04` | GitHub Actions | `.github/workflows/*.yml` | Editar `runs-on` |
-| CI: Java | Temurin 25 (ultima 25.x do `setup-java`) | GitHub Actions | `.github/workflows/*.yml`, `scripts/get-build-config.sh:23` | Editar `java-version` |
+| CI: imagens do `release.yml` | `windows-2025`, `windows-11-arm`, `ubuntu-26.04`, `ubuntu-26.04-arm`, `macos-26`, `macos-15-intel` | Um runner nativo por SO/arquitetura (`jpackage` nao faz build cruzado) | `.github/workflows/release.yml` (matriz) | Editar `runner` |
+| CI: container Debian | `debian:trixie@sha256:9c6e381421d0f48d1b8133e573f33c185ee16cbf505eda9c4a8a4791b25ea8a6` | Builds Debian do `release.yml` (dependencias do `.deb` resolvidas no Debian 13) | `.github/workflows/release.yml` (matriz) | Trocar o digest (indice multi-arquitetura de `debian:trixie` no Docker Hub) |
+| CI: Java | Temurin 25 (ultima 25.x do `setup-java`); o `release.yml` usa o JDK do manifesto | GitHub Actions | `.github/workflows/*.yml`, `scripts/get-build-config.sh:23` | Editar `java-version` |
+| CI: actions/upload-artifact | v7.0.2 `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | Artefatos do `release.yml` | `.github/workflows/release.yml` | Trocar SHA + comentario da tag |
+| CI: actions/download-artifact | v8.0.2 `9000827ccba6bdab643e8b6fd33ac0654aef8333` | Artefatos do `release.yml` | `.github/workflows/release.yml` | Trocar SHA + comentario da tag |
 | CI: actions/checkout | v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1` | Checkout | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
 | CI: actions/setup-java | v6.2.0 `77dd5b2ce225ea11469928ac317850245a74ae78` | JDK no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
 | CI: gradle/actions/setup-gradle | v6.4.1 `8da46b539cd8fe6ab27ca75128919a18d757604c` | Gradle no CI | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
-| CI: softprops/action-gh-release | `b4309332981a82ec1c5618f44dd2e27cc8bfbfda` | Publicar release | `release-build.yml`, `publish-release.yml` | So SHAs da allowlist do repo (Settings > Actions > General); atualizar a allowlist antes de trocar o SHA |
+| CI: softprops/action-gh-release | `b4309332981a82ec1c5618f44dd2e27cc8bfbfda` | Publicar release | `release.yml`, `release-build.yml`, `publish-release.yml` | So SHAs da allowlist do repo (Settings > Actions > General); atualizar a allowlist antes de trocar o SHA |
 
 Nao usados neste repositorio: Qt, Python, uv, PyInstaller, Nuitka, CMake, Ninja, gcc (o app e Java puro).
 
@@ -75,18 +86,20 @@ TODOS os distribuiveis em `dist/<os>/<arch>/`, listando os produtos com tamanho.
 
 | Atalho | Host | Produz em | Produtos |
 |--------|------|-----------|----------|
-| `.\build_w11_amd64.ps1` | Windows 11 x64 | `dist\w11\amd64\` | 2 `.exe` de arquivo unico (runtime minimo e completo), 2 `.zip`, JAR |
-| `.\build_w11_arm64.ps1` | Windows 11 arm64 (`JAVA_HOME` = JDK 25.0.5+8 arm64; sem download fixado) | `dist\w11\arm64\` | Idem (nao testado) |
+| `.\build_w11_amd64.ps1` | Windows 11 x64 | `dist\w11\amd64\` | 2 `.exe` de arquivo unico (runtime minimo e completo), 2 `.zip`, instalador NSIS `-installer.exe`, JAR |
+| `.\build_w11_arm64.ps1` | Windows 11 arm64 (JDK: Microsoft Build of OpenJDK, ver tabela acima) | `dist\w11\arm64\` | Idem (so no CI) |
 | `./build_debian_amd64.sh` | Debian 13 amd64 | `dist/debian/amd64/` | `.run`, `.zip`, `.deb` (runtime minimo), JAR |
-| `./build_debian_arm64.sh` | Debian 13 arm64 | `dist/debian/arm64/` | Idem (nao testado) |
-| `./build_macos_arm64.sh` | macOS arm64 (`JAVA_HOME` = JDK 25.0.5+8; sem download fixado) | `dist/macos/arm64/` | `.dmg`, JAR (nao testado) |
+| `./build_debian_arm64.sh` | Debian 13 arm64 | `dist/debian/arm64/` | Idem (so no CI) |
+| `./build_macos_arm64.sh` | macOS arm64 | `dist/macos/arm64/` | `.dmg` e `.zip` com `BitByte.app` (runtime minimo, sem assinatura Developer ID), JAR (so no CI) |
+| `./build_macos_amd64.sh` | macOS amd64 (Intel) | `dist/macos/amd64/` | Idem (so no CI) |
 
 Requisitos a partir de um clone limpo (nenhum JDK ou Gradle instalado no sistema e usado):
 
-- Windows x64: nada alem do Windows 11 e de internet no primeiro build (JDK ~135 MB para `.tools/`, Gradle e JUnit para
+- Windows: nada alem do Windows 11 e de internet no primeiro build (JDK ~135 MB e NSIS ~2 MB para `.tools/`, Gradle e JUnit para
   `%USERPROFILE%\.gradle`). Sem WiX, sem Launch4j, sem compilador. Nada e instalado nem alterado no PATH/registro.
   Se o PowerShell bloquear scripts: `powershell -ExecutionPolicy Bypass -File .\build_w11_amd64.ps1`.
 - Debian: `sudo apt install git curl zip fakeroot` (o atalho confere e imprime esta linha se faltar algo; o JDK vai para `.tools/`).
+- macOS: nada a instalar (o JDK vai para `.tools/`; `ditto` e `hdiutil` sao do sistema). Roda no bash 3.2 do sistema.
 - Apagar `.tools/` so forca um novo download; o atalho nunca apaga essa pasta.
 - Debian via WSL (a partir do Windows): `wsl -d Debian -- bash -lc 'cd ~/BiByte_java && ./build_debian_amd64.sh'`
   (clonar dentro do WSL; em `/mnt/c` funciona, mas e mais lento).
@@ -98,7 +111,7 @@ Comandos Gradle do dia a dia:
 | `./gradlew build` | Compilar + testar (JAR em `build/libs/`) |
 | `./gradlew run` | Executar a aplicacao |
 | `./gradlew test` | Rodar testes |
-| `./gradlew packageWinDist` / `packageDebianDist` | So os distribuiveis do host em `dist/<os>/<arch>/` (usado pelos atalhos) |
+| `./gradlew packageWinDist` / `packageDebianDist` / `packageMacDist` | So os distribuiveis do host em `dist/<os>/<arch>/` (usado pelos atalhos) |
 | `./gradlew prepareRelease` | Coletar JAR + pacote do host em `build/release/<versao>/` (usado pelo CI) |
 
 Launchers para rodar o JAR de `build/libs/` (requerem Java 25): `./bitbyte.sh` (Linux/macOS/WSLg) e `.\bitbyte.ps1` (Windows).
@@ -110,7 +123,7 @@ Tarefas opcionais (ferramentas extras, fora dos atalhos):
 | `./gradlew packageWinExe` / `packageWinMsi` | WiX Toolset | `build/native/win/<arch>/exe/` ou `msi/` |
 | `./gradlew packageWinSlimAll` | Launch4j (`LAUNCH4J_EXE`) | `build/native/win/<arch>/slim/` |
 | `./gradlew jlinkWin` | -- | `build/native/win/<arch>/slim/jre/` (runtime minimo) |
-| `./gradlew packageMacDmg` | macOS | `build/native/mac/<arch>/*.dmg` |
+| `./gradlew packageMacDmg` | macOS, `jpackage` no PATH | `build/native/mac/<arch>/*.dmg` (runtime completo; o atalho usa `packageMacDist`) |
 | `./gradlew packageDeb` | Linux + fakeroot | `build/native/linux/<arch>/deb/*.deb` (runtime completo; usado pelo CI) |
 
 `prepareRelease` nao depende das tarefas WiX/Launch4j; para inclui-las, pedir junto: `./gradlew packageWinMsi prepareRelease`.
@@ -155,7 +168,8 @@ BitByte_java/
 |-- scripts/                       # Scripts de build e empacotamento (jlink, jpackage, atalhos)
 |-- tools/versions.env             # Manifesto: versoes, URLs e SHA-256 das ferramentas do build
 |-- tools/sfx/                     # Launcher de arquivo unico (.exe / .run), ver tools/sfx/README.md
-|-- .tools/                        # (nao versionado) JDK baixado pelos atalhos
+|-- tools/nsis/installer.nsi       # Script do instalador Windows (NSIS)
+|-- .tools/                        # (nao versionado) JDK e NSIS baixados pelos atalhos
 |-- runtimes/                      # Instaladores oficiais do Java (Temurin JRE 25)
 |-- build_<os>_<arch>.ps1 / .sh    # Atalhos de build por SO + arquitetura
 |-- build.gradle                   # Build principal (Gradle)
@@ -179,26 +193,28 @@ Cada release no GitHub inclui:
 | `BitByte-latest.jar` | Alias para o JAR mais recente |
 | `BitByte-<versao>-w11-amd64-runtime-minimo.exe` / `-runtime-completo.exe` | Windows, arquivo unico (gerados por `build_w11_amd64.ps1`) |
 | `BitByte-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Windows, pasta do app zipada |
+| `BitByte-<versao>-w11-amd64-installer.exe` | Windows, instalador NSIS (runtime minimo) |
 | `BitByte-<versao>-debian-amd64.run` / `.zip` / `.deb` | Debian (gerados por `build_debian_amd64.sh`) |
-| `SHA256SUMS.txt` | Checksums SHA-256 |
+| `BitByte-<versao>-macos-arm64.dmg` / `.zip` | macOS, `BitByte.app` (sem assinatura Developer ID nem notarizacao) |
+| `SHA256SUMS.txt` | Checksums SHA-256 de todos os arquivos acima |
+| `RELEASE-NOTES.md` | Notas da versao |
 
-O CI (Linux) anexa sozinho o JAR, o alias, o `.deb` e os checksums. Os produtos de `dist/` gerados nos
-atalhos locais (Windows, `.run`, zips) sao anexados a mao (ver "Processo de Release").
+Windows e Debian saem tambem em `arm64`; macOS tambem em `amd64` (Intel). O workflow `release.yml` gera e anexa
+tudo sozinho, chamando em cada runner o mesmo atalho `build_<os>_<arch>` do build local.
 
 ### Processo de Release
 
 ```bash
-# 1. Build local completo (atalho do host; ver "Build rapido")
-./build_debian_amd64.sh        # ou build_w11_amd64.ps1 no Windows
+# 1. Ensaio sem publicar: gera os artefatos do workflow (Actions > Release) para baixar e testar
+gh workflow run release.yml -f publish=false
 
-# 2. Criar tag e publicar
+# 2. Criar tag (igual a projVersion do gradle.properties) e publicar
 git tag -a v<versao> -m "v<versao>: release notes here"
 git push origin v<versao>
-# GitHub Actions compila, publica e anexa JAR + DEB automaticamente
+# release.yml compila nas seis plataformas e anexa tudo ao release da tag
 
-# 3. Anexar os produtos locais de dist/
-# (--clobber: o .deb local, de runtime minimo, substitui o .deb de mesmo nome anexado pelo CI)
-gh release upload --clobber v<versao> dist/w11/amd64/* dist/debian/amd64/*
+# Refazer a publicacao de uma tag existente:
+gh workflow run release.yml --ref v<versao> -f publish=true
 ```
 
 ## Builds Legados (JDK 8)
@@ -218,7 +234,15 @@ release mais recente falhar em instalacoes legadas.
 
 ## Releases CI (GitHub Actions)
 
-- **`release-build.yml`**: Dispara em tags `v*` e releases publicados.
+- **`release.yml`**: Dispara em tags `v*` e por disparo manual (`publish=false` por padrao: so artefatos do workflow,
+  nenhum release e criado ou alterado).
+  - Uma tarefa por plataforma (Windows 11 amd64/arm64, Debian amd64/arm64, macOS arm64/amd64), cada uma em runner
+    nativo, chamando o atalho `build_<os>_<arch>`; as ferramentas vem de `tools/versions.env` (sem `setup-java`).
+  - `checksums`: confere o conjunto completo (22 arquivos) e gera `SHA256SUMS.txt` e `RELEASE-NOTES.md`.
+  - `publish`: so em push de tag, ou disparo manual em uma tag com `publish=true`. A tag precisa ser `v` +
+    `projVersion`; o workflow nunca cria tags. Publica so se todas as plataformas passarem.
+- **`release-build.yml`**: Caminho so-Linux (JAR + DEB). Dispara em releases publicados a mao e por disparo manual
+  (`-f tags=v<versao>`); nao dispara mais em push de tag (isso e do `release.yml`).
   - Tags legadas (v1.0.x, v1.1.x): build via Ant + Java 8.
   - Tags v1.8.x/v1.9.0: build via Ant + Java 17.
   - Tags v1.9.1+, v2.x, v7.x: build via Gradle Wrapper + Java 25.
