@@ -7,7 +7,7 @@ BitByte e uma ferramenta desktop em Java para engenheiros de automacao e control
 
 ---
 
-Versao atual: 7.0.4 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 7.0.5 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 
 ## Downloads prontos
 
@@ -242,7 +242,8 @@ release mais recente falhar em instalacoes legadas.
 | v7.0.0 | Gradle | 25 | Release major, coleta de artefatos por OS/arch |
 | v7.0.2 | Gradle Wrapper | 25 | Wrapper, app-image, WSLg fix, nome corrigido |
 | v7.0.3 | Gradle Wrapper | 25 | Executaveis de arquivo unico, runtime minimo (jlink), atalhos de build por SO/arch |
-| **v7.0.4** | **Gradle Wrapper** | **25** | **Correcoes de ordenacao e mensagens, CI de release corrigido, deb com runtime minimo** |
+| v7.0.4 | Gradle Wrapper | 25 | Correcoes de ordenacao e mensagens, CI de release corrigido, deb com runtime minimo |
+| **v7.0.5** | **Gradle Wrapper** | **25** | **Tabela de cabos corrigida (6006-DC-7199-E R1), build reproduzivel com JDK baixado e conferido** |
 
 ---
 
