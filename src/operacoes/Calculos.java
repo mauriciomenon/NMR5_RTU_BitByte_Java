@@ -145,15 +145,8 @@ public class Calculos {
     }
 
     private static int parseInput(String value) {
-        if (value == null) {
-            return -1;
-        }
-
-        try {
-            return Integer.parseInt(value.trim());
-        } catch (NumberFormatException erro) {
-            return INVALID_RESULT;
-        }
+        Integer parsed = NumberInput.parseInteger(value);
+        return parsed == null ? INVALID_RESULT : parsed;
     }
 
     private static final class ConversionRange {

@@ -5,6 +5,7 @@ import java.awt.event.ActionListener;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
 import operacoes.Calculos;
+import operacoes.NumberInput;
 
 public class MeuListener implements ActionListener {
 
@@ -78,12 +79,7 @@ public class MeuListener implements ActionListener {
 
     // Calculos returns -1 for both cases, so the listener tells them apart with the same parse rule.
     private static boolean isInteger(String text) {
-        try {
-            Integer.parseInt(text.trim());
-            return true;
-        } catch (NumberFormatException e) {
-            return false;
-        }
+        return NumberInput.parseInteger(text) != null;
     }
 
     private enum Operation {
