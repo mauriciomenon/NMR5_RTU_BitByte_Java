@@ -1,0 +1,87 @@
+package rtu_location;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Cable color table whose grouped rows (Laranja and Violeta, e.g. pairs 17-20, wires 51-59) open into their 9
+ * conductor rows. Doc 6006-DC-7199-E R1: every group repeats the conductor colors of the first group.
+ */
+class CableTableModel extends StaticTableModel {
+
+    static final int CONDUCTORS = 9;
+    private static final int COLOR = 0;
+    private static final int BW_COLOR = 1;
+    private static final int PAIR = 2;
+    private static final int WIRE = 3;
+
+    private final List<Object[]> rows;
+    // Group row -> open or not; identity because two group rows may hold equal text.
+    private final Map<Object[], Boolean> open = new IdentityHashMap<>();
+
+    CableTableModel(String[] columnNames, Object[][] data) {
+        super(columnNames, data);
+        rows = new ArrayList<>(Arrays.asList(data));
+    }
+
+    @Override
+    public int getRowCount() {
+        // Null only while the super constructor runs.
+        return rows == null ? 0 : rows.size();
+    }
+
+    @Override
+    public Object getValueAt(int rowIndex, int columnIndex) {
+        Object[] row = rows.get(rowIndex);
+        if (columnIndex == COLOR && isGroup(row)) {
+            // The group has no color of its own; the empty cell shows that the row opens.
+            return open.containsKey(row) ? "[-]" : "[+]";
+        }
+        return row[columnIndex];
+    }
+
+    boolean isGroup(int rowIndex) {
+        return isGroup(rows.get(rowIndex));
+    }
+
+    private static boolean isGroup(Object[] row) {
+        return String.valueOf(row[PAIR]).matches("\\d+-\\d+");
+    }
+
+    /** Opens or closes the group at this model row; other rows are left alone. */
+    void toggle(int rowIndex) {
+        Object[] group = rows.get(rowIndex);
+        if (!isGroup(group)) {
+            return;
+        }
+        if (open.remove(group) != null) {
+            rows.subList(rowIndex + 1, rowIndex + 1 + CONDUCTORS).clear();
+            fireTableRowsDeleted(rowIndex + 1, rowIndex + CONDUCTORS);
+        } else {
+            open.put(group, Boolean.TRUE);
+            rows.addAll(rowIndex + 1, Arrays.asList(conductors(group, rows)));
+            fireTableRowsInserted(rowIndex + 1, rowIndex + CONDUCTORS);
+        }
+        fireTableCellUpdated(rowIndex, COLOR);
+    }
+
+    // The first 9 rows of the table are the conductor pattern (Azul/Preto ... Ciano/-).
+    static Object[][] conductors(Object[] group, List<Object[]> pattern) {
+        int firstPair = Integer.parseInt(String.valueOf(group[PAIR]).split("-")[0]);
+        int firstWire = Integer.parseInt(String.valueOf(group[WIRE]).split("-")[0]);
+        Object[][] result = new Object[CONDUCTORS][];
+        for (int i = 0; i < CONDUCTORS; i++) {
+            Object[] row = group.clone();
+            row[COLOR] = pattern.get(i)[COLOR];
+            row[BW_COLOR] = pattern.get(i)[BW_COLOR];
+            // The ninth conductor (Ciano) has no pair.
+            row[PAIR] = i < CONDUCTORS - 1 ? String.valueOf(firstPair + i / 2) : "-";
+            row[WIRE] = String.format("%02d", firstWire + i);
+            result[i] = row;
+        }
+        return result;
+    }
+}
