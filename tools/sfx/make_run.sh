@@ -19,7 +19,7 @@ if [[ ! -x "$src_parent/$exe_rel" ]]; then echo "Executable not found: $src_pare
 
 payload="$(mktemp)"
 trap 'rm -f -- "$payload"' EXIT
-tar -czf "$payload" -C "$src_parent" "$src_name"
+tar --owner=0 --group=0 --numeric-owner -czf "$payload" -C "$src_parent" "$src_name"
 # Content hash in the cache dir name: a rebuilt payload never reuses a stale extraction.
 sha="$(sha256sum "$payload" | cut -c1-12)"
 sed -e "s|@ID@|${id}-${sha}|" -e "s|@EXE_REL@|${exe_rel}|" "$here/run_header.sh" > "$out"

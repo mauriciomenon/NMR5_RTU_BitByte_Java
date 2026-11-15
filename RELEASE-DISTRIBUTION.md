@@ -83,20 +83,28 @@ Regra do repositorio: builds e pacotes sao gerados localmente. Nenhum workflow r
 ```powershell
 # 1. Windows 11 x64, na raiz do clone
 .\build_w11_amd64.ps1
-# 2. Debian amd64 pelo WSL, em um clone dentro do WSL
-wsl -d Debian -- bash -lc 'cd ~/BiByte_java && git pull && ./build_debian_amd64.sh'
-# 3. Trazer os produtos do Debian para dist\debian\amd64\ do clone Windows
-wsl -d Debian -- bash -lc 'mkdir -p /mnt/c/Users/<usuario>/git/BiByte_java/dist/debian/amd64 && cp ~/BiByte_java/dist/debian/amd64/* /mnt/c/Users/<usuario>/git/BiByte_java/dist/debian/amd64/'
+# 2. Debian amd64 pelo WSL, num clone no disco do Linux (nunca /mnt/c: o atalho recusa); <dir> e o clone,
+#    ex.: ~/src/BiByte_java (git clone https://github.com/mauriciomenon/BiByte_java.git ~/src/BiByte_java)
+wsl -d Debian -- bash -lc 'cd <dir> && git pull --ff-only && ./build_debian_amd64.sh'
+# 3. Trazer os produtos do Debian para dist\debian\amd64\ do clone Windows, trocando a pasta inteira
+#    (sem sobra de versao antiga)
+wsl -d Debian -- bash -lc 'd=/mnt/c/Users/<usuario>/git/BiByte_java/dist/debian/amd64 && rm -rf "$d" && mkdir -p "$d" && cp <dir>/dist/debian/amd64/* "$d"/'
 # 4. Criar a tag (v + projVersion) e o release
 git tag -a v<version> -m "v<version>: release notes"
 git push origin v<version>
 gh release create v<version> --title "v<version>" --notes-file RELEASE-NOTES-v<version>.md
-# 5. Anexar os produtos (--clobber substitui um arquivo de mesmo nome ja anexado)
-gh release upload --clobber v<version> (Get-ChildItem dist\w11\amd64\*, dist\debian\amd64\*).FullName
+# 5. Anexar so os produtos desta versao (--clobber substitui um arquivo de mesmo nome ja anexado)
+$files = (Get-ChildItem dist\w11\amd64\BitByte-<version>*, dist\debian\amd64\BitByte-<version>*).FullName
+gh release upload --clobber v<version> $files
+# 6. SHA256SUMS.txt dos mesmos arquivos (nenhum script gera): nomes sem pasta, formato do sha256sum
+$files | ForEach-Object { '{0}  {1}' -f (Get-FileHash -Algorithm SHA256 $_).Hash.ToLowerInvariant(), (Split-Path -Leaf $_) } |
+    Set-Content -Encoding ascii SHA256SUMS.txt
+gh release upload --clobber v<version> SHA256SUMS.txt
 ```
 
 Outros hosts (Windows arm64, Debian arm64, macOS arm64/amd64): rodar o atalho `build_<os>_<arch>` no proprio host e
-anexar com `gh release upload --clobber v<version> dist/<os>/<arch>/*`.
+anexar com `gh release upload --clobber v<version> dist/<os>/<arch>/BitByte-<version>*` (e refazer o
+`SHA256SUMS.txt` com todos os arquivos do release).
 
 ### Workflows manuais (opcionais)
 

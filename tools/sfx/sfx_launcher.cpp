@@ -43,10 +43,14 @@ bool fileExists(const std::wstring& p) {
 }
 
 void removeTree(const std::wstring& dir) {
-    std::wstring cmd = L"cmd.exe /d /c rmdir /s /q \"" + dir + L"\"";
+    // Full System32 path: a bare "cmd.exe" is searched first in the launcher's own folder (e.g. Downloads).
+    wchar_t sysDir[MAX_PATH];
+    GetSystemDirectoryW(sysDir, MAX_PATH);
+    const std::wstring cmdExe = std::wstring(sysDir) + L"\\cmd.exe";
+    std::wstring cmd = L"\"" + cmdExe + L"\" /d /c rmdir /s /q \"" + dir + L"\"";
     STARTUPINFOW si{sizeof(si)};
     PROCESS_INFORMATION pi{};
-    if (CreateProcessW(nullptr, cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
+    if (CreateProcessW(cmdExe.c_str(), cmd.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi)) {
         WaitForSingleObject(pi.hProcess, INFINITE);
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);

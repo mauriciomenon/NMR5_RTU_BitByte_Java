@@ -213,9 +213,12 @@ git tag -a v<versao> -m "v<versao>: release notes here"
 git push origin v<versao>
 gh release create v<versao> --title "v<versao>" --notes-file RELEASE-NOTES-v<versao>.md
 
-# 3. Anexar os produtos de dist/ de cada host (--clobber substitui um arquivo de mesmo nome)
-gh release upload --clobber v<versao> dist/<os>/<arch>/*
+# 3. Anexar so os produtos desta versao de cada host (--clobber substitui um arquivo de mesmo nome)
+gh release upload --clobber v<versao> dist/<os>/<arch>/BitByte-<versao>*
 ```
+
+O `SHA256SUMS.txt` do release e gerado a mao com todos os arquivos anexados (passo 6 de
+[RELEASE-DISTRIBUTION.md](RELEASE-DISTRIBUTION.md)); nenhum script o gera.
 
 ## Builds Legados (JDK 8)
 
