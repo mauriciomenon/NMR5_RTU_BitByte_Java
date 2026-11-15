@@ -4,6 +4,32 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 7.3.0 - 2026-11-15
+
+Vale para as tres tabelas: localizacao das UTRs, cores de fios e canais e protocolos.
+
+### Adicionado
+- Campo `Pesquisar` acima de cada tabela: filtra as linhas pelo texto digitado, procurando em todas as colunas,
+  sem diferenciar maiusculas de minusculas nem acentos. Apagar o texto mostra todas as linhas de novo. A ordenacao
+  pelas colunas continua funcionando com o filtro ativo.
+- Menu de contexto (clique direito, tecla de menu ou Shift+F10) em cada tabela, com `Copiar valor` (celula sob o
+  mouse), `Copiar linha` (linha inteira, valores separados por TAB: cola em colunas no Excel) e `Copiar linha com
+  cabecalho` (os nomes das colunas na primeira linha). Com varias linhas selecionadas, copia todas, na ordem em
+  que aparecem. TAB ou quebra de linha dentro de um valor vira espaco.
+- Tabela de cores de fios: a linha e copiada como aparece. A linha de grupo sai com `9 condutores` e a seta do
+  par; a linha de um fio aberto sai com a cor, o par e o fio daquele condutor. A pesquisa tambem usa o que a linha
+  mostra e so encontra os fios de um grupo que esteja aberto.
+
+### Alterado
+- Ctrl+C nas tabelas: com uma linha selecionada copia so a celula selecionada (antes copiava a linha inteira); com
+  varias linhas selecionadas continua copiando as linhas, separadas por TAB.
+- Tabela de cores de fios: o clique direito em uma linha de grupo abre o menu de copia e nao abre nem fecha o
+  grupo.
+
+### Interno
+- Opcoes de linha de comando so para teste (captura de tela sem mouse nem teclado), sem uso para o usuario:
+  `--table utr|cabos|canais`, `--search <texto>` e `--show-copy-menu`.
+
 ## 7.2.0 - 2026-11-15
 
 A janela principal nao mudou; as novidades abrem pelo menu ou dentro das tabelas. As mesmas regras valem nos apps

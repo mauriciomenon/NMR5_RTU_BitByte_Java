@@ -3,6 +3,7 @@ package rtu_location;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 
@@ -14,9 +15,11 @@ public class TableRtuChannels extends JPanel {
     public TableRtuChannels() {
         super(new BorderLayout());
 
-        add(TablePanelSupport.createScrollPane(
+        JScrollPane pane = TablePanelSupport.createScrollPane(
             new StaticTableModel(TableData.RTU_CHANNEL_COLUMN_NAMES, TableData.RTU_CHANNEL_DATA),
-            new Dimension(900, 700)), BorderLayout.CENTER);
+            new Dimension(900, 700));
+        add(TablePanelSupport.createSearchBar(pane), BorderLayout.NORTH);
+        add(pane, BorderLayout.CENTER);
         // html wraps the note to the panel width.
         JLabel note = new JLabel("<html>" + TableData.RTU_CHANNEL_NOTE + "</html>");
         note.setName("rtuChannelNote");

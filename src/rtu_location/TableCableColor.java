@@ -8,6 +8,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -17,6 +18,7 @@ import java.awt.event.MouseEvent;
 
 public class TableCableColor extends JPanel {
 
+    public static final String TITLE = "Cores de Fios (6006-DC-7199-E R1)";
     static final String GROUP_TOOLTIP = "Clique (ou Enter/Espaco) para abrir ou fechar os 9 condutores do grupo";
 
     public TableCableColor() {
@@ -29,7 +31,10 @@ public class TableCableColor extends JPanel {
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
-                toggle(table, model, table.rowAtPoint(event.getPoint()));
+                // The right click opens the copy menu and must not toggle the group.
+                if (!SwingUtilities.isRightMouseButton(event)) {
+                    toggle(table, model, table.rowAtPoint(event.getPoint()));
+                }
             }
         });
         table.addMouseMotionListener(new MouseAdapter() {
@@ -50,6 +55,7 @@ public class TableCableColor extends JPanel {
                 toggle(table, model, table.getSelectedRow());
             }
         });
+        add(TablePanelSupport.createSearchBar(pane), BorderLayout.NORTH);
         add(pane, BorderLayout.CENTER);
         JLabel hint = new JLabel("Grupos Laranja e Violeta: clique na linha (ou Enter/Espaco) abre e fecha os 9 condutores.");
         hint.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
@@ -67,6 +73,9 @@ public class TableCableColor extends JPanel {
         model.toggle(modelRow);
         // Inserting rows clears the selection; keep it on the group so Enter/Space can close it again.
         int row = table.convertRowIndexToView(modelRow);
+        if (row < 0) {
+            return;
+        }
         table.setRowSelectionInterval(row, row);
     }
 }

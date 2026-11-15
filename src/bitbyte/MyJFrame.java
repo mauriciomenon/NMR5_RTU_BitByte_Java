@@ -7,6 +7,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import rtu_location.TableCableColor;
+import rtu_location.TablePanelSupport;
 import rtu_location.TableRTU;
 import rtu_location.TableRtuChannels;
 import utils.MeuListener;
@@ -265,11 +266,11 @@ public class MyJFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void ShowUTR1ActionPerformed(java.awt.event.ActionEvent evt) {
-        showTable("Tabela de Localizacao das Remotas (UTR)", new TableRTU());
+        showTable(TableRTU.TITLE, new TableRTU());
     }
 
     private void jButton_show_CColorActionPerformed(java.awt.event.ActionEvent evt) {
-        showTable("Cores de Fios (6006-DC-7199-E R1)", new TableCableColor());
+        showTable(TableCableColor.TITLE, new TableCableColor());
     }
 
     private void clearAllFields() {
@@ -306,8 +307,31 @@ public class MyJFrame extends javax.swing.JFrame {
         }
 
         java.awt.EventQueue.invokeLater(() -> {
-            new MyJFrame().setVisible(true);
+            MyJFrame frame = new MyJFrame();
+            frame.setVisible(true);
+            frame.applyTestFlags(java.util.Arrays.asList(args));
         });
+    }
+
+    // Test only, not a user feature: lets the release build be captured without mouse or keyboard.
+    // --table utr|cabos|canais [--search <text>] [--show-copy-menu]
+    private void applyTestFlags(java.util.List<String> args) {
+        int table = args.indexOf("--table") + 1;
+        if (table == 0 || table == args.size()) {
+            return;
+        }
+        JPanel panel;
+        switch (args.get(table)) {
+            case "utr" -> showTable(TableRTU.TITLE, panel = new TableRTU());
+            case "cabos" -> showTable(TableCableColor.TITLE, panel = new TableCableColor());
+            case "canais" -> showTable(TableRtuChannels.TITLE, panel = new TableRtuChannels());
+            default -> {
+                return;
+            }
+        }
+        int search = args.indexOf("--search") + 1;
+        TablePanelSupport.applyTestFlags(panel, search == 0 || search == args.size() ? "" : args.get(search),
+                args.contains("--show-copy-menu"));
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton ShowUTR1;

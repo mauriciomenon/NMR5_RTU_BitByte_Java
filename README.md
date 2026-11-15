@@ -15,12 +15,22 @@ Menus da janela principal:
 Na tabela de cores de fios, as linhas de grupo Laranja e Violeta (seta em cima do numero, na celula Par: `▸ 37-40` fechado, `▾ 37-40` aberto; cursor de mao) abrem os 9 fios do grupo com um
 clique, Enter ou Espaco, e fecham do mesmo jeito.
 
+Em todas as tabelas (localizacao das UTRs, cores de fios, canais e protocolos):
+- Campo `Pesquisar` acima da tabela: filtra as linhas pelo texto digitado, em todas as colunas, sem diferenciar
+  maiusculas de minusculas nem acentos. Campo vazio mostra tudo.
+- Clique direito (ou tecla de menu / Shift+F10) na tabela: `Copiar valor` (a celula), `Copiar linha` (valores
+  separados por TAB, cola em colunas no Excel) e `Copiar linha com cabecalho`. Com varias linhas selecionadas,
+  copia todas. TAB ou quebra de linha dentro de um valor vira espaco.
+- Ctrl+C: copia a celula quando ha uma linha selecionada; com varias linhas selecionadas, copia as linhas.
+- A linha e copiada como aparece: na tabela de cores, a linha de grupo sai com `9 condutores` e a seta, e a linha
+  de um fio sai com a cor, o par e o fio daquele condutor.
+
 Campos numericos aceitam espacos em volta (de qualquer tipo Unicode), sinal `+` ou `-` opcional e so digitos ASCII
 `0-9` (na calculadora, tambem `.` ou `,` decimal, e digitos hexadecimais no modo HEX16).
 
 ---
 
-Versao atual: 7.2.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 7.3.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 
 Nome de exibicao: `NMR5 RTU BitByte (Java)` (titulo da janela, tela Ajuda > Sobre, menu Iniciar, instalador, `.desktop`).
 Slug: `nmr5-rtu-bitbyte-java` (arquivos de release, executavel, pacote `.deb`, comando no Linux). As outras duas
@@ -295,7 +305,8 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.0.4 | Gradle Wrapper | 25 | Correcoes de ordenacao e mensagens, CI de release corrigido, deb com runtime minimo |
 | v7.0.5 | Gradle Wrapper | 25 | Tabela de cabos corrigida (6006-DC-7199-E R1), build reproduzivel com JDK baixado e conferido |
 | v7.1.0 | Gradle Wrapper | 25 | Renomeado para NMR5 RTU BitByte (Java) / `nmr5-rtu-bitbyte-java`, tela Sobre, `.run` com manifesto |
-| **v7.2.0** | **Gradle Wrapper** | **25** | **Calculadora analogica, tabela de canais e protocolos, SEMD1/SEMD3, grupos de cabos que abrem, gramatica unica dos campos numericos** |
+| v7.2.0 | Gradle Wrapper | 25 | Calculadora analogica, tabela de canais e protocolos, SEMD1/SEMD3, grupos de cabos que abrem, gramatica unica dos campos numericos |
+| **v7.3.0** | **Gradle Wrapper** | **25** | **Copiar valor, copiar linha (com ou sem cabecalho) e pesquisa em todas as tabelas** |
 
 ---
 

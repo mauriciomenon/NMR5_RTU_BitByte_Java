@@ -30,7 +30,7 @@ Uso:
 
 ```powershell
 powershell -File tools\sfx\make_single_exe.ps1 -Launcher tools\sfx\bin\nmr5_sfx_launcher-amd64.exe `
-  -Zip app.zip -CacheId nmr5-rtu-bitbyte-java-7.2.0-runtime-minimo -ExeRel nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe -Out app-single.exe
+  -Zip app.zip -CacheId nmr5-rtu-bitbyte-java-7.3.0-runtime-minimo -ExeRel nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe -Out app-single.exe
 ```
 
 Quando recompilar o launcher (`build_launcher.ps1 -Arch amd64` e `-Arch arm64`):
