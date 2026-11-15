@@ -1,11 +1,11 @@
-# BitByte Launcher -- Windows PowerShell
+# NMR5 RTU BitByte (Java) launcher -- Windows PowerShell
 $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 # Newest built jar (version-aware sort), so a version bump needs no edit here.
-$JarFile = Get-ChildItem (Join-Path $ScriptDir "build\libs\BitByte-*.jar") -ErrorAction SilentlyContinue |
-    Where-Object { $_.BaseName -match '^BitByte-(\d+(\.\d+)+)$' } |
-    Sort-Object { [version]($_.BaseName -replace '^BitByte-', '') } |
+$JarFile = Get-ChildItem (Join-Path $ScriptDir "build\libs\nmr5-rtu-bitbyte-java-*.jar") -ErrorAction SilentlyContinue |
+    Where-Object { $_.BaseName -match '^nmr5-rtu-bitbyte-java-(\d+(\.\d+)+)$' } |
+    Sort-Object { [version]($_.BaseName -replace '^nmr5-rtu-bitbyte-java-', '') } |
     Select-Object -Last 1 -ExpandProperty FullName
 
 if (-not $JarFile -or -not (Test-Path $JarFile)) {

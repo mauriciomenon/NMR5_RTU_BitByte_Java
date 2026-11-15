@@ -4,14 +4,16 @@
 # builds a jpackage app-image, its zip, and a single-file exe (tools/sfx). Also builds the NSIS installer of the
 # runtime-minimo app folder (tools/nsis/installer.nsi) and copies the universal jar.
 # Run through Gradle (packageWinDist), which sets JAVA_HOME, APP_NAME, VERSION, MAIN_CLASS, JAR_DIR,
-# MAIN_JAR, ARCH, ICON, DEST and WORK.
+# MAIN_JAR, ARCH, ICON, DEST and WORK. APP_NAME is the slug (exe, folder and file names); APP_DISPLAY_NAME is the
+# name people see (exe description, installer, Start menu).
 
 $ErrorActionPreference = 'Stop'
 
-foreach ($name in 'JAVA_HOME', 'APP_NAME', 'VERSION', 'MAIN_CLASS', 'JAR_DIR', 'MAIN_JAR', 'ARCH', 'ICON', 'DEST', 'WORK') {
+foreach ($name in 'JAVA_HOME', 'APP_NAME', 'APP_DISPLAY_NAME', 'VERSION', 'MAIN_CLASS', 'JAR_DIR', 'MAIN_JAR', 'ARCH', 'ICON', 'DEST', 'WORK') {
   if (-not [Environment]::GetEnvironmentVariable($name)) { throw "Missing $name. Run through Gradle: gradlew packageWinDist" }
 }
 $app = $env:APP_NAME
+$display = $env:APP_DISPLAY_NAME
 $version = $env:VERSION
 $dest = $env:DEST
 $work = $env:WORK
@@ -41,6 +43,8 @@ foreach ($variant in 'runtime-minimo', 'runtime-completo') {
     '--type', 'app-image',
     '--name', $app,
     '--app-version', $version,
+    '--description', $display,
+    '--vendor', 'Mauricio Menon',
     '--input', (Join-Path $work 'in'),
     '--main-jar', $env:MAIN_JAR,
     '--main-class', $env:MAIN_CLASS,
@@ -70,7 +74,7 @@ if (-not (Test-Path -LiteralPath $makensis -PathType Leaf)) {
 }
 $installer = Join-Path $dest "$app-$version-w11-$($env:ARCH)-installer.exe"
 if (Test-Path -LiteralPath $installer) { Remove-Item -Force -LiteralPath $installer }
-& $makensis /V2 "/DAPP_NAME=$app" "/DVERSION=$version" "/DSRC_DIR=$(Join-Path $work "runtime-minimo\$app")" `
+& $makensis /V2 "/DAPP_NAME=$app" "/DDISPLAY_NAME=$display" "/DVERSION=$version" "/DSRC_DIR=$(Join-Path $work "runtime-minimo\$app")" `
   "/DICON=$icon" "/DOUT_FILE=$installer" (Join-Path $repo 'tools\nsis\installer.nsi')
 if ($LASTEXITCODE -ne 0) { throw "makensis failed with exit code $LASTEXITCODE" }
 

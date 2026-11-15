@@ -1,7 +1,7 @@
 # runtimes - instaladores do Java (Temurin JRE 25)
 
 Os executaveis de arquivo unico (`.exe`, `.run`), os zips e o `.deb` JA incluem o Java: nao precisam de nada daqui.
-Esta pasta so e necessaria para rodar o JAR universal (`java -jar BitByte-<versao>.jar`), que exige Java 25 ou mais novo.
+Esta pasta so e necessaria para rodar o JAR universal (`java -jar nmr5-rtu-bitbyte-java-<versao>.jar`), que exige Java 25 ou mais novo.
 
 ## Arquivos
 
@@ -27,13 +27,13 @@ baixar em https://adoptium.net/temurin/releases/?version=25&os=windows&arch=aarc
 
 ## Como usar
 
-Windows: duplo clique no `.msi` (instala o Java 25) e depois duplo clique no JAR ou `java -jar BitByte-<versao>.jar`.
+Windows: duplo clique no `.msi` (instala o Java 25) e depois duplo clique no JAR ou `java -jar nmr5-rtu-bitbyte-java-<versao>.jar`.
 
 Linux (sem instalar nada no sistema):
 
 ```bash
 tar -xzf OpenJDK25U-jre_x64_linux_hotspot_25.0.5_8.tar.gz
-./jdk-25.0.5+8-jre/bin/java -jar BitByte-<versao>.jar
+./jdk-25.0.5+8-jre/bin/java -jar nmr5-rtu-bitbyte-java-<versao>.jar
 ```
 
 Debian 13 (pacote do sistema, alternativa ao tar.gz):

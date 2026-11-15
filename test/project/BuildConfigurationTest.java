@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import bitbyte.AppInfo;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
@@ -147,7 +148,7 @@ public class BuildConfigurationTest {
         String version = source.group(1);
 
         // Current-version mentions only: artifact names and the README "Versao atual" line (not the history table).
-        Pattern mention = Pattern.compile("(?:BitByte-|Versao atual: )(\\d+\\.\\d+\\.\\d+)");
+        Pattern mention = Pattern.compile("(?:" + AppInfo.SLUG + "-|Versao atual: )(\\d+\\.\\d+\\.\\d+)");
         for (String doc : new String[] {"README.md", "RELEASE-NOTES-default.md", "RELEASE-DISTRIBUTION.md", "runtimes/README.md", "tools/sfx/README.md"}) {
             Matcher found = mention.matcher(readProjectFile(doc));
             while (found.find()) {
@@ -155,6 +156,53 @@ public class BuildConfigurationTest {
             }
         }
         assertTrue(readProjectFile("README.md").contains("Versao atual: " + version), "README must state 'Versao atual: " + version + "'");
+        Matcher changelog = Pattern.compile("(?m)^## (\\d+\\.\\d+\\.\\d+) - ").matcher(readProjectFile("CHANGELOG.md"));
+        assertTrue(changelog.find(), "CHANGELOG.md needs a '## x.y.z - date' section");
+        assertEquals(version, changelog.group(1), "newest CHANGELOG.md section must be the gradle.properties version");
+        // The app reads its version from the jar manifest, which the build fills from projVersion.
+        assertTrue(readProjectFile("build.gradle").contains("'Implementation-Version': project.version"));
+    }
+
+    // Display name and slug: bitbyte.AppInfo (app) and distribution.gradle (packages) must agree, and no
+    // packaging file may bring back a name of its own.
+    @Test
+    void displayNameAndSlugAgreeEverywhere() throws IOException {
+        assertEquals("NMR5 RTU BitByte (Java)", AppInfo.DISPLAY_NAME);
+        assertEquals("nmr5-rtu-bitbyte-java", AppInfo.SLUG);
+        assertEquals("https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java", AppInfo.REPO_URL);
+
+        String distribution = readProjectFile("distribution.gradle");
+        assertTrue(distribution.contains("def appName = '" + AppInfo.SLUG + "'"));
+        assertTrue(distribution.contains("def appDisplayName = '" + AppInfo.DISPLAY_NAME + "'"));
+        assertTrue(readProjectFile("settings.gradle").contains("rootProject.name = '" + AppInfo.SLUG + "'"), "jar base name");
+
+        // Installer and .deb take both names from Gradle; only the old names they replace are written out.
+        String installer = readProjectFile("tools/nsis/installer.nsi");
+        assertTrue(installer.contains("InstallDir \"$PROGRAMFILES64\\${DISPLAY_NAME}\""));
+        assertTrue(installer.contains("\"${UNINSTALL_ROOT}\\${APP_NAME}\""));
+        assertTrue(installer.contains("!define OLD_UNINSTALL_KEY \"${UNINSTALL_ROOT}\\BitByte\""));
+        String deb = readProjectFile("scripts/package-debian-dist.sh");
+        assertTrue(deb.contains("--linux-package-name \"$APP_NAME\""));
+        assertTrue(deb.contains("Conflicts: bibyte, bitbyte\\nReplaces: bibyte, bitbyte\\nProvides: bibyte, bitbyte"));
+        assertTrue(deb.contains("\"Name=$APP_DISPLAY_NAME\""));
+
+        String readme = readProjectFile("README.md");
+        assertTrue(readme.startsWith("# " + AppInfo.DISPLAY_NAME));
+        assertTrue(readme.contains(AppInfo.REPO_URL + "/releases/latest"));
+        assertFalse(readme.contains("mauriciomenon/BiByte_java"), "old repo URL in README");
+    }
+
+    @Test
+    void windowTitleAndAboutShowNameVersionAndSource() {
+        assertEquals(AppInfo.DISPLAY_NAME + " " + AppInfo.version(), AppInfo.windowTitle());
+        String[] about = AppInfo.aboutText().split("\n");
+        assertEquals(6, about.length);
+        assertEquals(AppInfo.DISPLAY_NAME, about[0]);
+        assertEquals("Versao " + AppInfo.version(), about[1]);
+        assertTrue(about[2].contains("BitByte/PTNO") && about[2].contains("UTRs"));
+        assertEquals("Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ") + Swing", about[3]);
+        assertEquals("Autor: Mauricio Menon", about[4]);
+        assertEquals("Codigo: " + AppInfo.REPO_URL, about[5]);
     }
 
     // tools/versions.env is the single source of truth for tool versions, URLs and checksums.

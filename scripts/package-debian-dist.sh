@@ -2,7 +2,8 @@
 # Debian distributables with the minimal jlink runtime: self-extracting .run, zip of the app folder,
 # .deb, plus the universal jar.
 # Run through Gradle (packageDebianDist), which sets JAVA_HOME, APP_NAME, VERSION, MAIN_CLASS, JAR_DIR,
-# MAIN_JAR, ARCH, ICON, DEST and WORK.
+# MAIN_JAR, ARCH, ICON, DEST and WORK. APP_NAME is the slug (package, command, folder and file names);
+# APP_DISPLAY_NAME is the name people see (.desktop entry, package description).
 set -Eeuo pipefail
 
 # Also reached by ./gradlew packageDebianDist without the shortcut: refuse the Windows checkout under WSL
@@ -14,7 +15,7 @@ case "$(stat -f -c %T "$(dirname "${BASH_SOURCE[0]}")")" in
     ;;
 esac
 
-for name in JAVA_HOME APP_NAME VERSION MAIN_CLASS JAR_DIR MAIN_JAR ARCH ICON DEST WORK; do
+for name in JAVA_HOME APP_NAME APP_DISPLAY_NAME VERSION MAIN_CLASS JAR_DIR MAIN_JAR ARCH ICON DEST WORK; do
   if [[ -z "${!name:-}" ]]; then
     echo "Missing ${name}. Run through Gradle: ./gradlew packageDebianDist" >&2
     exit 1
@@ -56,8 +57,33 @@ common=(
   --icon "$icon_abs"
 )
 "$jpackage" --type app-image "${common[@]}" --dest "$work_dir/app"
-# Same package name as the CI deb and earlier releases, so dpkg upgrades in place.
-"$jpackage" --type deb "${common[@]}" --linux-package-name bibyte --linux-shortcut --description "${APP_NAME} converter" --dest "$work_dir/deb"
+# jpackage builds the deb (it computes Depends) with the app in /opt/<package>/. No --linux-shortcut: the
+# .desktop file is added below in the standard place instead of jpackage's xdg-desktop-menu postinst.
+"$jpackage" --type deb "${common[@]}" --linux-package-name "$APP_NAME" \
+  --description "$APP_DISPLAY_NAME" --dest "$work_dir/deb"
+generated="$(find "$work_dir/deb" -maxdepth 1 -type f -name '*.deb' -print | sort | tail -n 1)"
+[[ -n "$generated" ]] || { echo "No DEB generated in $work_dir/deb" >&2; exit 1; }
+
+# Repack with what jpackage cannot write: maintainer, the old package names this one replaces (7.0.x "bibyte",
+# older local builds "bitbyte"), the /usr/bin command and the .desktop entry.
+pkg_root="$work_dir/deb-root"
+fakeroot dpkg-deb -R "$generated" "$pkg_root"
+[[ -x "$pkg_root/opt/$APP_NAME/bin/$APP_NAME" ]] || { echo "Launcher not found in the deb: /opt/$APP_NAME/bin/$APP_NAME" >&2; exit 1; }
+sed -i -E \
+  -e '/^(Maintainer|Provides|Conflicts|Replaces):/d' \
+  -e '/^Description:/i Maintainer: Mauricio Menon <54405514+mauriciomenon@users.noreply.github.com>\nConflicts: bibyte, bitbyte\nReplaces: bibyte, bitbyte\nProvides: bibyte, bitbyte' \
+  "$pkg_root/DEBIAN/control"
+grep -q '^Conflicts: bibyte, bitbyte$' "$pkg_root/DEBIAN/control" || { echo "DEBIAN/control was not updated" >&2; exit 1; }
+mkdir -p "$pkg_root/usr/bin" "$pkg_root/usr/share/applications" "$pkg_root/usr/share/pixmaps"
+install -m 0644 "$icon_abs" "$pkg_root/usr/share/pixmaps/$APP_NAME.png"
+ln -s "/opt/$APP_NAME/bin/$APP_NAME" "$pkg_root/usr/bin/$APP_NAME"
+printf '%s\n' '[Desktop Entry]' 'Type=Application' "Name=$APP_DISPLAY_NAME" \
+  'Comment=Conversao BitByte/PTNO e tabelas de UTRs do SCADA NMR5' "Exec=/usr/bin/$APP_NAME" \
+  "Icon=$APP_NAME" 'Terminal=false' 'Categories=Utility;' \
+  > "$pkg_root/usr/share/applications/$APP_NAME.desktop"
+chmod 0644 "$pkg_root/usr/share/applications/$APP_NAME.desktop"
+rm -f -- "$generated"
+fakeroot dpkg-deb --root-owner-group --build "$pkg_root" "$generated"
 
 base="${out_dir}/${APP_NAME}-${VERSION}-debian-${ARCH}"
 rm -f -- "${base}.run" "${base}.zip" "${base}.deb"
@@ -65,8 +91,6 @@ bash "$repo/tools/sfx/make_run.sh" "${APP_NAME}-${VERSION}-runtime-minimo" "${AP
   "$work_dir/app" "$APP_NAME" "${base}.run"
 # Paths inside the zip are relative to the app folder parent (no build path prefixes).
 (cd "$work_dir/app" && zip -q -r -y "${base}.zip" "$APP_NAME")
-generated="$(find "$work_dir/deb" -maxdepth 1 -type f -name '*.deb' -print | sort | tail -n 1)"
-[[ -n "$generated" ]] || { echo "No DEB generated in $work_dir/deb" >&2; exit 1; }
 mv -f -- "$generated" "${base}.deb"
 cp -f -- "$jar" "$out_dir/"
 echo "Debian distributables created in $out_dir"

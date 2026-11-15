@@ -76,9 +76,9 @@ jobs:
         run: |
           release_dir="build/release/${RELEASE_VERSION}"
           mkdir -p "${release_dir}" build/release
-          versioned_jar="${release_dir}/BitByte-${RELEASE_VERSION}.jar"
+          versioned_jar="${release_dir}/nmr5-rtu-bitbyte-java-${RELEASE_VERSION}.jar"
           cp "${SOURCE_ARTIFACT}" "${versioned_jar}"
-          cp "${SOURCE_ARTIFACT}" build/release/BitByte-latest.jar
+          cp "${SOURCE_ARTIFACT}" build/release/nmr5-rtu-bitbyte-java-latest.jar
           notes_file="RELEASE-NOTES-${TAG}.md"
           if [ -f "${notes_file}" ]; then
             cp "${notes_file}" "${release_dir}/RELEASE-NOTES.md"
@@ -86,7 +86,7 @@ jobs:
             printf '%s\n' "Release ${TAG}" '' 'Build system: ant' "Java: ${JAVA_VERSION}" '' \
               'Consulte o README no tag para detalhes de versao e uso.' > "${release_dir}/RELEASE-NOTES.md"
           fi
-          (cd "${release_dir}" && shasum -a 256 "BitByte-${RELEASE_VERSION}.jar" > SHA256SUMS.txt)
+          (cd "${release_dir}" && shasum -a 256 "nmr5-rtu-bitbyte-java-${RELEASE_VERSION}.jar" > SHA256SUMS.txt)
 
       - name: Set up Gradle (via wrapper)
         if: steps.plan.outputs.build_system == 'gradle'
@@ -106,7 +106,7 @@ jobs:
           java -version
           ./gradlew prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget="${JAVA_VERSION}" --no-daemon --no-configuration-cache --no-build-cache --stacktrace || \
           (sleep 5 && ./gradlew prepareRelease -PprojVersion="${RELEASE_VERSION}" -PjavaTarget="${JAVA_VERSION}" --no-daemon --no-configuration-cache --no-build-cache --stacktrace)
-          test -f build/release/BitByte-latest.jar
+          ls build/release/*-latest.jar
 
       # Native packages are collected per OS/arch: build/release/<version>/<os>-<arch>/.
       - name: Create/Upload release assets
@@ -114,7 +114,7 @@ jobs:
         with:
           tag_name: ${{ steps.plan.outputs.tag }}
           files: |
-            build/release/BitByte-latest.jar
+            build/release/*-latest.jar
             ${{ steps.plan.outputs.artifact }}/*
             ${{ steps.plan.outputs.artifact }}/linux-*/*
             ${{ steps.plan.outputs.artifact }}/win-*/*

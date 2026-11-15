@@ -40,7 +40,9 @@ tasks.withType(JavaCompile).configureEach {
 jar {
     manifest {
         attributes(
-            'Main-Class': appMainClass
+            'Main-Class': appMainClass,
+            // bitbyte.AppInfo reads the version from here (window title and About).
+            'Implementation-Version': project.version
         )
     }
 }

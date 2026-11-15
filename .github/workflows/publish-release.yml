@@ -75,7 +75,7 @@ jobs:
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
           files: |
-            build/release/BitByte-latest.jar
+            build/release/*-latest.jar
             ${{ steps.aset.outputs.dir }}/*
             ${{ steps.aset.outputs.dir }}/linux-*/*
             ${{ steps.aset.outputs.dir }}/win-*/*

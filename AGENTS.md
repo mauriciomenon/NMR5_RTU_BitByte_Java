@@ -1,10 +1,15 @@
-# BitByte Project Instructions
+# NMR5 RTU BitByte (Java) Project Instructions
 
 ## Identity
-- App name: BitByte (NOT BiByte -- historical typo, corrected)
+- Display name: NMR5 RTU BitByte (Java) (window title, About, Start menu, installer, .desktop)
+- Slug: nmr5-rtu-bitbyte-java (jar, exe, asset prefix, .deb Package, Linux command, cache id prefix)
+- Both live in src/bitbyte/AppInfo.java and distribution.gradle (appName, appDisplayName); a test compares them
+- "BitByte" alone is the SCADA address format the app converts (NOT BiByte -- historical typo, corrected)
+- Old names kept on purpose only for upgrades: .deb Conflicts/Replaces/Provides bibyte, bitbyte; installer removes
+  the old uninstall key BitByte
 - Java package: bitbyte (lowercase)
 - Main class: bitbyte.MyJFrame
-- Repo slug: mauriciomenon/BiByte_java (original GitHub name, NOT renamed)
+- Repo slug: mauriciomenon/NMR5_RTU_BitByte_Java (renamed 2026-11-14 from BiByte_java; the local folder may keep the old name)
 
 ## Branch
 - Default and only active branch: main
@@ -28,13 +33,15 @@
 
 ## Repo Rules
 - Shortcut products land in dist/<os>/<arch>/; Gradle prepareRelease products in build/release/<version>/; both are UPLOADED to the GitHub release
-- Shortcut clean removes build/ except build/release/, plus .gradle/ and dist/<os>/<arch>/
+- Shortcut removes build/ except build/release/ and .gradle/ before AND after the build (tree ends with only dist/ and
+  .tools/); dist/<os>/<arch>/ is replaced only after a successful build
 - Clean applies ONLY to temp files (classes, tmp, test-results), NEVER to products
 - ALWAYS verify products are at destination BEFORE any clean
 - NEVER remove files without explicit user approval
 - NEVER invent rules -- follow only what user stated
 - Never commit build/ output
-- Only README.md and RELEASE-NOTES-*.md as official MDs
+- Only README.md, CHANGELOG.md, RELEASE-DISTRIBUTION.md and RELEASE-NOTES-*.md as official MDs
+- CHANGELOG.md: one section per version, newest first, "## Nao lancado" on top
 
 ## Windows Build
 - From WSL, call Windows tools via cmd.exe
@@ -47,8 +54,9 @@
 - distribution.gradle: native packaging
 - distribution-utils.gradle: version comparison, SHA256, file copy helpers
 - release-notes.gradle: release notes template loader
-- settings.gradle: rootProject.name = BitByte
+- settings.gradle: rootProject.name = nmr5-rtu-bitbyte-java (names the jar)
 - gradle.properties: version, mainClassFqn, JVM args, WSLg cursor fix
+- src/bitbyte/AppInfo.java: display name, slug, repo URL, version (jar manifest), About text
 - bitbyte.sh: Linux/macOS/WSLg launcher
 - bitbyte.ps1: Windows PowerShell launcher
 

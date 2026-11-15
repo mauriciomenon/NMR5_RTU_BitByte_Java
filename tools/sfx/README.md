@@ -30,7 +30,7 @@ Uso:
 
 ```powershell
 powershell -File tools\sfx\make_single_exe.ps1 -Launcher tools\sfx\bin\nmr5_sfx_launcher-amd64.exe `
-  -Zip app.zip -CacheId BitByte-7.0.5-runtime-minimo -ExeRel BitByte\BitByte.exe -Out BitByte.exe
+  -Zip app.zip -CacheId nmr5-rtu-bitbyte-java-7.1.0-runtime-minimo -ExeRel nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe -Out app-single.exe
 ```
 
 Quando recompilar o launcher (`build_launcher.ps1 -Arch amd64` e `-Arch arm64`):
@@ -46,5 +46,8 @@ O empacotamento normal (`build_w11_*.ps1`) NAO precisa de compilador.
 
 `make_run.sh <id> <exe_rel> <src_parent> <src_name> <out.run>` gera
 `run_header.sh` (com `@ID@` e `@EXE_REL@` preenchidos) + payload tar.gz.
-Na primeira execucao extrai para `${XDG_CACHE_HOME:-~/.cache}/nmr5_rtu/<id>-<sha12>` e faz `exec` do app.
+O payload leva um manifesto `.nmr5-manifest` (tamanho e caminho de cada arquivo). A cada execucao o cabecalho
+confere a pasta `${XDG_CACHE_HOME:-~/.cache}/nmr5_rtu/<id>-<sha12>` contra o manifesto (um `find`, sem processo por
+arquivo); se faltar ou mudar algum arquivo, extrai de novo. Depois apaga as extracoes antigas do mesmo app que nao
+estao em uso e faz `exec` do app.
 Para forcar nova extracao: apagar `~/.cache/nmr5_rtu`.

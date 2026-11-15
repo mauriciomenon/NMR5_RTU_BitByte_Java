@@ -1,6 +1,10 @@
 package bitbyte;
 
 import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import rtu_location.TableCableColor;
 import rtu_location.TableRTU;
@@ -16,6 +20,17 @@ public class MyJFrame extends javax.swing.JFrame {
         btPTNO.addActionListener(MeuListener.bitByteToPtno(bitByteInput, ptnoOutput, errorLabel));
         btBitByte.addActionListener(MeuListener.ptnoToBitByte(ptnoInput, bitByteOutput, errorLabel));
         btLimparTudo.addActionListener(evt -> clearAllFields());
+        setTitle(AppInfo.windowTitle());
+        // Menu added here, not in the NetBeans form: the generated layout stays untouched.
+        JMenuItem about = new JMenuItem("Sobre");
+        about.addActionListener(evt -> JOptionPane.showMessageDialog(this, AppInfo.aboutText(),
+                "Sobre " + AppInfo.DISPLAY_NAME, JOptionPane.INFORMATION_MESSAGE));
+        JMenu help = new JMenu("Ajuda");
+        help.add(about);
+        JMenuBar menuBar = new JMenuBar();
+        menuBar.add(help);
+        setJMenuBar(menuBar);
+        pack();
     }
 
     @SuppressWarnings("unchecked")

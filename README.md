@@ -1,31 +1,39 @@
-# BitByte Conversor
+# NMR5 RTU BitByte (Java)
 
-[![Latest Release](https://img.shields.io/github/v/release/mauriciomenon/BiByte_java?display_name=release)](https://github.com/mauriciomenon/BiByte_java/releases/latest)
+[![Latest Release](https://img.shields.io/github/v/release/mauriciomenon/NMR5_RTU_BitByte_Java?display_name=release)](https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest)
 ![Builds](https://img.shields.io/badge/builds-local%20%2B%20on-demand-blue)
 
-BitByte e uma ferramenta desktop em Java para engenheiros de automacao e controle que trabalham com sistemas SCADA (IEC-870-5). Converte valores entre os formatos "BitByte" e "PTNO" e oferece tabelas de consulta rapida (UTRs e codigos de cores de cabos).
+NMR5 RTU BitByte (Java) e a versao em Java (Swing) da ferramenta desktop para engenheiros de automacao e controle que trabalham com sistemas SCADA (IEC-870-5). Converte valores entre os formatos "BitByte" e "PTNO" e oferece tabelas de consulta rapida (UTRs e codigos de cores de cabos).
 
 ---
 
-Versao atual: 7.0.5 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 7.1.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+
+Nome de exibicao: `NMR5 RTU BitByte (Java)` (titulo da janela, tela Ajuda > Sobre, menu Iniciar, instalador, `.desktop`).
+Slug: `nmr5-rtu-bitbyte-java` (arquivos de release, executavel, pacote `.deb`, comando no Linux). As outras duas
+implementacoes da mesma ferramenta sao `nmr5-rtu-bitbyte-python` e `nmr5-rtu-bitbyte-cpp`; as tres podem ficar
+instaladas juntas. Historico: [CHANGELOG.md](CHANGELOG.md).
+
+Atualizacao a partir da 7.0.x: o instalador do Windows desinstala sozinho o "BitByte" antigo e o `.deb`
+`nmr5-rtu-bitbyte-java` remove os pacotes `bibyte` e `bitbyte`. O app nao grava configuracao nem dados do usuario.
 
 ## Downloads prontos
 
-Baixar em https://github.com/mauriciomenon/BiByte_java/releases/latest. Nenhum dos executaveis abaixo precisa de Java instalado.
+Baixar em https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest. Nenhum dos executaveis abaixo precisa de Java instalado.
 
 | Sistema | Arquivo | Como usar | Runtime necessario |
 |---------|---------|-----------|--------------------|
-| Windows 11 x64 | `BitByte-<versao>-w11-amd64-runtime-minimo.exe` (~33 MB) | Duplo clique. Arquivo unico, sem instalar | Nenhum (Java minimo embutido) |
-| Windows 11 x64 | `BitByte-<versao>-w11-amd64-runtime-completo.exe` (~46 MB) | Duplo clique. Use se o "minimo" falhar | Nenhum (Java completo embutido) |
-| Windows 11 x64 | `BitByte-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Extrair e abrir `BitByte\BitByte.exe` | Nenhum |
-| Windows 11 x64 | `BitByte-<versao>-w11-amd64-installer.exe` (~30 MB) | Instalador (pede administrador): `Arquivos de Programas\BitByte`, atalho no menu Iniciar, desinstalador | Nenhum (Java minimo embutido) |
+| Windows 11 x64 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` (~33 MB) | Duplo clique. Arquivo unico, sem instalar | Nenhum (Java minimo embutido) |
+| Windows 11 x64 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-completo.exe` (~46 MB) | Duplo clique. Use se o "minimo" falhar | Nenhum (Java completo embutido) |
+| Windows 11 x64 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Extrair e abrir `nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe` | Nenhum |
+| Windows 11 x64 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` (~30 MB) | Instalador (pede administrador): `Arquivos de Programas\NMR5 RTU BitByte (Java)`, atalho no menu Iniciar, desinstalador | Nenhum (Java minimo embutido) |
 | Windows 11 arm64 | Os mesmos cinco arquivos com `-w11-arm64-` | Idem | Nenhum |
 | Debian 13 arm64 | Os mesmos tres arquivos com `-debian-arm64` | Idem as linhas Debian abaixo | Nenhum |
-| macOS arm64 (Apple Silicon) / amd64 (Intel) | `BitByte-<versao>-macos-<arch>.dmg` ou `.zip` | Abrir o `.dmg` e arrastar `BitByte.app` para Aplicativos (ou extrair o `.zip`). Sem assinatura Developer ID nem notarizacao: na primeira vez, botao direito > Abrir, ou `xattr -dr com.apple.quarantine BitByte.app` | Nenhum (Java minimo embutido) |
-| Debian 13 amd64 | `BitByte-<versao>-debian-amd64.run` (~35 MB) | `chmod +x` e executar. Arquivo unico | Nenhum (Java minimo embutido) |
-| Debian 13 amd64 | `BitByte-<versao>-debian-amd64.deb` (~32 MB) | `sudo apt install ./BitByte-<versao>-debian-amd64.deb`, abrir pelo menu ou `/opt/bitbyte/bin/BitByte` | Nenhum (dependencias via apt) |
-| Debian 13 amd64 | `BitByte-<versao>-debian-amd64.zip` (~35 MB) | Extrair e executar `BitByte/bin/BitByte` | Nenhum |
-| Qualquer SO | `BitByte-<versao>.jar` (~26 KB) | Variante "thin": `java -jar BitByte-<versao>.jar` | Java 25+ (ver [Runtimes](#runtimes)) |
+| macOS arm64 (Apple Silicon) / amd64 (Intel) | `nmr5-rtu-bitbyte-java-<versao>-macos-<arch>.dmg` ou `.zip` | Abrir o `.dmg` e arrastar `nmr5-rtu-bitbyte-java.app` para Aplicativos (ou extrair o `.zip`). Sem assinatura Developer ID nem notarizacao: na primeira vez, botao direito > Abrir, ou `xattr -dr com.apple.quarantine nmr5-rtu-bitbyte-java.app` | Nenhum (Java minimo embutido) |
+| Debian 13 amd64 | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` (~35 MB) | `chmod +x` e executar. Arquivo unico | Nenhum (Java minimo embutido) |
+| Debian 13 amd64 | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb` (~32 MB) | `sudo apt install ./nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb`, abrir pelo menu "NMR5 RTU BitByte (Java)" ou pelo comando `nmr5-rtu-bitbyte-java`; substitui os pacotes antigos `bibyte` e `bitbyte` | Nenhum (dependencias via apt) |
+| Debian 13 amd64 | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.zip` (~35 MB) | Extrair e executar `nmr5-rtu-bitbyte-java/bin/nmr5-rtu-bitbyte-java` | Nenhum |
+| Qualquer SO | `nmr5-rtu-bitbyte-java-<versao>.jar` (~26 KB) | Variante "thin": `java -jar nmr5-rtu-bitbyte-java-<versao>.jar` | Java 25+ (ver [Runtimes](#runtimes)) |
 
 Notas:
 - Variante NORMAL = `runtime-minimo` (`.exe` no Windows, `.run` no Debian): leva o Java junto, e so executar.
@@ -36,7 +44,7 @@ Notas:
   Formato descrito em `tools/sfx/README.md`.
 - "runtime minimo" = Java reduzido com `jlink` aos modulos que o app usa (`java.base`, `java.desktop`, `java.logging`).
   "runtime completo" = runtime padrao do `jpackage` (todos os modulos).
-- Download direto do JAR mais recente: https://github.com/mauriciomenon/BiByte_java/releases/latest/download/BitByte-latest.jar
+- Download direto do JAR mais recente: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest/download/nmr5-rtu-bitbyte-java-latest.jar
 
 ## Ferramentas e versoes
 
@@ -53,7 +61,7 @@ Gradle Wrapper divergirem do manifesto).
 | JDK | Eclipse Temurin 25.0.5+8 | Compilar, testar, `jlink`, `jpackage` (Windows x64, Debian amd64/arm64, macOS arm64/amd64) | `tools/versions.env` (`JDK_*`: versao, URL da API Adoptium, SHA-256); baixado pelo atalho para `.tools/jdk-<versao>/`; toolchain em `build.gradle:12` | Trocar `JDK_VERSION`, URLs e SHA-256 no manifesto (checksums: `https://api.adoptium.net/v3/assets/release_name/eclipse/jdk-<versao>?image_type=jdk`), esta linha e `runtimes/` |
 | JDK (Windows arm64) | Microsoft Build of OpenJDK 25.0.5.0.2+1 | O mesmo, no Windows arm64 (a Adoptium nao publica Temurin 25.0.5+8 para Windows aarch64) | `tools/versions.env` (`JDK_WINDOWS_ARM64_VERSION`, `_URL`, `_SHA256`) | Trocar as tres chaves (SHA-256 em `<URL>.sha256sum.txt`); remover `_VERSION` e apontar para a Adoptium quando houver Temurin |
 | NSIS | 3.12 (zip portatil, x86) | Instalador `-installer.exe` do Windows | `tools/versions.env` (`NSIS_*`); baixado pelo atalho para `.tools/nsis-<versao>/`; script em `tools/nsis/installer.nsi` | Trocar `NSIS_VERSION`, `NSIS_URL` e `NSIS_SHA256` (calcular do zip do SourceForge) |
-| jlink / jpackage | Os do JDK acima | Runtime minimo / app-image e `.deb` | `scripts/jlink-win.ps1:45`, `scripts/jlink-unix.sh:42` (modulos) | Rodar `jdeps --print-module-deps build/libs/BitByte-<versao>.jar` e ajustar a lista |
+| jlink / jpackage | Os do JDK acima | Runtime minimo / app-image e `.deb` | `scripts/jlink-win.ps1:45`, `scripts/jlink-unix.sh:42` (modulos) | Rodar `jdeps --print-module-deps build/libs/nmr5-rtu-bitbyte-java-<versao>.jar` e ajustar a lista |
 | Gradle Wrapper | 9.9.1 | Build (nunca Gradle global) | `tools/versions.env` (`GRADLE_*`) e `gradle/wrapper/gradle-wrapper.properties` (`distributionUrl`, `distributionSha256Sum`) | `./gradlew wrapper --gradle-version <nova> --gradle-distribution-sha256-sum <sha de services.gradle.org/distributions/gradle-<nova>-bin.zip.sha256>` e repetir no manifesto |
 | JUnit | 6.1.3 (BOM) | Testes | `build.gradle:22` | Trocar a versao do `junit-bom` |
 | zip, fakeroot, dpkg-deb, binutils | 3.0 / 1.37 / 1.22 / 2.44 (Debian 13) | `.zip` e `.deb` no Debian; `objcopy` para o `jlink --strip-debug` | Pacotes apt (o atalho confere e imprime a linha `sudo apt install`) | `sudo apt upgrade` |
@@ -77,7 +85,7 @@ Nao usados neste repositorio: Qt, Python, uv, PyInstaller, Nuitka, CMake, Ninja,
 Um atalho por SO + arquitetura, na raiz. Cada um confere o host (sai com codigo 2 se nao bater; nao ha build cruzado),
 prepara as ferramentas fixadas em `tools/versions.env` (baixa o JDK para `.tools/`, confere o SHA-256 e imprime caminho e
 versao de cada ferramenta; sai com codigo 3 e imprime o comando exato se faltar algo que so o usuario pode instalar),
-limpa os temporarios (`build/` exceto `build/release/`, `.gradle/` e `dist/<os>/<arch>/`), compila, roda os testes e gera
+limpa os temporarios (`build/` exceto `build/release/` e `.gradle/`, antes e depois do build), compila, roda os testes e gera
 TODOS os distribuiveis em `dist/<os>/<arch>/`, listando os produtos com tamanho.
 
 | Atalho | Host | Produz em | Produtos |
@@ -86,7 +94,7 @@ TODOS os distribuiveis em `dist/<os>/<arch>/`, listando os produtos com tamanho.
 | `.\build_w11_arm64.ps1` | Windows 11 arm64 (JDK: Microsoft Build of OpenJDK, ver tabela acima) | `dist\w11\arm64\` | Idem (rodar no proprio host) |
 | `./build_debian_amd64.sh` | Debian 13 amd64 | `dist/debian/amd64/` | `.run`, `.zip`, `.deb` (runtime minimo), JAR |
 | `./build_debian_arm64.sh` | Debian 13 arm64 | `dist/debian/arm64/` | Idem (rodar no proprio host) |
-| `./build_macos_arm64.sh` | macOS arm64 | `dist/macos/arm64/` | `.dmg` e `.zip` com `BitByte.app` (runtime minimo, sem assinatura Developer ID), JAR (rodar no proprio Mac) |
+| `./build_macos_arm64.sh` | macOS arm64 | `dist/macos/arm64/` | `.dmg` e `.zip` com `nmr5-rtu-bitbyte-java.app` (runtime minimo, sem assinatura Developer ID), JAR (rodar no proprio Mac) |
 | `./build_macos_amd64.sh` | macOS amd64 (Intel) | `dist/macos/amd64/` | Idem (rodar no proprio host) |
 
 Requisitos a partir de um clone limpo (nenhum JDK ou Gradle instalado no sistema e usado):
@@ -97,7 +105,7 @@ Requisitos a partir de um clone limpo (nenhum JDK ou Gradle instalado no sistema
 - Debian: `sudo apt install git curl zip fakeroot binutils` (o atalho confere e imprime esta linha se faltar algo; o JDK vai para `.tools/`).
 - macOS: nada a instalar (o JDK vai para `.tools/`; `ditto` e `hdiutil` sao do sistema). Roda no bash 3.2 do sistema.
 - Apagar `.tools/` so forca um novo download; o atalho nunca apaga essa pasta.
-- Debian via WSL (a partir do Windows): `wsl -d Debian -- bash -lc 'cd ~/BiByte_java && ./build_debian_amd64.sh'`
+- Debian via WSL (a partir do Windows): `wsl -d Debian -- bash -lc 'cd ~/NMR5_RTU_BitByte_Java && ./build_debian_amd64.sh'`
   (clonar no disco do Linux; na pasta do Windows, `/mnt/c/...` ou por link, o atalho e o `packageDebianDist` recusam
   com codigo 2: misturaria `.tools`, `.gradle`, `build` e `dist` com o build Windows e o `dpkg-deb` rejeita as
   permissoes 777 do disco do Windows).
@@ -158,9 +166,10 @@ Ao alterar uma tabela, cite a fonte aqui e atualize o teste correspondente.
 ## Estrutura do Repositorio
 
 ```
-BitByte_java/
+NMR5_RTU_BitByte_Java/
 |-- src/                          # 12 arquivos .java (~1.040 LOC)
 |   |-- bitbyte/MyJFrame.java      # UI principal (Swing)
+|   |-- bitbyte/AppInfo.java       # Nome de exibicao, slug, versao e texto do Sobre
 |   |-- operacoes/Calculos.java    # Logica de conversao
 |   |-- rtu_location/              # Tabelas RTU e cores de cabos
 |   `-- utils/                     # Listeners e utilitarios
@@ -189,13 +198,13 @@ Cada release no GitHub inclui:
 
 | Artefato | Descricao |
 |----------|-----------|
-| `BitByte-<versao>.jar` | JAR universal (multiplataforma, ~26 KB) |
-| `BitByte-latest.jar` | Alias para o JAR mais recente |
-| `BitByte-<versao>-w11-amd64-runtime-minimo.exe` / `-runtime-completo.exe` | Windows, arquivo unico (gerados por `build_w11_amd64.ps1`) |
-| `BitByte-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Windows, pasta do app zipada |
-| `BitByte-<versao>-w11-amd64-installer.exe` | Windows, instalador NSIS (runtime minimo) |
-| `BitByte-<versao>-debian-amd64.run` / `.zip` / `.deb` | Debian (gerados por `build_debian_amd64.sh`) |
-| `BitByte-<versao>-macos-arm64.dmg` / `.zip` | macOS, `BitByte.app` (sem assinatura Developer ID nem notarizacao) |
+| `nmr5-rtu-bitbyte-java-<versao>.jar` | JAR universal (multiplataforma, ~26 KB) |
+| `nmr5-rtu-bitbyte-java-latest.jar` | Alias para o JAR mais recente |
+| `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` / `-runtime-completo.exe` | Windows, arquivo unico (gerados por `build_w11_amd64.ps1`) |
+| `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Windows, pasta do app zipada |
+| `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` | Windows, instalador NSIS (runtime minimo) |
+| `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` / `.zip` / `.deb` | Debian (gerados por `build_debian_amd64.sh`) |
+| `nmr5-rtu-bitbyte-java-<versao>-macos-arm64.dmg` / `.zip` | macOS, `nmr5-rtu-bitbyte-java.app` (sem assinatura Developer ID nem notarizacao) |
 | `SHA256SUMS.txt` | Checksums SHA-256 de todos os arquivos acima |
 | `RELEASE-NOTES.md` | Notas da versao |
 
@@ -214,7 +223,7 @@ git push origin v<versao>
 gh release create v<versao> --title "v<versao>" --notes-file RELEASE-NOTES-v<versao>.md
 
 # 3. Anexar so os produtos desta versao de cada host (--clobber substitui um arquivo de mesmo nome)
-gh release upload --clobber v<versao> dist/<os>/<arch>/BitByte-<versao>*
+gh release upload --clobber v<versao> dist/<os>/<arch>/nmr5-rtu-bitbyte-java-<versao>*
 ```
 
 O `SHA256SUMS.txt` do release e gerado a mao com todos os arquivos anexados (passo 6 de
@@ -266,7 +275,8 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.0.2 | Gradle Wrapper | 25 | Wrapper, app-image, WSLg fix, nome corrigido |
 | v7.0.3 | Gradle Wrapper | 25 | Executaveis de arquivo unico, runtime minimo (jlink), atalhos de build por SO/arch |
 | v7.0.4 | Gradle Wrapper | 25 | Correcoes de ordenacao e mensagens, CI de release corrigido, deb com runtime minimo |
-| **v7.0.5** | **Gradle Wrapper** | **25** | **Tabela de cabos corrigida (6006-DC-7199-E R1), build reproduzivel com JDK baixado e conferido** |
+| v7.0.5 | Gradle Wrapper | 25 | Tabela de cabos corrigida (6006-DC-7199-E R1), build reproduzivel com JDK baixado e conferido |
+| **v7.1.0** | **Gradle Wrapper** | **25** | **Renomeado para NMR5 RTU BitByte (Java) / `nmr5-rtu-bitbyte-java`, tela Sobre, `.run` com manifesto** |
 
 ---
 
@@ -293,5 +303,5 @@ Apos o primeiro build (que baixa dependencias JUnit):
 - **Artifacts de build nunca commitados**: `build/`, `dist/`, `release/` estao em `.gitignore`.
 - **Produtos vs temporarios**: os atalhos de build gravam os PRODUTOS (JAR, EXE, zip, run, deb) em `dist/<os>/<arch>/` e o `prepareRelease` em `build/release/<version>/`; ambos devem ser SUBIDOS ao GitHub release. Clean aplica-se APENAS a temporarios (classes, tmp, test-results). NUNCA apagar produtos.
 - **Pos-build obrigatorio**: apos gerar produtos, verificar que estao no destino correto ANTES de qualquer clean.
-- **MDs oficiais**: apenas `README.md`, `RELEASE-DISTRIBUTION.md` e `RELEASE-NOTES-*.md` no root (mais `runtimes/README.md` e `tools/sfx/README.md`). Outros MDs so com solicitacao.
+- **MDs oficiais**: apenas `README.md`, `CHANGELOG.md`, `RELEASE-DISTRIBUTION.md` e `RELEASE-NOTES-*.md` no root (mais `runtimes/README.md` e `tools/sfx/README.md`). Outros MDs so com solicitacao.
 - **Config de ferramentas/IA**: pastas e arquivos comecando com `.` (exceto `.git*`, `.github/`) nao tracked.

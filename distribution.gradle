@@ -2,7 +2,9 @@
 apply from: 'distribution-utils.gradle'
 apply from: 'release-notes.gradle'
 
-def appName = 'BitByte'
+// Slug: jar, exe, package and asset names. Display name: installer, Start menu, .desktop (bitbyte.AppInfo has the same two; a test compares).
+def appName = 'nmr5-rtu-bitbyte-java'
+def appDisplayName = 'NMR5 RTU BitByte (Java)'
 def mainClassFqn = providers.gradleProperty('mainClassFqn')
 def appVersion = providers.gradleProperty('projVersion')
 def jarFile = { "${appName}-${appVersion.get()}.jar" }
@@ -58,6 +60,7 @@ def configureNativePackageTask = { task, String descriptionText, destinationDir,
         requireExistingFile(script, "${task.name} script")
         requireExistingFile(icon, "${task.name} icon")
         task.environment 'APP_NAME', appName
+        task.environment 'APP_DISPLAY_NAME', appDisplayName
         task.environment 'VERSION', appVersion.get()
         task.environment 'JAR_DIR', layout.buildDirectory.dir('libs').get().asFile.path
         task.environment 'MAIN_JAR', jarFile()
@@ -95,7 +98,7 @@ tasks.register('packageDeb', Exec) {
     configureNativePackageTask(delegate, 'Build Debian DEB with jpackage on a Linux host.', nativeOutputDirs.linux, 'process-icon1.png', packageScript)
     onlyIf { isLinux }
     doFirst {
-        environment 'PACKAGE_NAME', 'bibyte'
+        environment 'PACKAGE_NAME', appName
     }
     commandLine 'bash', packageScript.path
 }
@@ -228,13 +231,13 @@ tasks.register('collectReleaseArtifacts', Copy) {
 
 tasks.register('aliasLatestJar') {
     group = 'distribution'
-    description = 'Update build/release/BitByte-latest.jar when the current version is newest.'
+    description = 'Update build/release/<slug>-latest.jar when the current version is newest.'
     dependsOn(tasks.named('collectReleaseArtifacts'))
     inputs.file(builtJarFile)
-    outputs.file(releaseRootDir.map { new File(it.asFile, 'BitByte-latest.jar') })
+    outputs.file(releaseRootDir.map { new File(it.asFile, "${appName}-latest.jar") })
     doLast {
         def releaseRoot = releaseRootDir.get().asFile
-        def latestAlias = new File(releaseRoot, 'BitByte-latest.jar')
+        def latestAlias = new File(releaseRoot, "${appName}-latest.jar")
         def knownVersions = releaseRoot.listFiles()?.findAll { it.directory }?.collect { it.name } ?: []
         def currentVersion = appVersion.get()
         def newestKnownVersion = knownVersions ? knownVersions.max { a, b -> compareVersions(a, b) } : currentVersion
@@ -293,7 +296,7 @@ tasks.register('generateReleaseChecksums') {
 // Collect local release assets into build/release/<version>
 tasks.register('prepareRelease') {
     group = 'distribution'
-    description = 'Collect JAR and native packages into build/release/<version> with BitByte-latest.jar copy.'
+    description = 'Collect JAR and native packages into build/release/<version> with <slug>-latest.jar copy.'
     dependsOn(tasks.named('aliasLatestJar'))
     dependsOn(tasks.named('generateReleaseChecksums'))
     dependsOn(tasks.named('generateReleaseNotes'))
