@@ -43,9 +43,16 @@ class CableTableModel extends StaticTableModel {
     @Override
     public Object getValueAt(int rowIndex, int columnIndex) {
         Object[] row = rows.get(rowIndex);
-        if (columnIndex == COLOR && isGroup(row)) {
-            // The group has no color of its own; its first cell is the expand mark, as in the Python app.
-            return (open.containsKey(row) ? OPEN_MARK : CLOSED_MARK) + " 9 condutores";
+        if (!isGroup(row)) {
+            return row[columnIndex];
+        }
+        if (columnIndex == COLOR) {
+            // The group has no color of its own.
+            return "9 condutores";
+        }
+        if (columnIndex == PAIR) {
+            // The expand mark is shown on the number ("> 37-40"); the sorter reads the raw rows, without it.
+            return (open.containsKey(row) ? OPEN_MARK : CLOSED_MARK) + " " + row[PAIR];
         }
         return row[columnIndex];
     }
@@ -122,7 +129,7 @@ class CableTableModel extends StaticTableModel {
             rows.addAll(rowIndex + 1, Arrays.asList(conductors));
             fireTableRowsInserted(rowIndex + 1, rowIndex + CONDUCTORS);
         }
-        fireTableCellUpdated(rowIndex, COLOR);
+        fireTableCellUpdated(rowIndex, PAIR);
     }
 
     // The first 9 rows of the table are the conductor pattern (Azul/Preto ... Ciano/-).
@@ -132,7 +139,7 @@ class CableTableModel extends StaticTableModel {
         Object[][] result = new Object[CONDUCTORS][];
         for (int i = 0; i < CONDUCTORS; i++) {
             Object[] row = group.clone();
-            // Indented under the group mark.
+            // Indented under the group row.
             row[COLOR] = "   " + pattern.get(i)[COLOR];
             row[BW_COLOR] = pattern.get(i)[BW_COLOR];
             // The ninth conductor (Ciano) has no pair.

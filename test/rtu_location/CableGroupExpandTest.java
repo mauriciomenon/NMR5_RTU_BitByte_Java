@@ -49,8 +49,12 @@ public class CableGroupExpandTest {
         for (int row = 0; row < ROWS; row++) {
             groups += model.isGroup(row) ? 1 : 0;
             for (int column = 1; column < model.getColumnCount(); column++) {
-                assertEquals(TableData.CABLE_COLOR_DATA[row][column], model.getValueAt(row, column));
+                // One arrow, on the number: the Par cell of a group row.
+                String mark = model.isGroup(row) && column == 2 ? CableTableModel.CLOSED_MARK + " " : "";
+                assertEquals(mark + TableData.CABLE_COLOR_DATA[row][column], model.getValueAt(row, column));
             }
+            assertEquals(model.isGroup(row) ? "9 condutores" : TableData.CABLE_COLOR_DATA[row][0],
+                model.getValueAt(row, 0));
         }
         assertEquals(6, groups);
         assertFalse(model.isGroup(0));
@@ -73,9 +77,10 @@ public class CableGroupExpandTest {
             model.toggle(row);
             opened++;
             assertEquals(ROWS + opened * 9, model.getRowCount());
-            assertEquals(CableTableModel.OPEN_MARK + " 9 condutores", model.getValueAt(row, 0));
+            int firstPair = (Integer) groups[index][0];
+            assertEquals("9 condutores", model.getValueAt(row, 0));
+            assertEquals(CableTableModel.OPEN_MARK + " " + firstPair + "-" + (firstPair + 3), model.getValueAt(row, 2));
             for (int i = 0; i < 9; i++) {
-                int firstPair = (Integer) groups[index][0];
                 String pair = i < 8 ? String.valueOf(firstPair + i / 2) : "-";
                 String wire = String.format("%02d", (Integer) groups[index][1] + i);
                 assertEquals(colors[i] + "|" + pair + "|" + wire + "|" + groups[index][2] + "|" + groups[index][3],
@@ -92,7 +97,9 @@ public class CableGroupExpandTest {
         model.toggle(violet);
         assertEquals("Verde|Preto|35|95|I|Violeta", line(model, violet + 5));
         int last = groupRow(model, "01-09");
+        assertEquals("▸ 37-40", model.getValueAt(last, 2));
         model.toggle(last);
+        assertEquals("▾ 37-40", model.getValueAt(last, 2));
         assertEquals("Azul|Preto|37|01|II|Violeta", line(model, last + 1));
         assertEquals("Ciano|-|-|09|II|Violeta", line(model, last + 9));
     }
@@ -101,18 +108,20 @@ public class CableGroupExpandTest {
     void secondToggleClosesAndOtherRowsDoNothing() {
         CableTableModel model = model();
         int group = groupRow(model, "51-59");
-        assertEquals(CableTableModel.CLOSED_MARK + " 9 condutores", model.getValueAt(group, 0));
+        assertEquals("9 condutores", model.getValueAt(group, 0));
+        assertEquals(CableTableModel.CLOSED_MARK + " 17-20", model.getValueAt(group, 2));
         model.toggle(group);
+        assertEquals(CableTableModel.OPEN_MARK + " 17-20", model.getValueAt(group, 2));
         model.toggle(group + 1);
         model.toggle(0);
         assertEquals(51, model.getRowCount());
-        assertEquals("   Azul", model.getValueAt(group + 1, 0), "conductor rows are indented under the mark");
+        assertEquals("   Azul", model.getValueAt(group + 1, 0), "conductor rows are indented under the group");
         assertEquals("Preto", model.getValueAt(group + 1, 1));
         model.toggle(group);
         assertEquals(42, ROWS);
         assertEquals(ROWS, model.getRowCount());
-        assertEquals(CableTableModel.CLOSED_MARK + " 9 condutores", model.getValueAt(group, 0));
-        assertEquals(CableTableModel.CLOSED_MARK + " 9 condutores|-|21-24|61-69|II|Laranja", line(model, group + 1));
+        assertEquals(CableTableModel.CLOSED_MARK + " 17-20", model.getValueAt(group, 2));
+        assertEquals("9 condutores|-|" + CableTableModel.CLOSED_MARK + " 21-24|61-69|II|Laranja", line(model, group + 1));
         // The shared data is not changed by opening and closing.
         assertEquals("", TableData.CABLE_COLOR_DATA[group][0]);
     }
