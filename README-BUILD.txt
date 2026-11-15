@@ -24,6 +24,10 @@ Versao: gradle.properties (projVersion). Build: Gradle wrapper + JDK Temurin fix
   Windows 11 amd64   .\build_w11_amd64.ps1      -> dist\w11\amd64\
   Windows 11 arm64   .\build_w11_arm64.ps1      -> dist\w11\arm64\
   Debian 13 amd64    ./build_debian_amd64.sh    -> dist/debian/amd64/
+  Debian 13 amd64 a partir do Windows (WSL), um comando:
+                     pwsh -NoProfile -File .\build_debian_amd64_wsl.ps1   -> dist\debian\amd64\
+                     (clone em ~/src/<repo> no disco do Linux, mesmo commit, build la, copia de volta
+                      conferindo o sha256 de cada arquivo)
   Debian 13 arm64    ./build_debian_arm64.sh    -> dist/debian/arm64/
   macOS arm64        ./build_macos_arm64.sh     -> dist/macos/arm64/
   macOS amd64        ./build_macos_amd64.sh     -> dist/macos/amd64/
