@@ -5,7 +5,9 @@ param(
     [Parameter(Mandatory)] [string]$Zip,
     [Parameter(Mandatory)] [string]$CacheId,
     [Parameter(Mandatory)] [string]$ExeRel,
-    [Parameter(Mandatory)] [string]$Out
+    [Parameter(Mandatory)] [string]$Out,
+    # The app exe whose version resource the single-file exe shows (Properties > Details).
+    [Parameter(Mandatory)] [string]$VersionFrom
 )
 $ErrorActionPreference = 'Stop'
 
@@ -23,15 +25,24 @@ try {
 } finally { $zipStream.Dispose() }
 $cfg = [Text.Encoding]::UTF8.GetBytes("$CacheId-$hash|$ExeRel")
 $zipLen = (Get-Item -LiteralPath $Zip).Length
-$stream = [IO.File]::Create($Out)
+# The version resource goes into a copy of the launcher before the payload is appended
+# (rewriting resources would drop data appended after the PE image).
+$launcherCopy = "$Out.launcher.tmp"
+Copy-Item -Force -LiteralPath $Launcher -Destination $launcherCopy
 try {
-    foreach ($src in $Launcher, $Zip) {
-        $reader = [IO.File]::OpenRead($src)
-        try { $reader.CopyTo($stream) } finally { $reader.Dispose() }
-    }
-    $stream.Write($cfg, 0, $cfg.Length)
-    $stream.Write([BitConverter]::GetBytes([uint32]$cfg.Length), 0, 4)
-    $stream.Write([BitConverter]::GetBytes([uint64]$zipLen), 0, 8)
-    $stream.Write([Text.Encoding]::ASCII.GetBytes('NMR5SFX1'), 0, 8)
-} finally { $stream.Dispose() }
+    & (Join-Path $PSScriptRoot 'copy_version_resource.ps1') -From $VersionFrom -To $launcherCopy
+    $stream = [IO.File]::Create($Out)
+    try {
+        foreach ($src in $launcherCopy, $Zip) {
+            $reader = [IO.File]::OpenRead($src)
+            try { $reader.CopyTo($stream) } finally { $reader.Dispose() }
+        }
+        $stream.Write($cfg, 0, $cfg.Length)
+        $stream.Write([BitConverter]::GetBytes([uint32]$cfg.Length), 0, 4)
+        $stream.Write([BitConverter]::GetBytes([uint64]$zipLen), 0, 8)
+        $stream.Write([Text.Encoding]::ASCII.GetBytes('NMR5SFX1'), 0, 8)
+    } finally { $stream.Dispose() }
+} finally {
+    Remove-Item -Force -LiteralPath $launcherCopy -ErrorAction SilentlyContinue
+}
 Write-Output ('{0}: {1:N1} MB' -f $Out, ((Get-Item -LiteralPath $Out).Length / 1MB))

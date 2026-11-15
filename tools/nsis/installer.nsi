@@ -14,6 +14,15 @@ SetCompressor /SOLID lzma
 
 Name "${APP_NAME} ${VERSION}"
 OutFile "${OUT_FILE}"
+; Version resource of the installer exe (Properties > Details).
+VIProductVersion "${VERSION}.0"
+VIFileVersion "${VERSION}.0"
+VIAddVersionKey "ProductName" "${APP_NAME}"
+VIAddVersionKey "ProductVersion" "${VERSION}"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "FileDescription" "BitByte installer"
+VIAddVersionKey "CompanyName" "Mauricio Menon"
+VIAddVersionKey "LegalCopyright" "Mauricio Menon"
 InstallDir "$PROGRAMFILES64\${APP_NAME}"
 
 !insertmacro MUI_PAGE_DIRECTORY
