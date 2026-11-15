@@ -25,6 +25,7 @@ public class TableCableColor extends JPanel {
         CableTableModel model = new CableTableModel(TableData.CABLE_COLOR_COLUMN_NAMES, TableData.CABLE_COLOR_DATA);
         JScrollPane pane = TablePanelSupport.createScrollPane(model, new Dimension(550, 700));
         JTable table = (JTable) pane.getViewport().getView();
+        table.setRowSorter(model.createSorter());
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {

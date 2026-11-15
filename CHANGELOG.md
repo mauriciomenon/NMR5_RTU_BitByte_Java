@@ -13,7 +13,7 @@ Python e C++.
 - Menu `Ferramentas > Calculadora analogica`: janela nova com a calculadora de pontos analogicos (Raw Counts
   BIAS/SCALE). Entrada em valor medido, mA, INT16 ou HEX16; mostra medido, mA, BIAS, SCALE, INT16 e HEX16, avisa
   `FORA ESCALA` e mostra `--` no INT16/HEX16 quando a contagem nao cabe em 16 bits. Mesmos calculos, limites e
-  mensagens dos apps Python e C++ (testes portados).
+  mensagens dos apps Python e C++ (testes portados). Botoes `0-20 mA` e `4-20 mA` preenchem os valores tipicos.
 - Calculadora analogica: span de range, limite superior ou span de corrente com modulo ate 1e-12 e tratado como zero
   e recusado (`Range superior deve ser diferente do inferior`, `Limite superior deve ser diferente de zero`,
   `Limites de corrente invalidos`), como no app C++.
@@ -26,7 +26,7 @@ Python e C++.
 - Tabela de cores de fios: as linhas de grupo Laranja e Violeta (pares 17-20 ... 37-40), com a seta e "9 condutores" na primeira celula e cursor de mao, abrem os 9
   fios do grupo logo abaixo com um clique, Enter ou Espaco, e fecham do mesmo jeito. As 54 linhas seguem o
   documento 6006-DC-7199-E R1 (mesmas cores do grupo Rosa, pares e fios do grupo) e sao geradas a partir da linha
-  do grupo.
+  do grupo. Com uma coluna ordenada (crescente ou decrescente) os fios continuam logo abaixo do seu grupo.
 
 ### Alterado
 - Campos numericos (PTNO, BitByte e os da calculadora): aceitam espacos em volta de qualquer tipo Unicode (tab,

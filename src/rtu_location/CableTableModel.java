@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import javax.swing.table.TableModel;
+import javax.swing.table.TableRowSorter;
 
 /**
  * Cable color table whose grouped rows (Laranja and Violeta, e.g. pairs 17-20, wires 51-59) open into their 9
@@ -24,6 +26,8 @@ class CableTableModel extends StaticTableModel {
     private final List<Object[]> rows;
     // Group row -> open or not; identity because two group rows may hold equal text.
     private final Map<Object[], Boolean> open = new IdentityHashMap<>();
+    // Conductor row -> its group row.
+    private final Map<Object[], Object[]> groupOf = new IdentityHashMap<>();
 
     CableTableModel(String[] columnNames, Object[][] data) {
         super(columnNames, data);
@@ -46,6 +50,48 @@ class CableTableModel extends StaticTableModel {
         return row[columnIndex];
     }
 
+    /**
+     * Sorter that keeps the conductor rows right below their group row in both sort orders: they sort by the
+     * group's values, and the sorter breaks ties by model order, where they follow the group.
+     */
+    TableRowSorter<TableModel> createSorter() {
+        return new TableRowSorter<TableModel>(this) {
+            {
+                setModelWrapper(new ModelWrapper<TableModel, Integer>() {
+                    @Override
+                    public TableModel getModel() {
+                        return CableTableModel.this;
+                    }
+
+                    @Override
+                    public int getColumnCount() {
+                        return CableTableModel.this.getColumnCount();
+                    }
+
+                    @Override
+                    public int getRowCount() {
+                        return CableTableModel.this.getRowCount();
+                    }
+
+                    @Override
+                    public Object getValueAt(int row, int column) {
+                        Object[] own = rows.get(row);
+                        Object[] group = groupOf.get(own);
+                        return (group == null ? own : group)[column];
+                    }
+
+                    @Override
+                    public Integer getIdentifier(int row) {
+                        return row;
+                    }
+                });
+                for (int column = 0; column < CableTableModel.this.getColumnCount(); column++) {
+                    setComparator(column, TablePanelSupport.NUMERIC_AWARE);
+                }
+            }
+        };
+    }
+
     boolean isGroup(int rowIndex) {
         return isGroup(rows.get(rowIndex));
     }
@@ -61,11 +107,19 @@ class CableTableModel extends StaticTableModel {
             return;
         }
         if (open.remove(group) != null) {
-            rows.subList(rowIndex + 1, rowIndex + 1 + CONDUCTORS).clear();
+            List<Object[]> closed = rows.subList(rowIndex + 1, rowIndex + 1 + CONDUCTORS);
+            for (Object[] conductor : closed) {
+                groupOf.remove(conductor);
+            }
+            closed.clear();
             fireTableRowsDeleted(rowIndex + 1, rowIndex + CONDUCTORS);
         } else {
             open.put(group, Boolean.TRUE);
-            rows.addAll(rowIndex + 1, Arrays.asList(conductors(group, rows)));
+            Object[][] conductors = conductors(group, rows);
+            for (Object[] conductor : conductors) {
+                groupOf.put(conductor, group);
+            }
+            rows.addAll(rowIndex + 1, Arrays.asList(conductors));
             fireTableRowsInserted(rowIndex + 1, rowIndex + CONDUCTORS);
         }
         fireTableCellUpdated(rowIndex, COLOR);
