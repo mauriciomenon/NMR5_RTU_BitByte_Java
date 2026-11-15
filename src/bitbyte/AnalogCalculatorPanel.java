@@ -29,6 +29,8 @@ public class AnalogCalculatorPanel extends JPanel {
     final JComboBox<Mode> mode = new JComboBox<>(Mode.values());
     final JTextField value = new JTextField("5", 10);
     final JButton calculate = new JButton("Calcular");
+    final JButton preset020 = new JButton("0-20 mA");
+    final JButton preset420 = new JButton("4-20 mA");
     // Read-only fields and not labels: the results can be selected and copied.
     final JTextField measured = output();
     final JTextField current = output();
@@ -45,6 +47,12 @@ public class AnalogCalculatorPanel extends JPanel {
         JPanel grid = new JPanel(new GridLayout(0, 2, 8, 4));
         addRow(grid, "Limite inferior (mA)", limInf);
         addRow(grid, "Limite superior (mA)", limSup);
+        JPanel presets = new JPanel(new GridLayout(1, 2, 4, 0));
+        presets.add(preset020);
+        presets.add(preset420);
+        addRow(grid, "Valores tipicos:", presets);
+        preset020.addActionListener(evt -> applyPreset("0", "20", "0", "20", "10"));
+        preset420.addActionListener(evt -> applyPreset("4", "20", "0", "10", "5"));
         addRow(grid, "Range inf", rangeInf);
         addRow(grid, "Range sup", rangeSup);
         addRow(grid, "Entrada", mode);
@@ -78,6 +86,17 @@ public class AnalogCalculatorPanel extends JPanel {
         label.setLabelFor(field);
         grid.add(label);
         grid.add(field);
+    }
+
+    // Same values as the preset buttons of the Python and C++ apps.
+    private void applyPreset(String low, String high, String rangeLow, String rangeHigh, String measuredValue) {
+        limInf.setText(low);
+        limSup.setText(high);
+        rangeInf.setText(rangeLow);
+        rangeSup.setText(rangeHigh);
+        mode.setSelectedItem(Mode.MEASURED);
+        value.setText(measuredValue);
+        calculate();
     }
 
     void calculate() {
