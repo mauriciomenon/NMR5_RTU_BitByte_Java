@@ -58,15 +58,17 @@ public class TableSortingTest {
 
         table.getRowSorter().toggleSortOrder(2);
         assertEquals(Arrays.asList("1", "2", "3"), viewColumn(table, 2).subList(0, 3));
-        assertEquals("87", table.getValueAt(table.getRowCount() - 1, 2));
+        assertEquals("105", table.getValueAt(table.getRowCount() - 1, 2));
 
         table.getRowSorter().toggleSortOrder(3);
         assertEquals(Arrays.asList("1", "1", "2", "3"), viewColumn(table, 3).subList(0, 4));
-        assertEquals("71", table.getValueAt(table.getRowCount() - 1, 3));
+        assertEquals("72", table.getValueAt(table.getRowCount() - 1, 3));
 
         table.getRowSorter().toggleSortOrder(6);
         assertEquals(" 98", table.getValueAt(0, 6));
-        assertEquals(" 214", table.getValueAt(table.getRowCount() - 1, 6));
+        // SEMD1 and SEMD3 have no Cota ("-"): text sorts after the numbers.
+        assertEquals(" 214", table.getValueAt(table.getRowCount() - 3, 6));
+        assertEquals("-", table.getValueAt(table.getRowCount() - 1, 6));
         assertTrue(viewColumn(table, 6).contains(" 108 "), "displayed Cota text must stay untouched");
     }
 

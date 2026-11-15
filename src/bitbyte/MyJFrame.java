@@ -8,6 +8,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import rtu_location.TableCableColor;
 import rtu_location.TableRTU;
+import rtu_location.TableRtuChannels;
 import utils.MeuListener;
 
 /**
@@ -27,7 +28,17 @@ public class MyJFrame extends javax.swing.JFrame {
                 "Sobre " + AppInfo.DISPLAY_NAME, JOptionPane.INFORMATION_MESSAGE));
         JMenu help = new JMenu("Ajuda");
         help.add(about);
+        JMenuItem analog = new JMenuItem(AnalogCalculatorPanel.TITLE);
+        analog.addActionListener(evt -> showTable(AnalogCalculatorPanel.TITLE, new AnalogCalculatorPanel()));
+        JMenu tools = new JMenu("Ferramentas");
+        tools.add(analog);
+        JMenuItem channels = new JMenuItem("Canais e protocolos");
+        channels.addActionListener(evt -> showTable(TableRtuChannels.TITLE, new TableRtuChannels()));
+        JMenu tables = new JMenu("Tabelas");
+        tables.add(channels);
         JMenuBar menuBar = new JMenuBar();
+        menuBar.add(tools);
+        menuBar.add(tables);
         menuBar.add(help);
         setJMenuBar(menuBar);
         pack();

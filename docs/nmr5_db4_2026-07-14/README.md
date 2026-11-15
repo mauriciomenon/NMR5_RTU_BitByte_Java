@@ -17,7 +17,9 @@ lida em modo somente leitura pelo provedor `Microsoft.ACE.OLEDB.16.0` em 2026-11
 
 ## Relacao com a tabela "Localizacao das UTRs" do app
 
-- Coluna `Logic` = `RANGER_SORTU.RTUNUM` (64 de 64 UTRs conferem).
-- Coluna `Link` = `RANGER_SORTU.PHYADD`, o endereco fisico da UTR no seu canal (63 de 64 conferem em 2026-11-13;
-  a divergencia era a UTR506-1).
+- Coluna `Logic` = `RANGER_SORTU.RTUNUM` (66 de 66 linhas conferem, com SEMD1 e SEMD3 incluidas em 2026-11-15).
+- Coluna `Link` = `RANGER_SORTU.PHYADD`, o endereco fisico da UTR no seu canal (65 de 66 conferem em 2026-11-15;
+  a divergencia e a UTR506-1).
+- Tabela "Canais e protocolos das UTRs" (`data/rtu_channel_rows.csv`): `RANGER_SORTU` unida a `RANGER_SOPCP` por
+  `CHANUM`, gerada por `tools/gen_rtu_channel_table.py`.
 - Os campos de localizacao (painel, local, unidade, cota, eixo) nao existem na base.
