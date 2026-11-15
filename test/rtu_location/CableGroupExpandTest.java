@@ -26,7 +26,7 @@ public class CableGroupExpandTest {
     private static String line(CableTableModel model, int row) {
         List<String> cells = new ArrayList<>();
         for (int column = 0; column < model.getColumnCount(); column++) {
-            cells.add(String.valueOf(model.getValueAt(row, column)));
+            cells.add(String.valueOf(model.getValueAt(row, column)).trim());
         }
         return String.join("|", cells);
     }
@@ -43,6 +43,7 @@ public class CableGroupExpandTest {
     @Test
     void closedTableIsTheTableOfToday() {
         CableTableModel model = model();
+        assertEquals(42, ROWS);
         assertEquals(ROWS, model.getRowCount());
         int groups = 0;
         for (int row = 0; row < ROWS; row++) {
@@ -72,7 +73,7 @@ public class CableGroupExpandTest {
             model.toggle(row);
             opened++;
             assertEquals(ROWS + opened * 9, model.getRowCount());
-            assertEquals("[-]", model.getValueAt(row, 0));
+            assertEquals(CableTableModel.OPEN_MARK + " 9 condutores", model.getValueAt(row, 0));
             for (int i = 0; i < 9; i++) {
                 int firstPair = (Integer) groups[index][0];
                 String pair = i < 8 ? String.valueOf(firstPair + i / 2) : "-";
@@ -100,15 +101,18 @@ public class CableGroupExpandTest {
     void secondToggleClosesAndOtherRowsDoNothing() {
         CableTableModel model = model();
         int group = groupRow(model, "51-59");
-        assertEquals("[+]", model.getValueAt(group, 0));
+        assertEquals(CableTableModel.CLOSED_MARK + " 9 condutores", model.getValueAt(group, 0));
         model.toggle(group);
         model.toggle(group + 1);
         model.toggle(0);
-        assertEquals(ROWS + 9, model.getRowCount());
+        assertEquals(51, model.getRowCount());
+        assertEquals("   Azul", model.getValueAt(group + 1, 0), "conductor rows are indented under the mark");
+        assertEquals("Preto", model.getValueAt(group + 1, 1));
         model.toggle(group);
+        assertEquals(42, ROWS);
         assertEquals(ROWS, model.getRowCount());
-        assertEquals("[+]", model.getValueAt(group, 0));
-        assertEquals("[+]|-|21-24|61-69|II|Laranja", line(model, group + 1));
+        assertEquals(CableTableModel.CLOSED_MARK + " 9 condutores", model.getValueAt(group, 0));
+        assertEquals(CableTableModel.CLOSED_MARK + " 9 condutores|-|21-24|61-69|II|Laranja", line(model, group + 1));
         // The shared data is not changed by opening and closing.
         assertEquals("", TableData.CABLE_COLOR_DATA[group][0]);
     }
@@ -138,5 +142,17 @@ public class CableGroupExpandTest {
         }
         assertEquals(ROWS + 9, table.getRowCount());
         assertEquals("55", table.getValueAt(group + 5, 3));
+        // Hand cursor and tooltip only over a group row.
+        for (int row : new int[] {group, 0}) {
+            java.awt.Rectangle at = table.getCellRect(row, 1, true);
+            java.awt.event.MouseEvent move = new java.awt.event.MouseEvent(table, java.awt.event.MouseEvent.MOUSE_MOVED,
+                0, 0, at.x + 2, at.y + 2, 0, false);
+            for (java.awt.event.MouseMotionListener listener : table.getMouseMotionListeners()) {
+                listener.mouseMoved(move);
+            }
+            assertEquals(row == group ? java.awt.Cursor.HAND_CURSOR : java.awt.Cursor.DEFAULT_CURSOR,
+                table.getCursor().getType());
+            assertEquals(row == group ? TableCableColor.GROUP_TOOLTIP : null, table.getToolTipText());
+        }
     }
 }

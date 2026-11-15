@@ -9,12 +9,15 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.KeyStroke;
 import java.awt.BorderLayout;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
 public class TableCableColor extends JPanel {
+
+    static final String GROUP_TOOLTIP = "Clique (ou Enter/Espaco) para abrir ou fechar os 9 condutores do grupo";
 
     public TableCableColor() {
         super(new BorderLayout());
@@ -28,6 +31,15 @@ public class TableCableColor extends JPanel {
                 toggle(table, model, table.rowAtPoint(event.getPoint()));
             }
         });
+        table.addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent event) {
+                int row = table.rowAtPoint(event.getPoint());
+                boolean group = row >= 0 && model.isGroup(table.convertRowIndexToModel(row));
+                table.setCursor(Cursor.getPredefinedCursor(group ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+                table.setToolTipText(group ? GROUP_TOOLTIP : null);
+            }
+        });
         // WHEN_FOCUSED wins over the table's own Enter binding (next row).
         table.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "toggleGroup");
         table.getInputMap().put(KeyStroke.getKeyStroke("SPACE"), "toggleGroup");
@@ -38,7 +50,7 @@ public class TableCableColor extends JPanel {
             }
         });
         add(pane, BorderLayout.CENTER);
-        JLabel hint = new JLabel("Linhas [+] (grupos Laranja e Violeta): clique, Enter ou Espaco abre os 9 fios.");
+        JLabel hint = new JLabel("Grupos Laranja e Violeta: clique na linha (ou Enter/Espaco) abre e fecha os 9 condutores.");
         hint.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         add(hint, BorderLayout.SOUTH);
     }

@@ -23,7 +23,7 @@ Python e C++.
   `tools/gen_rtu_channel_table.py`.
 - Tabela de localizacao das UTRs: linhas SEMD1 (Logic 102, Link 68) e SEMD3 (Logic 105, Link 72), 66 linhas no
   total; os campos de localizacao nao existem na base e aparecem como `-`.
-- Tabela de cores de fios: as linhas de grupo Laranja e Violeta (pares 17-20 ... 37-40), marcadas `[+]`, abrem os 9
+- Tabela de cores de fios: as linhas de grupo Laranja e Violeta (pares 17-20 ... 37-40), com a seta e "9 condutores" na primeira celula e cursor de mao, abrem os 9
   fios do grupo logo abaixo com um clique, Enter ou Espaco, e fecham do mesmo jeito. As 54 linhas seguem o
   documento 6006-DC-7199-E R1 (mesmas cores do grupo Rosa, pares e fios do grupo) e sao geradas a partir da linha
   do grupo.

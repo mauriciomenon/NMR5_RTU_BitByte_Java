@@ -9,7 +9,7 @@ Data: 2026-11-15
 - Tabela "Canais e protocolos das UTRs" em janela propria: menu `Tabelas > Canais e protocolos` (canal, canal
   alternativo, endereco no canal, protocolo, tipo do canal, baud, IP e porta; base SCADA NMR5 de 2026-07-14).
 - Tabela de localizacao das UTRs: SEMD1 e SEMD3 incluidas (66 linhas).
-- Tabela de cores de fios: os grupos Laranja e Violeta (linhas `[+]`) abrem os 9 fios com clique, Enter ou Espaco.
+- Tabela de cores de fios: os grupos Laranja e Violeta (linhas com a seta e "9 condutores") abrem os 9 fios com clique, Enter ou Espaco.
 - Campos numericos: espacos em volta de qualquer tipo, sinal opcional e so digitos ASCII; digitos de outros
   alfabetos passam a ser recusados.
 - A janela principal e as conversoes BitByte/PTNO nao mudaram.

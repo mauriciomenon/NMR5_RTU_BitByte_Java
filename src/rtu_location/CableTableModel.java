@@ -13,6 +13,9 @@ import java.util.Map;
 class CableTableModel extends StaticTableModel {
 
     static final int CONDUCTORS = 9;
+    // Small right and down triangles (U+25B8, U+25BE); written as numbers to keep the source ASCII.
+    static final char CLOSED_MARK = (char) 0x25B8;
+    static final char OPEN_MARK = (char) 0x25BE;
     private static final int COLOR = 0;
     private static final int BW_COLOR = 1;
     private static final int PAIR = 2;
@@ -37,8 +40,8 @@ class CableTableModel extends StaticTableModel {
     public Object getValueAt(int rowIndex, int columnIndex) {
         Object[] row = rows.get(rowIndex);
         if (columnIndex == COLOR && isGroup(row)) {
-            // The group has no color of its own; the empty cell shows that the row opens.
-            return open.containsKey(row) ? "[-]" : "[+]";
+            // The group has no color of its own; its first cell is the expand mark, as in the Python app.
+            return (open.containsKey(row) ? OPEN_MARK : CLOSED_MARK) + " 9 condutores";
         }
         return row[columnIndex];
     }
@@ -75,7 +78,8 @@ class CableTableModel extends StaticTableModel {
         Object[][] result = new Object[CONDUCTORS][];
         for (int i = 0; i < CONDUCTORS; i++) {
             Object[] row = group.clone();
-            row[COLOR] = pattern.get(i)[COLOR];
+            // Indented under the group mark.
+            row[COLOR] = "   " + pattern.get(i)[COLOR];
             row[BW_COLOR] = pattern.get(i)[BW_COLOR];
             // The ninth conductor (Ciano) has no pair.
             row[PAIR] = i < CONDUCTORS - 1 ? String.valueOf(firstPair + i / 2) : "-";

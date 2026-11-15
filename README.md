@@ -12,7 +12,7 @@ Menus da janela principal:
   alternativo, endereco no canal, protocolo, tipo do canal, baud, IP e porta de cada UTR).
 - `Ajuda > Sobre`.
 
-Na tabela de cores de fios, as linhas de grupo Laranja e Violeta (marcadas `[+]`) abrem os 9 fios do grupo com um
+Na tabela de cores de fios, as linhas de grupo Laranja e Violeta (primeira celula com a seta e "9 condutores", cursor de mao) abrem os 9 fios do grupo com um
 clique, Enter ou Espaco, e fecham do mesmo jeito.
 
 Campos numericos aceitam espacos em volta (de qualquer tipo Unicode), sinal `+` ou `-` opcional e so digitos ASCII
