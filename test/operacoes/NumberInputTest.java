@@ -63,7 +63,7 @@ public class NumberInputTest {
         assertEquals(-4.5, NumberInput.parseDecimal("-4.5"));
         assertEquals(0.5, NumberInput.parseDecimal(".5"));
         assertEquals(5.0, NumberInput.parseDecimal("5,"));
-        for (String text : new String[] {"1.234,5", "1,2,3", "1..2", ".", ",", "1e3", "inf", "nan", "0x10", "1.5f", "1d"}) {
+        for (String text : new String[] {"1.234,5", "1,2,3", "1..2", ".", ",", "1e3", "inf", "nan", "1E3", "1e-3", "+inf", "NaN", "Infinity", "0x10", "1.5f", "1d"}) {
             assertNull(NumberInput.parseDecimal(text), text);
         }
         // Integer fields take no separator.
@@ -76,7 +76,9 @@ public class NumberInputTest {
         assertEquals(0xFFFF, NumberInput.parseHex(" 0XFFFF "));
         assertEquals(0x4ccc, NumberInput.parseHex("4ccc"));
         assertEquals(-1, NumberInput.parseHex("-0x1"));
-        for (String text : new String[] {"0x", "0x-1", "zz", "\uff21", "4c cc", "0x0x1", "ffffffffff"}) {
+        assertEquals(255, NumberInput.parseHex("+0xff"));
+        assertEquals(255, NumberInput.parseHex("+FF"));
+        for (String text : new String[] {"0x", "0x-1", "zz", "\uff21", "4c cc", "0x0x1", "0x0x10", "0x+ff", "ffffffffff"}) {
             assertNull(NumberInput.parseHex(text), text);
         }
     }

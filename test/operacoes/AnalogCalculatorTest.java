@@ -236,7 +236,8 @@ public class AnalogCalculatorTest {
     @Test
     void rawHex16InputRejectsOutOfRange() {
         for (String value : new String[] {
-                "-ffffff", "-1", "0x10000", "10000", "zz", "", repeat('f', 400), "-0x1", "0x-1", "-ffffffff", "-8000"}) {
+                "-ffffff", "-1", "0x10000", "10000", "zz", "", repeat('f', 400), "-0x1", "0x-1", "-ffffffff", "-8000",
+                "0x0x10", "0x+ff"}) {
             assertEquals(HEX16_MESSAGE, error(() -> text(value, Mode.RAW_HEX16)), value);
         }
     }
@@ -251,6 +252,12 @@ public class AnalogCalculatorTest {
         assertEquals(0, text("0000", Mode.RAW_HEX16).rawInt16);
         assertEquals(0, text("0x0000", Mode.RAW_HEX16).rawInt16);
         assertEquals(-32768, text("8000", Mode.RAW_HEX16).rawInt16);
+        assertEquals(255, text("+0xff", Mode.RAW_HEX16).rawInt16);
+        assertEquals(0.5, text(".5", Mode.MEASURED).measured);
+        assertEquals(5.0, text("5.", Mode.MEASURED).measured);
+        for (String exponent : new String[] {"1e3", "inf", "nan"}) {
+            assertEquals("Valor: valor numerico invalido.", error(() -> text(exponent, Mode.MEASURED)), exponent);
+        }
     }
 
     @Test
