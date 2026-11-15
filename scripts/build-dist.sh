@@ -60,10 +60,13 @@ bootstrap_tools "$repo" "$os" "$arch"
 
 # Clean intermediates only. dist/<os>/<arch> is replaced only after build, tests and packaging pass;
 # build/release/ holds collected release products and is never touched.
-rm -rf -- "$stage_rel" .gradle
-if [[ -d build ]]; then
-  find build -mindepth 1 -maxdepth 1 ! -name release -exec rm -rf -- {} +
-fi
+clean_intermediates() {
+  rm -rf -- "$stage_rel" .gradle
+  if [[ -d build ]]; then
+    find build -mindepth 1 -maxdepth 1 ! -name release -exec rm -rf -- {} +
+  fi
+}
+clean_intermediates
 
 # auto-detect off: the toolchain can only be the bootstrap JDK that runs Gradle, never another JDK of this machine.
 bash ./gradlew --no-daemon -Dorg.gradle.java.installations.auto-detect=false build "$gradle_task" "-PdistDir=${stage_rel}"
@@ -73,5 +76,8 @@ rm -rf -- "$dist"
 mkdir -p "$(dirname "$dist")"
 mv -- "$stage_rel" "$dist"
 rmdir dist/.stage 2>/dev/null || true
+# The products are in dist/ now: leave no intermediates in the tree (build/ stays only when it holds release/).
+clean_intermediates
+rmdir build 2>/dev/null || true
 echo "Products in ${dist}:"
 (cd "$dist" && du -h -- *)

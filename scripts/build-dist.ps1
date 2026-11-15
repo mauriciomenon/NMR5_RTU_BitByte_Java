@@ -36,14 +36,17 @@ if (Test-Path (Join-Path $repo '.git')) {
 $dist = Join-Path $repo "dist\w11\$Arch"
 $stageRel = "dist/.stage/w11-$Arch"
 $stage = Join-Path $repo $stageRel
-$stale = @($stage, (Join-Path $repo '.gradle'))
 $buildDir = Join-Path $repo 'build'
-if (Test-Path -LiteralPath $buildDir) {
-    $stale += Get-ChildItem -LiteralPath $buildDir -Force | Where-Object { $_.Name -ne 'release' } | ForEach-Object { $_.FullName }
+function Remove-Intermediates {
+    $stale = @($stage, (Join-Path $repo '.gradle'))
+    if (Test-Path -LiteralPath $buildDir) {
+        $stale += Get-ChildItem -LiteralPath $buildDir -Force | Where-Object { $_.Name -ne 'release' } | ForEach-Object { $_.FullName }
+    }
+    foreach ($path in $stale) {
+        if (Test-Path -LiteralPath $path) { Remove-Item -Recurse -Force -LiteralPath $path }
+    }
 }
-foreach ($path in $stale) {
-    if (Test-Path -LiteralPath $path) { Remove-Item -Recurse -Force -LiteralPath $path }
-}
+Remove-Intermediates
 
 Push-Location $repo
 try {
@@ -63,6 +66,11 @@ Move-Item -LiteralPath $stage -Destination $dist
 $stageParent = Join-Path $repo 'dist\.stage'
 if ((Test-Path -LiteralPath $stageParent) -and -not (Get-ChildItem -LiteralPath $stageParent -Force)) {
     Remove-Item -LiteralPath $stageParent
+}
+# The products are in dist\ now: leave no intermediates in the tree (build\ stays only when it holds release\).
+Remove-Intermediates
+if ((Test-Path -LiteralPath $buildDir) -and -not (Get-ChildItem -LiteralPath $buildDir -Force)) {
+    Remove-Item -LiteralPath $buildDir
 }
 $products = @(Get-ChildItem -LiteralPath $dist -File | Sort-Object Name)
 Write-Host "Products in ${dist}:"
