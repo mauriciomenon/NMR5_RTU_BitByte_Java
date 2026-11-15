@@ -28,8 +28,8 @@ public final class AppInfo {
         return String.join("\n",
                 DISPLAY_NAME,
                 "Versao " + version(),
-                "Conversao BitByte/PTNO (pontos digitais IEC-870-5 SDRM), localizacao das UTRs e codigo de cores"
-                        + " dos cabos do SCADA NMR5 (Itaipu).",
+                "Conversao BitByte/PTNO (pontos digitais IEC-870-5 SDRM), calculo analogico (Raw Counts BIAS/SCALE),"
+                        + " localizacao das UTRs e codigo de cores dos cabos do SCADA NMR5 (Itaipu).",
                 "Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ") + Swing",
                 "Autor: Mauricio Menon",
                 "Codigo: " + REPO_URL);

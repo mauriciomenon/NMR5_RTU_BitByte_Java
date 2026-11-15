@@ -4,6 +4,37 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 7.2.0 - 2026-11-15
+
+A janela principal nao mudou; as novidades abrem pelo menu ou dentro das tabelas. As mesmas regras valem nos apps
+Python e C++.
+
+### Adicionado
+- Menu `Ferramentas > Calculadora analogica`: janela nova com a calculadora de pontos analogicos (Raw Counts
+  BIAS/SCALE). Entrada em valor medido, mA, INT16 ou HEX16; mostra medido, mA, BIAS, SCALE, INT16 e HEX16, avisa
+  `FORA ESCALA` e mostra `--` no INT16/HEX16 quando a contagem nao cabe em 16 bits. Mesmos calculos, limites e
+  mensagens dos apps Python e C++ (testes portados).
+- Calculadora analogica: span de range, limite superior ou span de corrente com modulo ate 1e-12 e tratado como zero
+  e recusado (`Range superior deve ser diferente do inferior`, `Limite superior deve ser diferente de zero`,
+  `Limites de corrente invalidos`), como no app C++.
+- Menu `Tabelas > Canais e protocolos`: janela nova com a tabela "Canais e protocolos das UTRs" (66 linhas: UTR,
+  Logic, canal, canal alternativo, endereco no canal, protocolo, tipo do canal, baud, IP, porta) e a fonte abaixo
+  dela. Dados da base SCADA NMR5 de 2026-07-14 em `data/rtu_channel_rows.csv`, gerados por
+  `tools/gen_rtu_channel_table.py`.
+- Tabela de localizacao das UTRs: linhas SEMD1 (Logic 102, Link 68) e SEMD3 (Logic 105, Link 72), 66 linhas no
+  total; os campos de localizacao nao existem na base e aparecem como `-`.
+- Tabela de cores de fios: as linhas de grupo Laranja e Violeta (pares 17-20 ... 37-40), marcadas `[+]`, abrem os 9
+  fios do grupo logo abaixo com um clique, Enter ou Espaco, e fecham do mesmo jeito. As 54 linhas seguem o
+  documento 6006-DC-7199-E R1 (mesmas cores do grupo Rosa, pares e fios do grupo) e sao geradas a partir da linha
+  do grupo.
+
+### Alterado
+- Campos numericos (PTNO, BitByte e os da calculadora): aceitam espacos em volta de qualquer tipo Unicode (tab,
+  U+00A0, U+2007, U+202F, U+3000), sinal `+` ou `-` opcional e so digitos ASCII `0-9`. Digitos de outros alfabetos
+  (largura total, arabico-indico, devanagari), que antes eram aceitos em PTNO e BitByte, agora dao a mensagem de
+  campo invalido; espacos no meio, `_`, letras e sinal duplo continuam recusados.
+- Tela Sobre cita o calculo analogico.
+
 ## 7.1.0 - 2026-11-14
 
 Nota de atualizacao: o app passa a se chamar `NMR5 RTU BitByte (Java)` e todo binario, pacote e arquivo de release

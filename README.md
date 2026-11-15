@@ -5,9 +5,22 @@
 
 NMR5 RTU BitByte (Java) e a versao em Java (Swing) da ferramenta desktop para engenheiros de automacao e controle que trabalham com sistemas SCADA (IEC-870-5). Converte valores entre os formatos "BitByte" e "PTNO" e oferece tabelas de consulta rapida (UTRs e codigos de cores de cabos).
 
+Menus da janela principal:
+- `Ferramentas > Calculadora analogica`: abre em janela propria a calculadora de pontos analogicos (Raw Counts
+  BIAS/SCALE): valor medido, mA, INT16 ou HEX16 de entrada; mostra medido, mA, BIAS, SCALE, INT16 e HEX16.
+- `Tabelas > Canais e protocolos`: abre em janela propria a tabela "Canais e protocolos das UTRs" (canal, canal
+  alternativo, endereco no canal, protocolo, tipo do canal, baud, IP e porta de cada UTR).
+- `Ajuda > Sobre`.
+
+Na tabela de cores de fios, as linhas de grupo Laranja e Violeta (marcadas `[+]`) abrem os 9 fios do grupo com um
+clique, Enter ou Espaco, e fecham do mesmo jeito.
+
+Campos numericos aceitam espacos em volta (de qualquer tipo Unicode), sinal `+` ou `-` opcional e so digitos ASCII
+`0-9` (na calculadora, tambem `.` ou `,` decimal, e digitos hexadecimais no modo HEX16).
+
 ---
 
-Versao atual: 7.1.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 7.2.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 
 Nome de exibicao: `NMR5 RTU BitByte (Java)` (titulo da janela, tela Ajuda > Sobre, menu Iniciar, instalador, `.desktop`).
 Slug: `nmr5-rtu-bitbyte-java` (arquivos de release, executavel, pacote `.deb`, comando no Linux). As outras duas
@@ -159,7 +172,8 @@ A pasta `runtimes/` traz os instaladores oficiais do Java (Eclipse Temurin JRE 2
 | Tabela | Fonte | Verificacao |
 |---|---|---|
 | Cores de fios (cabos de UTR) | Documento Itaipu `6006-DC-7199-E R1`, "Tabla de correspondencia para diagramas de interconexiones - cables para TADMIC y SCADA", copia em `docs/6006-DC-7199-E_R1.pdf` | `CableTableSourceTest` fixa as linhas agrupadas do documento; em 2026-11-13 o fio do grupo II Laranja foi corrigido de 61-99 para 61-69 |
-| Localizacao das UTRs | Configuracao do SCADA NMR5 (UTRs e seus canais/enlaces de comunicacao); nao ha documento publicado | Logic = `RTUNUM` e Link = `PHYADD` conferidos com a base NMR5 de 2026-07-14 nas UTRs IEC 60870-5-101; UTR506 e UTR506-1 usam IEC 60870-5-104 e mantem o Link historico, com observacao abaixo da tabela |
+| Localizacao das UTRs | Configuracao do SCADA NMR5 (UTRs e seus canais/enlaces de comunicacao); nao ha documento publicado | Logic = `RTUNUM` e Link = `PHYADD` conferidos com a base NMR5 de 2026-07-14 nas UTRs IEC 60870-5-101; UTR506 e UTR506-1 usam IEC 60870-5-104 e mantem o Link historico, com observacao abaixo da tabela. SEMD1 e SEMD3 (66 linhas no total) so tem Logic e Link: os campos de localizacao nao existem na base e aparecem como `-` |
+| Canais e protocolos das UTRs | Base SCADA NMR5 de 2026-07-14 (`docs/nmr5_db4_2026-07-14`: `RANGER_SORTU` + `RANGER_SOPCP`), gerada em `data/rtu_channel_rows.csv` por `uv run --no-project python tools/gen_rtu_channel_table.py data/rtu_channel_rows.csv` e copiada em `TableData.RTU_CHANNEL_DATA` | `RtuChannelTableTest` compara as 66 linhas do app com o CSV e fixa UTR501, UTR506, UTR506-1 e SEMD3 |
 
 Ao alterar uma tabela, cite a fonte aqui e atualize o teste correspondente.
 
@@ -167,12 +181,16 @@ Ao alterar uma tabela, cite a fonte aqui e atualize o teste correspondente.
 
 ```
 NMR5_RTU_BitByte_Java/
-|-- src/                          # 12 arquivos .java (~1.040 LOC)
+|-- src/                          # 17 arquivos .java
 |   |-- bitbyte/MyJFrame.java      # UI principal (Swing)
+|   |-- bitbyte/AnalogCalculatorPanel.java  # Janela da calculadora analogica
 |   |-- bitbyte/AppInfo.java       # Nome de exibicao, slug, versao e texto do Sobre
 |   |-- operacoes/Calculos.java    # Logica de conversao
-|   |-- rtu_location/              # Tabelas RTU e cores de cabos
+|   |-- operacoes/AnalogCalculator.java  # Calculo analogico (Raw Counts BIAS/SCALE)
+|   |-- operacoes/NumberInput.java # Gramatica dos campos numericos
+|   |-- rtu_location/              # Tabelas RTU, canais/protocolos e cores de cabos
 |   `-- utils/                     # Listeners e utilitarios
+|-- data/rtu_channel_rows.csv      # Canais e protocolos das UTRs (saida de tools/gen_rtu_channel_table.py)
 |-- test/                         # Testes (JUnit)
 |-- scripts/                       # Scripts de build e empacotamento (jlink, jpackage, atalhos)
 |-- tools/versions.env             # Manifesto: versoes, URLs e SHA-256 das ferramentas do build
@@ -276,7 +294,8 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.0.3 | Gradle Wrapper | 25 | Executaveis de arquivo unico, runtime minimo (jlink), atalhos de build por SO/arch |
 | v7.0.4 | Gradle Wrapper | 25 | Correcoes de ordenacao e mensagens, CI de release corrigido, deb com runtime minimo |
 | v7.0.5 | Gradle Wrapper | 25 | Tabela de cabos corrigida (6006-DC-7199-E R1), build reproduzivel com JDK baixado e conferido |
-| **v7.1.0** | **Gradle Wrapper** | **25** | **Renomeado para NMR5 RTU BitByte (Java) / `nmr5-rtu-bitbyte-java`, tela Sobre, `.run` com manifesto** |
+| v7.1.0 | Gradle Wrapper | 25 | Renomeado para NMR5 RTU BitByte (Java) / `nmr5-rtu-bitbyte-java`, tela Sobre, `.run` com manifesto |
+| **v7.2.0** | **Gradle Wrapper** | **25** | **Calculadora analogica, tabela de canais e protocolos, SEMD1/SEMD3, grupos de cabos que abrem, gramatica unica dos campos numericos** |
 
 ---
 
