@@ -5,6 +5,15 @@
 # MAIN_JAR, ARCH, ICON, DEST and WORK.
 set -Eeuo pipefail
 
+# Also reached by ./gradlew packageDebianDist without the shortcut: refuse the Windows checkout under WSL
+# (DrvFs shows every file as 777, which ends up in the zip/.run and makes dpkg-deb fail).
+case "$(stat -f -c %T "$(dirname "${BASH_SOURCE[0]}")")" in
+  v9fs | 9p | drvfs)
+    echo "This checkout is on a Windows drive. Build from a clone on the Linux disk." >&2
+    exit 2
+    ;;
+esac
+
 for name in JAVA_HOME APP_NAME VERSION MAIN_CLASS JAR_DIR MAIN_JAR ARCH ICON DEST WORK; do
   if [[ -z "${!name:-}" ]]; then
     echo "Missing ${name}. Run through Gradle: ./gradlew packageDebianDist" >&2

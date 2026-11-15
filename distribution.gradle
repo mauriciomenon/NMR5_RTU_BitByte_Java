@@ -103,7 +103,10 @@ tasks.register('packageDeb', Exec) {
 // -- Distributables for the root build shortcuts (build_<os>_<arch>): dist/<os>/<arch>/ --
 // dist/ is outside build/ so products survive a clean; these tasks always rerun when requested.
 def configureDistTask = { task, String descriptionText, String os, String nativeOs, String iconFile, File script ->
-    def destinationDir = providers.provider { layout.projectDirectory.dir("dist/${os}/${hostArch}") }
+    // -PdistDir=<path> lets the root shortcuts build into a stage folder and replace dist/<os>/<arch> only on success.
+    def destinationDir = providers.gradleProperty('distDir')
+        .map { layout.projectDirectory.dir(it) }
+        .orElse(providers.provider { layout.projectDirectory.dir("dist/${os}/${hostArch}") })
     configureNativePackageTask(task, descriptionText, destinationDir, iconFile, script)
     task.outputs.upToDateWhen { false }
     task.doFirst {

@@ -98,7 +98,11 @@ Requisitos a partir de um clone limpo (nenhum JDK ou Gradle instalado no sistema
 - macOS: nada a instalar (o JDK vai para `.tools/`; `ditto` e `hdiutil` sao do sistema). Roda no bash 3.2 do sistema.
 - Apagar `.tools/` so forca um novo download; o atalho nunca apaga essa pasta.
 - Debian via WSL (a partir do Windows): `wsl -d Debian -- bash -lc 'cd ~/BiByte_java && ./build_debian_amd64.sh'`
-  (clonar dentro do WSL; em `/mnt/c` funciona, mas e mais lento).
+  (clonar no disco do Linux; na pasta do Windows, `/mnt/c/...` ou por link, o atalho e o `packageDebianDist` recusam
+  com codigo 2: misturaria `.tools`, `.gradle`, `build` e `dist` com o build Windows e o `dpkg-deb` rejeita as
+  permissoes 777 do disco do Windows).
+- O atalho recusa arvore com alteracoes nao commitadas (codigo 2) e imprime o commit usado. Os produtos sao gerados em
+  `dist/.stage/` e so substituem `dist/<os>/<arch>/` depois de build, testes e pacotes concluidos.
 
 Comandos Gradle do dia a dia:
 

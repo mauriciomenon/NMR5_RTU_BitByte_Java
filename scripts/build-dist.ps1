@@ -19,9 +19,24 @@ $repo = Split-Path -Parent $PSScriptRoot
 & (Join-Path $PSScriptRoot 'bootstrap-tools.ps1') -Repo $repo -Arch $Arch
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# Clean intermediates only. build\release\ holds collected release products and is never touched.
+# Release products come only from committed sources, so the printed commit names exactly what was packaged.
+if (Test-Path (Join-Path $repo '.git')) {
+    $dirty = & git -C $repo status --porcelain --untracked-files=no
+    if ($LASTEXITCODE -ne 0) { throw "git status failed ($LASTEXITCODE)" }
+    if ($dirty) {
+        [Console]::Error.WriteLine('Uncommitted changes; commit or stash them before building release products:')
+        $dirty | ForEach-Object { [Console]::Error.WriteLine($_) }
+        exit 2
+    }
+    Write-Host "Source: $(& git -C $repo describe --tags --always) ($(& git -C $repo rev-parse HEAD))"
+}
+
+# Clean intermediates only. dist\w11\<arch> is replaced only after build, tests and packaging pass;
+# build\release\ holds collected release products and is never touched.
 $dist = Join-Path $repo "dist\w11\$Arch"
-$stale = @($dist, (Join-Path $repo '.gradle'))
+$stageRel = "dist/.stage/w11-$Arch"
+$stage = Join-Path $repo $stageRel
+$stale = @($stage, (Join-Path $repo '.gradle'))
 $buildDir = Join-Path $repo 'build'
 if (Test-Path -LiteralPath $buildDir) {
     $stale += Get-ChildItem -LiteralPath $buildDir -Force | Where-Object { $_.Name -ne 'release' } | ForEach-Object { $_.FullName }
@@ -33,14 +48,23 @@ foreach ($path in $stale) {
 Push-Location $repo
 try {
     # auto-detect off: the toolchain can only be the bootstrap JDK that runs Gradle, never another JDK of this machine.
-    & (Join-Path $repo 'gradlew.bat') --no-daemon '-Dorg.gradle.java.installations.auto-detect=false' build packageWinDist
+    & (Join-Path $repo 'gradlew.bat') --no-daemon '-Dorg.gradle.java.installations.auto-detect=false' build packageWinDist "-PdistDir=$stageRel"
     if ($LASTEXITCODE -ne 0) { throw "Gradle build failed with exit code $LASTEXITCODE" }
 } finally {
     Pop-Location
 }
 
+if (-not (Test-Path -LiteralPath $stage) -or @(Get-ChildItem -LiteralPath $stage -File).Count -eq 0) {
+    throw "No products found in $stage"
+}
+if (Test-Path -LiteralPath $dist) { Remove-Item -Recurse -Force -LiteralPath $dist }
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dist) | Out-Null
+Move-Item -LiteralPath $stage -Destination $dist
+$stageParent = Join-Path $repo 'dist\.stage'
+if ((Test-Path -LiteralPath $stageParent) -and -not (Get-ChildItem -LiteralPath $stageParent -Force)) {
+    Remove-Item -LiteralPath $stageParent
+}
 $products = @(Get-ChildItem -LiteralPath $dist -File | Sort-Object Name)
-if ($products.Count -eq 0) { throw "No products found in $dist" }
 Write-Host "Products in ${dist}:"
 foreach ($product in $products) {
     Write-Host ('  {0,10:N2} MB  {1}' -f ($product.Length / 1MB), $product.Name)
