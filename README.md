@@ -3,88 +3,165 @@
 [![Latest Release](https://img.shields.io/github/v/release/mauriciomenon/NMR5_RTU_BitByte_Java?display_name=release)](https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest)
 ![Builds](https://img.shields.io/badge/builds-local%20%2B%20on-demand-blue)
 
-NMR5 RTU BitByte (Java) e a versao em Java (Swing) da ferramenta desktop para engenheiros de automacao e controle que trabalham com sistemas SCADA (IEC-870-5). Converte valores entre os formatos "BitByte" e "PTNO" e oferece tabelas de consulta rapida (UTRs e codigos de cores de cabos).
+Ferramenta de mesa (Java/Swing) para quem trabalha com o SCADA NMR5 (IEC 60870-5-101/104): converte o endereco de
+pontos digitais entre os formatos BitByte e PTNO, calcula pontos analogicos (Raw Counts BIAS/SCALE) e mostra tabelas
+de consulta das UTRs (localizacao, canais e protocolos) e do codigo de cores dos cabos. A mesma ferramenta existe em
+Python e em C++ (`nmr5-rtu-bitbyte-python`, `nmr5-rtu-bitbyte-cpp`), com as mesmas funcoes; as tres podem ficar
+instaladas juntas.
 
-Menus da janela principal:
-- `Ferramentas > Calculadora analogica`: abre em janela propria a calculadora de pontos analogicos (Raw Counts
-  BIAS/SCALE): valor medido, mA, INT16 ou HEX16 de entrada; mostra medido, mA, BIAS, SCALE, INT16 e HEX16.
-- `Ferramentas > Limpar filtros/calculos`: limpa o conversor, a pesquisa das tabelas abertas e volta a
-  calculadora aberta aos valores iniciais.
-- `Tabelas > Canais e protocolos`: abre em janela propria a tabela "Canais e protocolos das UTRs" (canal, canal
-  alternativo, endereco no canal, protocolo, tipo do canal, baud, IP e porta de cada UTR). `Tabelas > Localizacao
-  das UTRs` e `Tabelas > Cores dos cabos` abrem as mesmas tabelas dos botoes.
-- `Configuracoes > Tema`: Gruvbox (padrao), Escuro, Claro, Cinza, Azul, Dracula (mesmos nomes e cores dos apps
-  Python e C++). O tema escolhido fica gravado (Java Preferences do usuario) e volta na proxima execucao.
-- `Ajuda > Sobre`: nome, versao, numero e data do build (`build dev` fora do build oficial), funcao, runtime,
-  autor e codigo.
+Versao atual: 7.4.1 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Historico: [CHANGELOG.md](CHANGELOG.md).
 
-Conversor: resultado valido na faixa SOSTAT (PTNO 0-2047), 2WAY sem timestamp (BitByte 0-2047) ou PseudoPoint
-(BitByte 7000-8192, PTNO 0) mostra o aviso na linha de status, abaixo dos paineis (mesmo texto do app C++).
+## Como baixar e qual arquivo escolher
 
-Na tabela de cores de fios, as linhas de grupo Laranja e Violeta (seta em cima do numero, na celula Par: `▸ 37-40` fechado, `▾ 37-40` aberto; cursor de mao) abrem os 9 fios do grupo com um
-clique, Enter ou Espaco, e fecham do mesmo jeito. A pesquisa acha um grupo fechado pelo texto de um condutor
-(ex.: `Ciano` ou o fio `55`).
+Pagina de download: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest (secao "Assets").
+`SHA256SUMS.txt` traz o SHA-256 de cada arquivo. So o JAR precisa de Java instalado; os outros levam o Java junto.
 
-Em todas as tabelas (localizacao das UTRs, cores de fios, canais e protocolos):
-- Campo `Pesquisar` acima da tabela: filtra as linhas pelo texto digitado, em todas as colunas, sem diferenciar
+| Para quem | Arquivo | Como usar |
+|-----------|---------|-----------|
+| Windows 11 x64, sem instalar (recomendado) | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` (~33 MB) | Duplo clique. Nao pede administrador. Na primeira vez extrai o app (~50 MB) para `%LOCALAPPDATA%\NMR5_RTU_cache` e demora alguns segundos; depois abre direto |
+| Windows 11 x64, se o "minimo" nao abrir | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-completo.exe` (~46 MB) | Igual, com o Java completo (~120 MB no cache) |
+| Windows 11 x64, pasta portatil | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.zip` (ou `-runtime-completo.zip`) | Extrair em qualquer pasta (pode ter espaco e acento) e abrir `nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe`. Nao pede administrador |
+| Windows 11 x64, instalado | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` (~30 MB) | Pede administrador. Instala em `C:\Program Files\NMR5 RTU BitByte (Java)`, cria o atalho no menu Iniciar e a entrada em Configuracoes > Apps (desinstalar por la). Instalar uma versao nova por cima atualiza a anterior; remove sozinho o "BitByte" 7.0.x |
+| Debian 13 amd64, sem instalar | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` (~37 MB) | `chmod +x` no arquivo e executar. Extrai para `~/.cache/nmr5_rtu` na primeira vez |
+| Debian 13 amd64, pacote | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb` (~33 MB) | `sudo apt install ./nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb`; abrir pelo menu "NMR5 RTU BitByte (Java)" ou pelo comando `nmr5-rtu-bitbyte-java`. Substitui os pacotes antigos `bibyte` e `bitbyte` |
+| Debian 13 amd64, pasta | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.zip` (~37 MB) | Extrair e executar `nmr5-rtu-bitbyte-java/bin/nmr5-rtu-bitbyte-java` |
+| Qualquer sistema com Java 25+ | `nmr5-rtu-bitbyte-java-<versao>.jar` (~75 KB) | `java -jar nmr5-rtu-bitbyte-java-<versao>.jar` (Java: ver [Runtimes](#runtimes)) |
+
+- Os releases trazem Windows 11 x64, Debian 13 amd64 e o JAR. Windows arm64, Debian arm64 e macOS tem atalho de
+  build (ver "Build rapido"), mas so entram no release quando gerados num host daquele sistema.
+- Os `.exe` nao tem assinatura de codigo: o SmartScreen pode mostrar "O Windows protegeu o computador"; clicar em
+  "Mais informacoes" e depois em "Executar assim mesmo".
+- "runtime minimo" = Java reduzido com `jlink` aos modulos que o app usa; "runtime completo" = runtime padrao do
+  `jpackage`. O instalador e os pacotes Debian usam o minimo.
+
+Requisitos: Windows 11 x64 (sem Java, sem administrador, exceto o instalador) ou Debian 13 amd64 com area de
+trabalho grafica. Para o JAR, Java 25 ou mais novo. Tela de 1366x768 ou maior.
+
+## Como usar
+
+### Janela principal: conversor BitByte <-> PTNO
+
+Digitar o numero no campo `BitByte` e clicar `Calcular PTNO`, ou no campo `PTNO` e clicar `Calcular BitByte` (Enter
+no campo nao calcula; use o botao). `Limpar` apaga os quatro campos. O resultado aparece no campo ao lado (pode ser
+selecionado e copiado) e os avisos na linha de status, abaixo dos paineis.
+
+| PTNO | BitByte | Tipo / aviso |
+|------|---------|--------------|
+| 0-2047 | 0-2047 (o mesmo numero) | SOSTAT; aviso `SOSTAT` |
+| 10000-11023 | 0-2046, so pares | 2WAY sem timestamp; aviso `2WAY sem timestamp` |
+| 15000-16023 | 2048-4094, so pares | 2WAY com timestamp |
+| 25000-25063 | 4608-4727: blocos de 8 enderecos a cada 16 (4608-4615, 4624-4631, ...) | 4WAY com timestamp |
+| 36000-36063 | 5632-5751: blocos de 8 a cada 16 | Latch com timestamp |
+| 36088-36095 | 5808-5815 | Latch com timestamp (bloco parcial) |
+| 0 | 7000-8192 | PseudoPoint; aviso `PseudoPoint retorna PTNO 0` |
+
+- Fora dessas faixas (inclusive BitByte impar nas faixas 2WAY e as posicoes 8-15 de cada bloco de 16) aparece
+  `Valor fora das faixas conhecidas ou endereco invalido.`; texto que nao e um numero inteiro, `Por favor, preencha o
+  campo ... com um numero valido.`
+- Campos numericos aceitam espacos em volta (de qualquer tipo Unicode), sinal `+` ou `-` opcional e so digitos ASCII
+  `0-9` (na calculadora, tambem `.` ou `,` decimal, e digitos hexadecimais no modo HEX16).
+
+### Ferramentas > Calculadora analogica
+
+Abre em janela propria. Campos: `Limite inferior (mA)` e `Limite superior (mA)` do sinal, `Range inf` e `Range sup`
+(faixa em unidade de engenharia), `Entrada` (o que vai em `Valor`: `Medido`, `mA`, `INT16` ou `HEX16`) e `Valor`.
+`Calcular` (ou Enter no campo `Valor`) mostra `Medido`, `mA`, `BIAS`, `SCALE`, `INT16` e `HEX16` (campos que podem ser
+selecionados e copiados, 6 algarismos significativos). Os botoes `0-20 mA` e `4-20 mA` preenchem valores tipicos.
+
+- Formulas: `INT16 = mA / Limite superior x 32767` (truncado), `SCALE = Limite superior x (Range sup - Range inf) /
+  (Limite superior - Limite inferior)`, `BIAS = Range sup - SCALE`, `Medido = BIAS + SCALE x INT16 / 32767`.
+- Linha de status: corrente, % do range e % do raw. `FORA ESCALA` na frente quando a corrente sai dos limites ou o
+  INT16 sai de 0-32767 (INT16 e HEX16 mostram `--` quando nao cabem em 16 bits). Entrada invalida mostra o motivo
+  (ex.: `INT16 deve ser um inteiro entre -32768 e 32767.`).
+
+### Ferramentas > Limpar filtros/calculos
+
+Limpa o conversor, apaga a pesquisa das tabelas abertas e volta a calculadora aberta aos valores iniciais.
+
+### Tabelas
+
+`Tabelas > Localizacao das UTRs` e `Tabelas > Cores dos cabos` (tambem pelos dois botoes da janela principal) e
+`Tabelas > Canais e protocolos` (canal, canal alternativo, endereco no canal, protocolo, tipo do canal, baud, IP e
+porta de cada UTR) abrem cada tabela em janela propria. Em todas:
+
+- Ordenar: clique no cabecalho da coluna (numeros em ordem numerica, `127,6` inclusive).
+- `Pesquisar`, acima da tabela: filtra as linhas pelo texto digitado, em todas as colunas, sem diferenciar
   maiusculas de minusculas nem acentos. Campo vazio mostra tudo.
-- Clique direito (ou tecla de menu / Shift+F10) na tabela: `Copiar valor` (a celula), `Copiar linha` (valores
-  separados por TAB, cola em colunas no Excel) e `Copiar linha com cabecalho`. Com varias linhas selecionadas,
-  copia todas. TAB ou quebra de linha dentro de um valor vira espaco.
-- Menu `Editar` de cada janela de tabela com os mesmos itens e `Selecionar tudo` (Ctrl+A).
-- Ctrl+C: copia a celula quando ha uma linha selecionada; com varias linhas selecionadas, copia as linhas.
-  Ctrl+Shift+C copia as linhas. Duplo clique copia o valor da celula.
-- Na tabela de cores copia-se o dado, sem enfeite: a linha de grupo sai sem `9 condutores` e sem a seta (ex.:
-  `17-20`), e a linha de um fio sai sem o recuo.
-- Nenhuma coluna e cortada: cada coluna tem a largura do conteudo e do cabecalho (com a seta de ordenacao); janela
-  estreita rola para o lado.
-- Dados externos (opcional, como no app C++): `data/rtu_rows.csv`, `data/cable_rows.csv` e
-  `data/rtu_channel_rows.csv` ao lado do executavel (ou em `../data`, `../share/nmr5-rtu/data`, ou `data/` da pasta
-  atual) substituem as linhas embutidas; arquivo com cabecalho ou linha invalida e ignorado (vale o embutido).
+- Copiar: clique direito (ou tecla de menu / Shift+F10) na tabela, ou o menu `Editar` da janela: `Copiar valor` (a
+  celula), `Copiar linha` (valores separados por TAB: cola em colunas no Excel), `Copiar linha com cabecalho` e
+  `Selecionar tudo` (Ctrl+A). Ctrl+C copia a celula com uma linha selecionada e as linhas com varias; Ctrl+Shift+C
+  copia as linhas; duplo clique copia o valor da celula. TAB ou quebra de linha dentro de um valor vira espaco.
+- Nenhuma coluna e cortada: cada coluna tem a largura do conteudo e do cabecalho; janela estreita rola para o lado. A
+  janela nunca abre maior que a area util da tela (a tabela de UTRs rola em telas baixas).
+- Cores de fios (documento Itaipu 6006-DC-7199-E R1): as linhas de grupo Laranja e Violeta (seta na celula `Par`,
+  `> 37-40` fechado e `v 37-40` aberto na tela; cursor de mao) abrem e fecham os 9 fios do grupo com um clique, Enter
+  ou Espaco. A pesquisa acha um grupo fechado pelo texto de um condutor (ex.: `Ciano` ou o fio `55`). A copia leva
+  o dado sem enfeite: a linha de grupo sai sem `9 condutores` e sem a seta (ex.: `17-20`), a linha de um fio sem o
+  recuo.
+- A tabela de UTRs traz abaixo a observacao sobre UTR506 e UTR506-1 (IEC 60870-5-104); a de canais, a fonte dos dados.
 
-Campos numericos aceitam espacos em volta (de qualquer tipo Unicode), sinal `+` ou `-` opcional e so digitos ASCII
-`0-9` (na calculadora, tambem `.` ou `,` decimal, e digitos hexadecimais no modo HEX16).
+### Dados externos (CSV, opcional)
+
+Arquivos `data/rtu_rows.csv` (UTRs), `data/cable_rows.csv` (cores) e `data/rtu_channel_rows.csv` (canais), com os
+mesmos nomes e cabecalhos do app C++, substituem as linhas embutidas da tabela correspondente. Onde o app procura, na
+ordem: `data\` na pasta do executavel, `..\data`, `..\share\nmr5-rtu\data` e `data\` da pasta atual. Na pratica:
+
+- zip do Windows: `nmr5-rtu-bitbyte-java\data\`; instalado: `C:\Program Files\NMR5 RTU BitByte (Java)\data\` (criar
+  essa pasta pede administrador); zip do Debian: `nmr5-rtu-bitbyte-java/data/`; `.deb`: `/opt/nmr5-rtu-bitbyte-java/data/`.
+- Exe unico e `.run` nao leem esses arquivos (o app roda da pasta de cache): para usar CSV, use o zip ou o instalador.
+- Cabecalhos exatos (primeira linha): `utr,som,logic,link,localizacao,unidade,cota,eixo` /
+  `cor,pb,par,fio,anilha,corAnilha` / `utr,logic,canal,canal_alternativo,endereco,protocolo,tipo_canal,baud,ip,porta`.
+- UTF-8 (com ou sem BOM, como o Excel grava em "CSV UTF-8"), separador virgula, aspas em valor com virgula (ex.:
+  `"127,6"`). Em `cable_rows.csv`, as 9 primeiras linhas sao o padrao de cores usado para abrir os grupos.
+- Arquivo com cabecalho errado, linha com numero de campos diferente ou sem linhas e ignorado sem aviso na tela: a
+  tabela mostra os dados embutidos.
+
+### Configuracoes > Tema
+
+Gruvbox (padrao), Escuro, Claro, Cinza, Azul e Dracula, os mesmos nomes e cores dos apps Python e C++. Vale para todas
+as janelas abertas. O tema escolhido fica gravado nas preferencias Java do usuario e volta na proxima execucao: no
+Windows, chave `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\nmr5-rtu-bitbyte-java` do registro; no Linux,
+`~/.java/.userPrefs/nmr5-rtu-bitbyte-java/`. E a unica coisa que o app grava; desinstalar nao apaga essa chave.
+
+### Ajuda > Sobre
+
+Nome, versao, numero e data (UTC) do build (`build dev` fora do build oficial), funcao, versao do Java, autor e
+endereco do codigo.
+
+## Versoes testadas
+
+- Windows 11 Pro x64 (build 26300), tela 1920x1200 a 100%, usuario sem administrador, 2026-11-15:
+  - exe unico (minimo e completo) e zip abertos de uma pasta com espaco e acento; conversor, calculadora, as tres
+    tabelas (pesquisa, ordenacao, abrir grupos, copia), Configuracoes > Tema nos 6 temas e Sobre exercitados no
+    executavel de release, com capturas;
+  - instalador 7.4.0 (com administrador): instalado por cima do 7.3.0 (atualiza no lugar; Apps mostra 7.4.0), o app
+    abre da pasta instalada e a desinstalacao remove pasta, atalho e entrada do registro.
+- Java embutido: Eclipse Temurin 25.0.5+8. JAR: Temurin 25.0.5+8.
+- Debian 13 amd64 (WSL): build oficial e testes automaticos; as telas nao foram exercitadas no Linux nesta rodada.
+
+## Limitacoes conhecidas
+
+- Exe unico e `.run`: nao leem o CSV externo (ver acima).
+- Exe unico: as pastas de cache das versoes ate 7.3.0 em `%LOCALAPPDATA%\NMR5_RTU_cache` (nome
+  `nmr5-rtu-bitbyte-java-7.x.x-...`) nao sao apagadas sozinhas; podem ser apagadas a mao com o app fechado.
+- Instalador: pede administrador; sem esse direito, use o exe unico ou o zip. A 7.4.1 usa o mesmo script de
+  instalador da 7.4.0, testado acima; o teste de atualizacao nao foi repetido com o instalador 7.4.1.
+- Calculadora: o INT16 calculado e truncado (como nos apps Python e C++). Por isso o INT16 do limite inferior (ex.:
+  6553 para 4 mA em 4-20 mA), digitado de volta como entrada INT16, da 3,99976 mA e aparece `FORA ESCALA`.
+- Conversor: Enter nos campos nao calcula (so os botoes); numero com mais de 10 digitos aparece como "numero invalido".
+- Copia: `Copiar valor` e `Copiar linha` levam o texto como esta na celula; na tabela de UTRs a cota leva os espacos
+  de alinhamento (ex.: ` 108 `), e `Copiar linha com cabecalho` leva os espacos dos nomes das colunas.
+- Os `.exe` nao tem assinatura de codigo (SmartScreen, ver acima).
 
 ---
 
-Versao atual: 7.4.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+## Para quem mantem o codigo
 
 Nome de exibicao: `NMR5 RTU BitByte (Java)` (titulo da janela, tela Ajuda > Sobre, menu Iniciar, instalador, `.desktop`).
-Slug: `nmr5-rtu-bitbyte-java` (arquivos de release, executavel, pacote `.deb`, comando no Linux). As outras duas
-implementacoes da mesma ferramenta sao `nmr5-rtu-bitbyte-python` e `nmr5-rtu-bitbyte-cpp`; as tres podem ficar
-instaladas juntas. Historico: [CHANGELOG.md](CHANGELOG.md).
+Slug: `nmr5-rtu-bitbyte-java` (arquivos de release, executavel, pacote `.deb`, comando no Linux).
+Build, produtos e limpeza em resumo: [README-BUILD.txt](README-BUILD.txt).
 
-Atualizacao a partir da 7.0.x: o instalador do Windows desinstala sozinho o "BitByte" antigo e o `.deb`
-`nmr5-rtu-bitbyte-java` remove os pacotes `bibyte` e `bitbyte`. O app nao grava configuracao nem dados do usuario.
-
-## Downloads prontos
-
-Baixar em https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest. Nenhum dos executaveis abaixo precisa de Java instalado.
-
-| Sistema | Arquivo | Como usar | Runtime necessario |
-|---------|---------|-----------|--------------------|
-| Windows 11 x64 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` (~33 MB) | Duplo clique. Arquivo unico, sem instalar | Nenhum (Java minimo embutido) |
-| Windows 11 x64 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-completo.exe` (~46 MB) | Duplo clique. Use se o "minimo" falhar | Nenhum (Java completo embutido) |
-| Windows 11 x64 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Extrair e abrir `nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe` | Nenhum |
-| Windows 11 x64 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` (~30 MB) | Instalador (pede administrador): `Arquivos de Programas\NMR5 RTU BitByte (Java)`, atalho no menu Iniciar, desinstalador | Nenhum (Java minimo embutido) |
-| Windows 11 arm64 | Os mesmos cinco arquivos com `-w11-arm64-` | Idem | Nenhum |
-| Debian 13 arm64 | Os mesmos tres arquivos com `-debian-arm64` | Idem as linhas Debian abaixo | Nenhum |
-| macOS arm64 (Apple Silicon) / amd64 (Intel) | `nmr5-rtu-bitbyte-java-<versao>-macos-<arch>.dmg` ou `.zip` | Abrir o `.dmg` e arrastar `nmr5-rtu-bitbyte-java.app` para Aplicativos (ou extrair o `.zip`). Sem assinatura Developer ID nem notarizacao: na primeira vez, botao direito > Abrir, ou `xattr -dr com.apple.quarantine nmr5-rtu-bitbyte-java.app` | Nenhum (Java minimo embutido) |
-| Debian 13 amd64 | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` (~35 MB) | `chmod +x` e executar. Arquivo unico | Nenhum (Java minimo embutido) |
-| Debian 13 amd64 | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb` (~32 MB) | `sudo apt install ./nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb`, abrir pelo menu "NMR5 RTU BitByte (Java)" ou pelo comando `nmr5-rtu-bitbyte-java`; substitui os pacotes antigos `bibyte` e `bitbyte` | Nenhum (dependencias via apt) |
-| Debian 13 amd64 | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.zip` (~35 MB) | Extrair e executar `nmr5-rtu-bitbyte-java/bin/nmr5-rtu-bitbyte-java` | Nenhum |
-| Qualquer SO | `nmr5-rtu-bitbyte-java-<versao>.jar` (~26 KB) | Variante "thin": `java -jar nmr5-rtu-bitbyte-java-<versao>.jar` | Java 25+ (ver [Runtimes](#runtimes)) |
-
-Notas:
-- Variante NORMAL = `runtime-minimo` (`.exe` no Windows, `.run` no Debian): leva o Java junto, e so executar.
-  Variante THIN = o JAR: precisa de um Java 25+ instalado no sistema. O `.deb` e a variante do gerenciador de pacotes
-  (tambem leva o Java; o apt resolve as bibliotecas de sistema).
-- O `.exe` e o `.run` de arquivo unico extraem o app uma unica vez para um cache do usuario
-  (`%LOCALAPPDATA%\NMR5_RTU_cache` no Windows, `~/.cache/nmr5_rtu` no Linux) e abrem direto nas proximas vezes.
-  Formato descrito em `tools/sfx/README.md`.
-- "runtime minimo" = Java reduzido com `jlink` aos modulos que o app usa (`java.base`, `java.desktop`, `java.logging`).
-  "runtime completo" = runtime padrao do `jpackage` (todos os modulos).
-- Download direto do JAR mais recente: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest/download/nmr5-rtu-bitbyte-java-latest.jar
 
 ## Ferramentas e versoes
 
@@ -209,7 +286,7 @@ Ao alterar uma tabela, cite a fonte aqui e atualize o teste correspondente.
 
 ```
 NMR5_RTU_BitByte_Java/
-|-- src/                          # 17 arquivos .java
+|-- src/                          # 19 arquivos .java
 |   |-- bitbyte/MyJFrame.java      # UI principal (Swing)
 |   |-- bitbyte/AnalogCalculatorPanel.java  # Janela da calculadora analogica
 |   |-- bitbyte/AppInfo.java       # Nome de exibicao, slug, versao e texto do Sobre
@@ -241,22 +318,21 @@ NMR5_RTU_BitByte_Java/
 
 ## Releases e Artefatos
 
-Cada release no GitHub inclui:
+Cada release no GitHub inclui (texto do release = `RELEASE-NOTES-v<versao>.md`):
 
 | Artefato | Descricao |
 |----------|-----------|
-| `nmr5-rtu-bitbyte-java-<versao>.jar` | JAR universal (multiplataforma, ~26 KB) |
-| `nmr5-rtu-bitbyte-java-latest.jar` | Alias para o JAR mais recente |
+| `nmr5-rtu-bitbyte-java-<versao>.jar` | JAR universal (multiplataforma, ~75 KB) |
 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` / `-runtime-completo.exe` | Windows, arquivo unico (gerados por `build_w11_amd64.ps1`) |
 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Windows, pasta do app zipada |
 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` | Windows, instalador NSIS (runtime minimo) |
-| `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` / `.zip` / `.deb` | Debian (gerados por `build_debian_amd64.sh`) |
-| `nmr5-rtu-bitbyte-java-<versao>-macos-arm64.dmg` / `.zip` | macOS, `nmr5-rtu-bitbyte-java.app` (sem assinatura Developer ID nem notarizacao) |
+| `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` / `.zip` / `.deb` | Debian (gerados por `build_debian_amd64_wsl.ps1` ou `build_debian_amd64.sh`) |
 | `SHA256SUMS.txt` | Checksums SHA-256 de todos os arquivos acima |
-| `RELEASE-NOTES.md` | Notas da versao |
 
-Windows e Debian saem tambem em `arm64`; macOS tambem em `amd64` (Intel). Tudo e gerado LOCALMENTE, em cada host,
-pelo atalho `build_<os>_<arch>`, e anexado a mao; o GitHub Actions nao gera pacotes.
+Os atalhos tambem geram Windows e Debian `arm64` e macOS (`.dmg`/`.zip`, sem assinatura Developer ID nem
+notarizacao), que so entram no release quando gerados num host daquele sistema. Tudo e gerado LOCALMENTE, em cada
+host, pelo atalho `build_<os>_<arch>`, e anexado a mao; o GitHub Actions nao gera pacotes. O `prepareRelease` do
+Gradle (fluxo antigo) tambem cria um `nmr5-rtu-bitbyte-java-latest.jar` em `build/release/`, que nao e anexado.
 
 ### Processo de Release
 
@@ -326,7 +402,8 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.1.0 | Gradle Wrapper | 25 | Renomeado para NMR5 RTU BitByte (Java) / `nmr5-rtu-bitbyte-java`, tela Sobre, `.run` com manifesto |
 | v7.2.0 | Gradle Wrapper | 25 | Calculadora analogica, tabela de canais e protocolos, SEMD1/SEMD3, grupos de cabos que abrem, gramatica unica dos campos numericos |
 | v7.3.0 | Gradle Wrapper | 25 | Copiar valor, copiar linha (com ou sem cabecalho) e pesquisa em todas as tabelas |
-| **v7.4.0** | **Gradle Wrapper** | **25** | **Menu Configuracoes com 6 temas gravados, Sobre com build e data, menu Editar, avisos do conversor, CSV externo, colunas sem corte** |
+| v7.4.0 | Gradle Wrapper | 25 | Menu Configuracoes com 6 temas gravados, Sobre com build e data, menu Editar, avisos do conversor, CSV externo, colunas sem corte |
+| **v7.4.1** | **Gradle Wrapper** | **25** | **Linha selecionada legivel nos 6 temas; janela de tabela limitada a area util da tela; README para quem recebe o programa** |
 
 ---
 

@@ -4,6 +4,26 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 7.4.1 - 2026-11-15
+
+Correcao da 7.4.0 (revisao final antes de repassar o programa).
+
+### Corrigido
+- Linha selecionada das tabelas (e da lista do campo `Entrada` da calculadora) ilegivel nos 6 temas: o Nimbus
+  escrevia o texto selecionado na cor do fundo dos campos (escuro sobre a selecao escura no Gruvbox, Escuro e
+  Dracula; quase branco sobre a selecao clara no Claro, Cinza e Azul; contraste 1,2 a 1,9). Agora usa a cor de texto
+  selecionado de cada tema (a mesma do app C++), com contraste de 5,5 a 8,3. Teste: `ThemesTest`.
+- Janela de tabela maior que a tela: a de UTRs abria com ~1200 px de altura e, numa tela 1080p, a observacao do
+  rodape e as ultimas linhas ficavam atras da barra de tarefas. A janela agora abre no canto da area util e no
+  maximo do tamanho dela; a tabela rola.
+
+### Documentacao
+- README reescrito para quem recebe o programa: qual arquivo baixar, requisitos, uso de cada tela e menu (faixas do
+  conversor, formulas da calculadora, pesquisa, copia, CSV externo e onde colocar, tema), versoes testadas e
+  limitacoes conhecidas. Removidos o link quebrado do `-latest.jar`, a frase "o app nao grava configuracao" (grava o
+  tema) e os pacotes que o release nao traz.
+- Arquivos versionados de novo so em ASCII (setas da tabela de cores no README, CHANGELOG, notas da 7.2.0 e teste).
+
 ## 7.4.0 - 2026-11-15
 
 Paridade com os apps Python e C++ (rodada 2). A janela principal e as janelas antigas continuam iguais; o novo
@@ -89,7 +109,7 @@ Python e C++.
   `tools/gen_rtu_channel_table.py`.
 - Tabela de localizacao das UTRs: linhas SEMD1 (Logic 102, Link 68) e SEMD3 (Logic 105, Link 72), 66 linhas no
   total; os campos de localizacao nao existem na base e aparecem como `-`.
-- Tabela de cores de fios: as linhas de grupo Laranja e Violeta (pares 17-20 ... 37-40), com a seta em cima do numero (celula Par: `▸ 37-40` fechado, `▾ 37-40` aberto), "9 condutores" na primeira celula e cursor de mao, abrem os 9
+- Tabela de cores de fios: as linhas de grupo Laranja e Violeta (pares 17-20 ... 37-40), com a seta em cima do numero (celula Par: `> 37-40` fechado, `v 37-40` aberto (triangulos na tela)), "9 condutores" na primeira celula e cursor de mao, abrem os 9
   fios do grupo logo abaixo com um clique, Enter ou Espaco, e fecham do mesmo jeito. As 54 linhas seguem o
   documento 6006-DC-7199-E R1 (mesmas cores do grupo Rosa, pares e fios do grupo) e sao geradas a partir da linha
   do grupo. Com uma coluna ordenada (crescente ou decrescente) os fios continuam logo abaixo do seu grupo.

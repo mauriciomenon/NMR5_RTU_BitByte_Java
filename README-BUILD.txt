@@ -62,7 +62,11 @@ Windows - dist\w11\<arch>\
                                                     %LOCALAPPDATA%\NMR5_RTU_cache\nmr5-rtu-bitbyte-java-<variante>-<versao>-<hash>\
                                                     (conferida a cada execucao; versoes antigas da mesma
                                                     variante e caches com nomes antigos sao apagados
-                                                    quando nao estao abertos).
+                                                    quando nao estao abertos, menos as pastas
+                                                    nmr5-rtu-bitbyte-java-7.x.x-... de ate 7.3.0, que
+                                                    ficam: apagar a mao com o app fechado).
+                                                    Nao le o CSV externo (data\): para isso, zip ou
+                                                    instalador (README, "Dados externos").
   nmr5-rtu-bitbyte-java-<versao>-w11-<arch>-installer.exe         INSTALADOR (runtime minimo): instala em
                                                     C:\Program Files\NMR5 RTU BitByte (Java)\, cria
                                                     "NMR5 RTU BitByte (Java)" no menu Iniciar e
