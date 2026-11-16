@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import java.awt.Color;
 import java.util.List;
+import javax.swing.JList;
+import javax.swing.JTable;
 import javax.swing.UIManager;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -45,6 +47,37 @@ public class ThemesTest {
         Themes.apply("Inexistente");
         assertEquals("Gruvbox", Themes.current());
         assertEquals(Color.decode("#282828"), UIManager.getColor("control"));
+    }
+
+    // A selected row (copy needs one) must stay readable: WCAG AA contrast (4.5:1) in every theme.
+    @Test
+    void selectedTableAndListRowsAreReadableInEveryTheme() {
+        for (String name : Themes.NAMES) {
+            Themes.apply(name);
+            JTable table = new JTable(1, 1);
+            JList<String> list = new JList<>(new String[] {"UTR501"});
+            assertTrue(contrast(table.getSelectionForeground(), table.getSelectionBackground()) >= 4.5,
+                name + " selected table row");
+            assertTrue(contrast(list.getSelectionForeground(), list.getSelectionBackground()) >= 4.5,
+                name + " selected list row");
+        }
+    }
+
+    private static double contrast(Color a, Color b) {
+        double x = luminance(a);
+        double y = luminance(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    }
+
+    private static double luminance(Color c) {
+        double sum = 0;
+        double[] weights = {0.2126, 0.7152, 0.0722};
+        int[] channels = {c.getRed(), c.getGreen(), c.getBlue()};
+        for (int i = 0; i < 3; i++) {
+            double v = channels[i] / 255.0;
+            sum += weights[i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+        }
+        return sum;
     }
 
     private static int luma(Color c) {

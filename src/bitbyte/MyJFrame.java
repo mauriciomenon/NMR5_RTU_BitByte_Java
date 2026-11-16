@@ -351,6 +351,9 @@ public class MyJFrame extends javax.swing.JFrame {
             frame.setJMenuBar(bar);
         }
         frame.pack();
+        // The UTR table asks for ~1200 px: on a 1080p screen its bottom (note, last rows) would sit under the taskbar.
+        java.awt.Rectangle usable = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        frame.setBounds(usable.x, usable.y, Math.min(frame.getWidth(), usable.width), Math.min(frame.getHeight(), usable.height));
         frame.setVisible(true);
     }
 

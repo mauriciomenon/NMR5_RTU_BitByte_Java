@@ -113,6 +113,11 @@ public final class Themes {
             nimbus.put(item + "[Enabled].textForeground", new ColorUIResource(p.text()));
         }
         nimbus.put("MenuItem:MenuItemAccelerator[Enabled].textForeground", new ColorUIResource(p.muted()));
+        // Nimbus writes selected table and list rows in nimbusLightBackground (the input colour here), which is
+        // dark on the dark selection or light on the light one: the palette's selected text keeps them readable.
+        for (String item : new String[] {"Table[Enabled+Selected]", "List[Selected]", "List:\"List.cellRenderer\"[Selected]"}) {
+            nimbus.put(item + ".textForeground", new ColorUIResource(p.selectedText()));
+        }
         for (Window window : Window.getWindows()) {
             SwingUtilities.updateComponentTreeUI(window);
         }
