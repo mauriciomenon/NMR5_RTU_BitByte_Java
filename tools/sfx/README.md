@@ -14,6 +14,11 @@ Formato do arquivo final:
 - `cacheId` ja inclui os 12 primeiros hex do SHA-256 do zip (`<id>-<sha12>`).
 - Na primeira execucao o launcher extrai o zip com `System32\tar.exe` para
   `%LOCALAPPDATA%\NMR5_RTU_cache\<cacheId>` e inicia `exeRelPath`. Nas seguintes so inicia.
+- Limpeza (depois de iniciar o app): apaga `<cache>\<prefixo>*`, onde prefixo = cacheId sem o trecho final
+  `-<versao>-<sha12>`, e as pastas com os nomes antigos (`nmr5-rtu-*` menos `nmr5-rtu-bitbyte-*`, `BitByte-*`),
+  exceto a pasta atual e pastas em uso. Por isso o id do Java e `<app>-<variante>-<versao>`
+  (`nmr5-rtu-bitbyte-java-runtime-minimo-<versao>`): minimo e completo nao apagam o cache um do outro.
+  `sfx_launcher.cpp` e identico nos tres repositorios NMR5.
 - Launcher e subsistema GUI: nao abre console. Argumentos sao repassados ao app.
 - Para liberar espaco ou forcar nova extracao: apagar `%LOCALAPPDATA%\NMR5_RTU_cache`.
 
@@ -30,7 +35,7 @@ Uso:
 
 ```powershell
 powershell -File tools\sfx\make_single_exe.ps1 -Launcher tools\sfx\bin\nmr5_sfx_launcher-amd64.exe `
-  -Zip app.zip -CacheId nmr5-rtu-bitbyte-java-7.3.0-runtime-minimo -ExeRel nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe -Out app-single.exe
+  -Zip app.zip -CacheId nmr5-rtu-bitbyte-java-runtime-minimo-7.4.0 -ExeRel nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe -Out app-single.exe
 ```
 
 Quando recompilar o launcher (`build_launcher.ps1 -Arch amd64` e `-Arch arm64`):

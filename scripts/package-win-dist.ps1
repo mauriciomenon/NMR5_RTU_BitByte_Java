@@ -62,7 +62,7 @@ foreach ($variant in 'runtime-minimo', 'runtime-completo') {
   & $tar -a -cf "$base.zip" -C $imageParent $app
   if ($LASTEXITCODE -ne 0) { throw "tar ($variant zip) failed with exit code $LASTEXITCODE" }
   & (Join-Path $repo 'tools\sfx\make_single_exe.ps1') -Launcher $launcher -Zip "$base.zip" `
-    -CacheId "$app-$version-$variant" -ExeRel "$app\$app.exe" -Out "$base.exe" `
+    -CacheId "$app-$variant-$version" -ExeRel "$app\$app.exe" -Out "$base.exe" `
     -VersionFrom (Join-Path $imageParent "$app\$app.exe")
 }
 
