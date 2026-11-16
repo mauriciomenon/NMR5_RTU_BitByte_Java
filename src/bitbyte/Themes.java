@@ -86,7 +86,9 @@ public final class Themes {
         UIManager.put("text", new ColorUIResource(p.text()));
         UIManager.put("nimbusLightBackground", new ColorUIResource(p.input()));
         UIManager.put("info", new ColorUIResource(p.section()));
-        UIManager.put("nimbusBase", new ColorUIResource(p.scrollbar()));
+        // Nimbus brightens nimbusBase for the default button (OK): a dark theme needs a dark base, or its light
+        // text sits on a light button.
+        UIManager.put("nimbusBase", new ColorUIResource(dark(p) ? p.selection() : p.scrollbar()));
         UIManager.put("nimbusBlueGrey", new ColorUIResource(p.button()));
         UIManager.put("nimbusFocus", new ColorUIResource(p.accent()));
         UIManager.put("nimbusSelectionBackground", new ColorUIResource(p.selection()));
@@ -107,13 +109,18 @@ public final class Themes {
             g.setColor(p.muted());
             g.drawRect(0, 0, w - 1, h - 1);
         });
-        for (String item : new String[] {"MenuItem", "RadioButtonMenuItem", "CheckBoxMenuItem", "Menu"}) {
+        for (String item : new String[] {"MenuItem", "RadioButtonMenuItem", "CheckBoxMenuItem", "Menu", "MenuBar:Menu"}) {
             nimbus.put(item + "[Enabled].textForeground", new ColorUIResource(p.text()));
         }
         nimbus.put("MenuItem:MenuItemAccelerator[Enabled].textForeground", new ColorUIResource(p.muted()));
         for (Window window : Window.getWindows()) {
             SwingUtilities.updateComponentTreeUI(window);
         }
+    }
+
+    private static boolean dark(Palette p) {
+        Color c = p.window();
+        return c.getRed() * 299 + c.getGreen() * 587 + c.getBlue() * 114 < 128_000;
     }
 
     /** Applies the theme and saves it for the next run. */
