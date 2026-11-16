@@ -97,9 +97,9 @@ public class CableGroupExpandTest {
         model.toggle(violet);
         assertEquals("Verde|Preto|35|95|I|Violeta", line(model, violet + 5));
         int last = groupRow(model, "01-09");
-        assertEquals("▸ 37-40", model.getValueAt(last, 2));
+        assertEquals("\u25B8 37-40", model.getValueAt(last, 2));
         model.toggle(last);
-        assertEquals("▾ 37-40", model.getValueAt(last, 2));
+        assertEquals("\u25BE 37-40", model.getValueAt(last, 2));
         assertEquals("Azul|Preto|37|01|II|Violeta", line(model, last + 1));
         assertEquals("Ciano|-|-|09|II|Violeta", line(model, last + 9));
     }
