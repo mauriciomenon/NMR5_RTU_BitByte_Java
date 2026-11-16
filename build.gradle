@@ -44,6 +44,12 @@ jar {
             // bitbyte.AppInfo reads the version from here (window title and About).
             'Implementation-Version': project.version
         )
+        // Only the official shortcuts (scripts/build-dist.*) pass these; About shows "build dev" without them.
+        def buildNumber = findProperty('buildNumber')
+        def buildDate = findProperty('buildDate')
+        if (buildNumber && buildDate) {
+            attributes('Build-Number': buildNumber, 'Build-Date': buildDate)
+        }
     }
 }
 

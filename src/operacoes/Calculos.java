@@ -140,6 +140,19 @@ public class Calculos {
         return (value + resultOffset) - offset;
     }
 
+    /** Note shown next to a valid PTNO -> BitByte result (same text as the C++ app), or "". */
+    public static String ptnoNote(int ptno) {
+        return ptno >= SOSTAT_RANGE_START && ptno <= SOSTAT_RANGE_END ? "SOSTAT" : "";
+    }
+
+    /** Note shown next to a valid BitByte -> PTNO result (same text as the C++ app), or "". */
+    public static String bitByteNote(int bitByte) {
+        if (bitByte >= BITBYTE_2W_NO_TS_START && bitByte <= BITBYTE_2W_NO_TS_END) {
+            return "2WAY sem timestamp";
+        }
+        return bitByte >= PSEUDO_RANGE_START && bitByte <= PSEUDO_RANGE_END ? "PseudoPoint retorna PTNO 0" : "";
+    }
+
     public static int calcula_raw(String tvmin) {
         return parseInput(tvmin);
     }

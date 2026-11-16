@@ -4,6 +4,46 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 7.4.0 - 2026-11-15
+
+Paridade com os apps Python e C++ (rodada 2). A janela principal e as janelas antigas continuam iguais; o novo
+entra pelos menus.
+
+### Adicionado
+- Menu `Configuracoes > Tema` com os 6 temas dos tres apps: Gruvbox (padrao), Escuro, Claro, Cinza, Azul,
+  Dracula, com as cores do app C++. O tema escolhido fica gravado (Java Preferences do usuario) e volta na
+  proxima execucao. Os temas sao aplicados sobre o Nimbus, em todas as janelas abertas.
+- `Ajuda > Sobre` com numero e data do build: `Versao 7.4.0 - build <N> (<AAAA-MM-DD>)`. N =
+  `git rev-list --count HEAD` e a data (UTC) do build, gravados no manifest do JAR so pelos atalhos oficiais
+  (`build_<os>_<arch>`); fora deles aparece `build dev`. Frase de funcao curta, em uma linha.
+- `Ferramentas > Limpar filtros/calculos`: limpa o conversor, a pesquisa das tabelas abertas e volta a calculadora
+  aberta aos valores iniciais.
+- `Tabelas > Localizacao das UTRs` e `Tabelas > Cores dos cabos` (as mesmas janelas dos botoes).
+- Menu `Editar` em cada janela de tabela (`Copiar valor`, `Copiar linha`, `Copiar linha com cabecalho`,
+  `Selecionar tudo`); `Selecionar tudo` tambem no clique direito. Ctrl+Shift+C copia as linhas; duplo clique copia
+  o valor da celula.
+- Conversor: aviso na linha de status para resultado valido em faixa especial, com o texto do app C++: `SOSTAT`
+  (PTNO 0-2047), `2WAY sem timestamp` (BitByte 0-2047), `PseudoPoint retorna PTNO 0` (BitByte 7000-8192).
+- CSV externo que substitui os dados embutidos, com os nomes, cabecalhos e pastas do app C++:
+  `data/rtu_rows.csv`, `data/cable_rows.csv`, `data/rtu_channel_rows.csv` ao lado do executavel (ou `../data`,
+  `../share/nmr5-rtu/data`, `data/` da pasta atual). Arquivo invalido e ignorado.
+
+### Alterado
+- Tabela de cores de fios: a copia leva o dado sem enfeite (sem `9 condutores`, sem a seta, sem o recuo do fio),
+  como nos apps Python e C++; a pesquisa acha um grupo fechado pelo texto de um condutor (ex.: `Ciano`, fio `55`).
+- Colunas: largura do conteudo e do cabecalho com a seta de ordenacao, medida com o renderizador do Nimbus;
+  janela estreita rola para o lado em vez de cortar coluna; a janela abre larga o bastante para todas as colunas.
+- Exe unico (`tools/sfx/sfx_launcher.cpp`, igual nos tres repos): a limpeza apaga `<cache>\<prefixo>*`
+  (prefixo = id sem `-<versao>-<sha12>`) e os caches com nomes antigos (`nmr5-rtu-*`, `BitByte-*`) fora de uso.
+  O id do Java passou a `nmr5-rtu-bitbyte-java-<variante>-<versao>`: runtime minimo e completo nao apagam mais o
+  cache um do outro.
+- Raiz do repo so com os atalhos `build_<os>_<arch>` e `clean`: `bitbyte.ps1`/`bitbyte.sh` (rodar o JAR em
+  desenvolvimento) foram para `scripts/variants/`.
+
+### Interno
+- Opcoes so para teste (captura sem mouse nem teclado): `--theme <Nome>` (nao grava), `--menu configuracoes`,
+  `--about`.
+
 ## 7.3.0 - 2026-11-15
 
 Vale para as tres tabelas: localizacao das UTRs, cores de fios e canais e protocolos.

@@ -52,6 +52,14 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   fi
   echo "Source: $(git describe --tags --always) ($(git rev-parse HEAD))"
 fi
+# Build number and UTC date shown in About (jar manifest); without git the app shows "build dev".
+stamp=()
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  build_number="$(git rev-list --count HEAD)"
+  build_date="$(date -u +%Y-%m-%d)"
+  stamp=("-PbuildNumber=${build_number}" "-PbuildDate=${build_date}")
+  echo "Build: ${build_number} (${build_date})"
+fi
 
 # Pinned tools (tools/versions.env): exports JAVA_HOME of the repo-local JDK, exit 3 when a manual step is needed.
 # shellcheck source=scripts/bootstrap-tools.sh
@@ -69,7 +77,7 @@ clean_intermediates() {
 clean_intermediates
 
 # auto-detect off: the toolchain can only be the bootstrap JDK that runs Gradle, never another JDK of this machine.
-bash ./gradlew --no-daemon -Dorg.gradle.java.installations.auto-detect=false build "$gradle_task" "-PdistDir=${stage_rel}"
+bash ./gradlew --no-daemon -Dorg.gradle.java.installations.auto-detect=false build "$gradle_task" "-PdistDir=${stage_rel}" ${stamp[@]+"${stamp[@]}"}
 
 [[ -n "$(find "$stage_rel" -maxdepth 1 -type f -print -quit)" ]] || { echo "No products found in ${stage_rel}" >&2; exit 1; }
 rm -rf -- "$dist"

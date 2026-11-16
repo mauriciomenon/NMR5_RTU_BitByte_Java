@@ -57,6 +57,27 @@ class CableTableModel extends StaticTableModel {
         return row[columnIndex];
     }
 
+    // Copies the data, not the decoration: no "9 condutores", no expand mark, no indent (as in Python and C++).
+    @Override
+    Object copyValueAt(int rowIndex, int columnIndex) {
+        Object value = rows.get(rowIndex)[columnIndex];
+        return value == null ? "" : value.toString().strip();
+    }
+
+    // A closed group is found by the text of any of its conductors (e.g. "Ciano" or wire "55").
+    @Override
+    List<Object> hiddenSearchValues(int rowIndex) {
+        Object[] row = rows.get(rowIndex);
+        if (!isGroup(row) || open.containsKey(row)) {
+            return List.of();
+        }
+        List<Object> values = new ArrayList<>();
+        for (Object[] conductor : conductors(row, rows)) {
+            values.addAll(Arrays.asList(conductor));
+        }
+        return values;
+    }
+
     /**
      * Sorter that keeps the conductor rows right below their group row in both sort orders: they sort by the
      * group's values, and the sorter breaks ties by model order, where they follow the group.

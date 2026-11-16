@@ -31,7 +31,7 @@ public class InputGrammarListenerTest {
             {" 7 ", "7"}, {"\t+5" + NBSP, "5"}, {"-0", "0"}, {IDEOGRAPHIC_SPACE + " 9 " + IDEOGRAPHIC_SPACE, "9"}};
         for (String[] row : table) {
             assertEquals(row[1], convert(false, row[0])[0], "PTNO '" + row[0] + "'");
-            assertEquals("", convert(false, row[0])[1]);
+            assertEquals("SOSTAT", convert(false, row[0])[1], "valid, no error: only the range note");
         }
         // BitByte 0 -> PTNO 10000.
         assertEquals("10000", convert(true, "-0")[0]);

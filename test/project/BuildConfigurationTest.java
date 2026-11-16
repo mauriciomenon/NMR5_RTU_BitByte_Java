@@ -124,9 +124,9 @@ public class BuildConfigurationTest {
         assertFalse(tableRtu.contains("new JTable"));
         assertFalse(tableCableColor.contains("new JTable"));
         assertTrue(tableRtu.contains("TableData.RTU_COLUMN_NAMES"));
-        assertTrue(tableRtu.contains("TableData.RTU_DATA"));
+        assertTrue(tableRtu.contains("TableData.rtuRows()"));
         assertTrue(tableCableColor.contains("TableData.CABLE_COLOR_COLUMN_NAMES"));
-        assertTrue(tableCableColor.contains("TableData.CABLE_COLOR_DATA"));
+        assertTrue(tableCableColor.contains("TableData.cableRows()"));
         assertFalse(tableRtu.contains("extends AbstractTableModel"));
         assertFalse(tableCableColor.contains("extends AbstractTableModel"));
         assertFalse(tableRtu.contains("Object[][]"));
@@ -198,11 +198,22 @@ public class BuildConfigurationTest {
         String[] about = AppInfo.aboutText().split("\n");
         assertEquals(6, about.length);
         assertEquals(AppInfo.DISPLAY_NAME, about[0]);
-        assertEquals("Versao " + AppInfo.version(), about[1]);
-        assertTrue(about[2].contains("BitByte/PTNO") && about[2].contains("UTRs"));
+        assertEquals("Versao " + AppInfo.version() + " - build dev", about[1], "tests run from classes, not the jar");
+        assertEquals("Conversao BitByte/PTNO, calculadora analogica, UTRs e cabos do SCADA NMR5.", about[2]);
         assertEquals("Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ") + Swing", about[3]);
         assertEquals("Autor: Mauricio Menon", about[4]);
         assertEquals("Codigo: " + AppInfo.REPO_URL, about[5]);
+        assertEquals("build 412 (2026-11-15)", AppInfo.build("412", "2026-11-15"));
+        assertEquals("build dev", AppInfo.build(null, "2026-11-15"));
+    }
+
+    // Build number and date reach the jar manifest only from the official shortcuts (Windows and Unix).
+    @Test
+    void officialBuildStampsNumberAndDate() throws IOException {
+        String gradle = readProjectFile("build.gradle");
+        assertTrue(gradle.contains("'Build-Number'") && gradle.contains("'Build-Date'"));
+        assertTrue(readProjectFile("scripts/build-dist.ps1").contains("rev-list --count HEAD"));
+        assertTrue(readProjectFile("scripts/build-dist.sh").contains("rev-list --count HEAD"));
     }
 
     // tools/versions.env is the single source of truth for tool versions, URLs and checksums.

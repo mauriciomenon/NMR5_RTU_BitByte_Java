@@ -1,11 +1,15 @@
 package bitbyte;
 
+import javax.swing.ButtonGroup;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JRadioButtonMenuItem;
+import javax.swing.MenuElement;
+import javax.swing.MenuSelectionManager;
 import rtu_location.TableCableColor;
 import rtu_location.TablePanelSupport;
 import rtu_location.TableRTU;
@@ -24,25 +28,79 @@ public class MyJFrame extends javax.swing.JFrame {
         btLimparTudo.addActionListener(evt -> clearAllFields());
         setTitle(AppInfo.windowTitle());
         // Menu added here, not in the NetBeans form: the generated layout stays untouched.
-        JMenuItem about = new JMenuItem("Sobre");
-        about.addActionListener(evt -> JOptionPane.showMessageDialog(this, AppInfo.aboutText(),
-                "Sobre " + AppInfo.DISPLAY_NAME, JOptionPane.INFORMATION_MESSAGE));
-        JMenu help = new JMenu("Ajuda");
-        help.add(about);
-        JMenuItem analog = new JMenuItem(AnalogCalculatorPanel.TITLE);
-        analog.addActionListener(evt -> showTable(AnalogCalculatorPanel.TITLE, new AnalogCalculatorPanel()));
         JMenu tools = new JMenu("Ferramentas");
-        tools.add(analog);
-        JMenuItem channels = new JMenuItem("Canais e protocolos");
-        channels.addActionListener(evt -> showTable(TableRtuChannels.TITLE, new TableRtuChannels()));
+        tools.add(item(AnalogCalculatorPanel.TITLE, () -> showTable(AnalogCalculatorPanel.TITLE, new AnalogCalculatorPanel())));
+        tools.addSeparator();
+        tools.add(item("Limpar filtros/calculos", this::clearEverything));
         JMenu tables = new JMenu("Tabelas");
-        tables.add(channels);
-        JMenuBar menuBar = new JMenuBar();
+        tables.add(item("Canais e protocolos", () -> showTable(TableRtuChannels.TITLE, new TableRtuChannels())));
+        tables.add(item("Localizacao das UTRs", () -> showTable(TableRTU.TITLE, new TableRTU())));
+        tables.add(item("Cores dos cabos", () -> showTable(TableCableColor.TITLE, new TableCableColor())));
         menuBar.add(tools);
         menuBar.add(tables);
+        menuBar.add(settings);
         menuBar.add(help);
+        ButtonGroup group = new ButtonGroup();
+        for (String name : Themes.NAMES) {
+            JRadioButtonMenuItem choice = new JRadioButtonMenuItem(name, name.equals(Themes.current()));
+            choice.addActionListener(evt -> applyTheme(name, true));
+            group.add(choice);
+            theme.add(choice);
+        }
+        settings.add(theme);
+        help.add(item("Sobre", this::showAbout));
         setJMenuBar(menuBar);
+        themeSections();
         pack();
+    }
+
+    private final JMenuBar menuBar = new JMenuBar();
+    private final JMenu settings = new JMenu("Configuracoes");
+    private final JMenu help = new JMenu("Ajuda");
+    private final JMenu theme = new JMenu("Tema");
+
+    private static JMenuItem item(String text, Runnable action) {
+        JMenuItem item = new JMenuItem(text);
+        item.addActionListener(evt -> action.run());
+        return item;
+    }
+
+    private void showAbout() {
+        JOptionPane.showMessageDialog(this, AppInfo.aboutText(), "Sobre " + AppInfo.DISPLAY_NAME,
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    // The NetBeans form paints its two sections light gray; with a theme they take the theme's section colour.
+    private void themeSections() {
+        jPanel1.setBackground(Themes.section());
+        jPanel2.setBackground(Themes.section());
+    }
+
+    /** Applies a theme (saved for the next run only when chosen in the menu) and marks it in Configuracoes > Tema. */
+    private void applyTheme(String name, boolean save) {
+        if (save) {
+            Themes.choose(name);
+        } else {
+            Themes.apply(name);
+        }
+        for (java.awt.Component choice : theme.getMenuComponents()) {
+            ((JRadioButtonMenuItem) choice).setSelected(((JRadioButtonMenuItem) choice).getText().equals(Themes.current()));
+        }
+        themeSections();
+    }
+
+    /** Limpar filtros/calculos: converter fields, and the search and calculator of every open window. */
+    private void clearEverything() {
+        clearAllFields();
+        for (java.awt.Window window : java.awt.Window.getWindows()) {
+            if (window.isDisplayable() && window instanceof JFrame frame && frame != this) {
+                if (frame.getContentPane() instanceof AnalogCalculatorPanel calculator) {
+                    calculator.reset();
+                } else {
+                    TablePanelSupport.clearSearch(frame.getContentPane());
+                }
+            }
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -286,6 +344,12 @@ public class MyJFrame extends javax.swing.JFrame {
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         contentPane.setOpaque(true);
         frame.setContentPane(contentPane);
+        JMenu edit = TablePanelSupport.editMenu(contentPane);
+        if (edit != null) {
+            JMenuBar bar = new JMenuBar();
+            bar.add(edit);
+            frame.setJMenuBar(bar);
+        }
         frame.pack();
         frame.setVisible(true);
     }
@@ -295,27 +359,34 @@ public class MyJFrame extends javax.swing.JFrame {
     }
 
     public static void main(String args[]) {
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (Exception ex) {
-            java.util.logging.Logger.getLogger(MyJFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-
         java.awt.EventQueue.invokeLater(() -> {
+            // Nimbus with the theme of the last run (Gruvbox the first time).
+            Themes.apply(Themes.saved());
             MyJFrame frame = new MyJFrame();
             frame.setVisible(true);
             frame.applyTestFlags(java.util.Arrays.asList(args));
         });
     }
 
+    private static String flag(java.util.List<String> args, String name) {
+        int at = args.indexOf(name) + 1;
+        return at == 0 || at == args.size() ? null : args.get(at);
+    }
+
     // Test only, not a user feature: lets the release build be captured without mouse or keyboard.
-    // --table utr|cabos|canais [--search <text>] [--show-copy-menu]
+    // --theme <Nome> (not saved) | --menu configuracoes | --about | --table utr|cabos|canais [--search <text>]
+    // [--show-copy-menu]
     private void applyTestFlags(java.util.List<String> args) {
+        if (flag(args, "--theme") != null) {
+            applyTheme(flag(args, "--theme"), false);
+        }
+        if ("configuracoes".equals(flag(args, "--menu"))) {
+            MenuSelectionManager.defaultManager().setSelectedPath(new MenuElement[] {
+                menuBar, settings, settings.getPopupMenu(), theme, theme.getPopupMenu()});
+        }
+        if (args.contains("--about")) {
+            java.awt.EventQueue.invokeLater(this::showAbout);
+        }
         int table = args.indexOf("--table") + 1;
         if (table == 0 || table == args.size()) {
             return;

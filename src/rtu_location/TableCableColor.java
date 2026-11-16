@@ -24,15 +24,15 @@ public class TableCableColor extends JPanel {
     public TableCableColor() {
         super(new BorderLayout());
 
-        CableTableModel model = new CableTableModel(TableData.CABLE_COLOR_COLUMN_NAMES, TableData.CABLE_COLOR_DATA);
+        CableTableModel model = new CableTableModel(TableData.CABLE_COLOR_COLUMN_NAMES, TableData.cableRows());
         JScrollPane pane = TablePanelSupport.createScrollPane(model, new Dimension(550, 700));
         JTable table = (JTable) pane.getViewport().getView();
         table.setRowSorter(model.createSorter());
         table.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
-                // The right click opens the copy menu and must not toggle the group.
-                if (!SwingUtilities.isRightMouseButton(event)) {
+                // The right click opens the copy menu and the double click copies: neither toggles the group.
+                if (!SwingUtilities.isRightMouseButton(event) && event.getClickCount() == 1) {
                     toggle(table, model, table.rowAtPoint(event.getPoint()));
                 }
             }
@@ -57,7 +57,8 @@ public class TableCableColor extends JPanel {
         });
         add(TablePanelSupport.createSearchBar(pane), BorderLayout.NORTH);
         add(pane, BorderLayout.CENTER);
-        JLabel hint = new JLabel("Grupos Laranja e Violeta: clique na linha (ou Enter/Espaco) abre e fecha os 9 condutores.");
+        JLabel hint = new JLabel("Grupos Laranja e Violeta: clique na linha (ou Enter/Espaco) abre e fecha os 9 condutores."
+            + " Duplo clique copia o valor.");
         hint.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
         add(hint, BorderLayout.SOUTH);
     }

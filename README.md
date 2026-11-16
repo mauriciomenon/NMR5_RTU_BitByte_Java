@@ -8,12 +8,22 @@ NMR5 RTU BitByte (Java) e a versao em Java (Swing) da ferramenta desktop para en
 Menus da janela principal:
 - `Ferramentas > Calculadora analogica`: abre em janela propria a calculadora de pontos analogicos (Raw Counts
   BIAS/SCALE): valor medido, mA, INT16 ou HEX16 de entrada; mostra medido, mA, BIAS, SCALE, INT16 e HEX16.
+- `Ferramentas > Limpar filtros/calculos`: limpa o conversor, a pesquisa das tabelas abertas e volta a
+  calculadora aberta aos valores iniciais.
 - `Tabelas > Canais e protocolos`: abre em janela propria a tabela "Canais e protocolos das UTRs" (canal, canal
-  alternativo, endereco no canal, protocolo, tipo do canal, baud, IP e porta de cada UTR).
-- `Ajuda > Sobre`.
+  alternativo, endereco no canal, protocolo, tipo do canal, baud, IP e porta de cada UTR). `Tabelas > Localizacao
+  das UTRs` e `Tabelas > Cores dos cabos` abrem as mesmas tabelas dos botoes.
+- `Configuracoes > Tema`: Gruvbox (padrao), Escuro, Claro, Cinza, Azul, Dracula (mesmos nomes e cores dos apps
+  Python e C++). O tema escolhido fica gravado (Java Preferences do usuario) e volta na proxima execucao.
+- `Ajuda > Sobre`: nome, versao, numero e data do build (`build dev` fora do build oficial), funcao, runtime,
+  autor e codigo.
+
+Conversor: resultado valido na faixa SOSTAT (PTNO 0-2047), 2WAY sem timestamp (BitByte 0-2047) ou PseudoPoint
+(BitByte 7000-8192, PTNO 0) mostra o aviso na linha de status, abaixo dos paineis (mesmo texto do app C++).
 
 Na tabela de cores de fios, as linhas de grupo Laranja e Violeta (seta em cima do numero, na celula Par: `▸ 37-40` fechado, `▾ 37-40` aberto; cursor de mao) abrem os 9 fios do grupo com um
-clique, Enter ou Espaco, e fecham do mesmo jeito.
+clique, Enter ou Espaco, e fecham do mesmo jeito. A pesquisa acha um grupo fechado pelo texto de um condutor
+(ex.: `Ciano` ou o fio `55`).
 
 Em todas as tabelas (localizacao das UTRs, cores de fios, canais e protocolos):
 - Campo `Pesquisar` acima da tabela: filtra as linhas pelo texto digitado, em todas as colunas, sem diferenciar
@@ -21,16 +31,23 @@ Em todas as tabelas (localizacao das UTRs, cores de fios, canais e protocolos):
 - Clique direito (ou tecla de menu / Shift+F10) na tabela: `Copiar valor` (a celula), `Copiar linha` (valores
   separados por TAB, cola em colunas no Excel) e `Copiar linha com cabecalho`. Com varias linhas selecionadas,
   copia todas. TAB ou quebra de linha dentro de um valor vira espaco.
+- Menu `Editar` de cada janela de tabela com os mesmos itens e `Selecionar tudo` (Ctrl+A).
 - Ctrl+C: copia a celula quando ha uma linha selecionada; com varias linhas selecionadas, copia as linhas.
-- A linha e copiada como aparece: na tabela de cores, a linha de grupo sai com `9 condutores` e a seta, e a linha
-  de um fio sai com a cor, o par e o fio daquele condutor.
+  Ctrl+Shift+C copia as linhas. Duplo clique copia o valor da celula.
+- Na tabela de cores copia-se o dado, sem enfeite: a linha de grupo sai sem `9 condutores` e sem a seta (ex.:
+  `17-20`), e a linha de um fio sai sem o recuo.
+- Nenhuma coluna e cortada: cada coluna tem a largura do conteudo e do cabecalho (com a seta de ordenacao); janela
+  estreita rola para o lado.
+- Dados externos (opcional, como no app C++): `data/rtu_rows.csv`, `data/cable_rows.csv` e
+  `data/rtu_channel_rows.csv` ao lado do executavel (ou em `../data`, `../share/nmr5-rtu/data`, ou `data/` da pasta
+  atual) substituem as linhas embutidas; arquivo com cabecalho ou linha invalida e ignorado (vale o embutido).
 
 Campos numericos aceitam espacos em volta (de qualquer tipo Unicode), sinal `+` ou `-` opcional e so digitos ASCII
 `0-9` (na calculadora, tambem `.` ou `,` decimal, e digitos hexadecimais no modo HEX16).
 
 ---
 
-Versao atual: 7.3.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 7.4.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 
 Nome de exibicao: `NMR5 RTU BitByte (Java)` (titulo da janela, tela Ajuda > Sobre, menu Iniciar, instalador, `.desktop`).
 Slug: `nmr5-rtu-bitbyte-java` (arquivos de release, executavel, pacote `.deb`, comando no Linux). As outras duas
@@ -145,7 +162,8 @@ Comandos Gradle do dia a dia:
 | `./gradlew packageWinDist` / `packageDebianDist` / `packageMacDist` | So os distribuiveis do host em `dist/<os>/<arch>/` (usado pelos atalhos) |
 | `./gradlew prepareRelease` | Coletar JAR + pacote do host em `build/release/<versao>/` (usado pelos workflows manuais) |
 
-Launchers para rodar o JAR de `build/libs/` (requerem Java 25): `./bitbyte.sh` (Linux/macOS/WSLg) e `.\bitbyte.ps1` (Windows).
+Launchers para rodar o JAR de `build/libs/` (requerem Java 25): `scripts/variants/bitbyte.sh` (Linux/macOS/WSLg) e
+`scripts\variants\bitbyte.ps1` (Windows). Na raiz ficam so os atalhos de build por sistema/arquitetura e `clean`.
 
 Tarefas opcionais (ferramentas extras, fora dos atalhos):
 
@@ -212,7 +230,8 @@ NMR5_RTU_BitByte_Java/
 |-- build.gradle                   # Build principal (Gradle)
 |-- distribution.gradle             # Empacotamento nativo
 |-- gradlew / gradlew.bat          # Gradle Wrapper (sem Gradle global necessario)
-|-- bitbyte.sh / bitbyte.ps1        # Launchers
+|-- clean.ps1 / clean.sh           # Limpeza (ver README-BUILD.txt)
+|-- scripts/variants/              # Launchers do JAR para desenvolvimento (bitbyte.sh / bitbyte.ps1)
 |-- Bitbyte/                       # [!] e um snapshot legado fora do build ativo. NAO usar como fonte
 |-- build.xml                      # Build legado Ant (preservado)
 `-- .github/workflows/             # CI/CD
@@ -306,7 +325,8 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.0.5 | Gradle Wrapper | 25 | Tabela de cabos corrigida (6006-DC-7199-E R1), build reproduzivel com JDK baixado e conferido |
 | v7.1.0 | Gradle Wrapper | 25 | Renomeado para NMR5 RTU BitByte (Java) / `nmr5-rtu-bitbyte-java`, tela Sobre, `.run` com manifesto |
 | v7.2.0 | Gradle Wrapper | 25 | Calculadora analogica, tabela de canais e protocolos, SEMD1/SEMD3, grupos de cabos que abrem, gramatica unica dos campos numericos |
-| **v7.3.0** | **Gradle Wrapper** | **25** | **Copiar valor, copiar linha (com ou sem cabecalho) e pesquisa em todas as tabelas** |
+| v7.3.0 | Gradle Wrapper | 25 | Copiar valor, copiar linha (com ou sem cabecalho) e pesquisa em todas as tabelas |
+| **v7.4.0** | **Gradle Wrapper** | **25** | **Menu Configuracoes com 6 temas gravados, Sobre com build e data, menu Editar, avisos do conversor, CSV externo, colunas sem corte** |
 
 ---
 

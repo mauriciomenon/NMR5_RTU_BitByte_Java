@@ -125,12 +125,31 @@ public class MeuListenerTest {
     }
 
     @Test
-    void pseudoRange_keepsLegacyZeroWithoutError() {
+    void pseudoRange_keepsLegacyZeroWithANote() {
         JTextField in = new JTextField("7000");
         JTextField out = new JTextField();
         JLabel err = new JLabel();
         MeuListener.bitByteToPtno(in, out, err).actionPerformed((ActionEvent) null);
         assertEquals("0", out.getText());
-        assertEquals("", err.getText());
+        assertEquals("PseudoPoint retorna PTNO 0", err.getText());
+    }
+
+    // Same notes as the C++ app; the output field keeps only the number (copyable).
+    @Test
+    void validResultsInNotedRangesShowTheNote() {
+        JTextField in = new JTextField("10");
+        JTextField out = new JTextField();
+        JLabel err = new JLabel();
+        MeuListener.bitByteToPtno(in, out, err).actionPerformed((ActionEvent) null);
+        assertEquals("10005", out.getText());
+        assertEquals("2WAY sem timestamp", err.getText());
+        in.setText("100");
+        MeuListener.ptnoToBitByte(in, out, err).actionPerformed((ActionEvent) null);
+        assertEquals("100", out.getText());
+        assertEquals("SOSTAT", err.getText());
+        in.setText("15100");
+        MeuListener.ptnoToBitByte(in, out, err).actionPerformed((ActionEvent) null);
+        assertEquals("2248", out.getText());
+        assertEquals("", err.getText(), "no note outside the noted ranges");
     }
 }

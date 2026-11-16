@@ -30,6 +30,15 @@ if (Test-Path (Join-Path $repo '.git')) {
     }
     Write-Host "Source: $(& git -C $repo describe --tags --always) ($(& git -C $repo rev-parse HEAD))"
 }
+# Build number and UTC date shown in About (jar manifest); without git the app shows "build dev".
+$stamp = @()
+if (Test-Path (Join-Path $repo '.git')) {
+    $buildNumber = (& git -C $repo rev-list --count HEAD).Trim()
+    if ($LASTEXITCODE -ne 0) { throw "git rev-list failed ($LASTEXITCODE)" }
+    $buildDate = [DateTime]::UtcNow.ToString('yyyy-MM-dd')
+    $stamp = @("-PbuildNumber=$buildNumber", "-PbuildDate=$buildDate")
+    Write-Host "Build: $buildNumber ($buildDate)"
+}
 
 # Clean intermediates only. dist\w11\<arch> is replaced only after build, tests and packaging pass;
 # build\release\ holds collected release products and is never touched.
@@ -51,7 +60,7 @@ Remove-Intermediates
 Push-Location $repo
 try {
     # auto-detect off: the toolchain can only be the bootstrap JDK that runs Gradle, never another JDK of this machine.
-    & (Join-Path $repo 'gradlew.bat') --no-daemon '-Dorg.gradle.java.installations.auto-detect=false' build packageWinDist "-PdistDir=$stageRel"
+    & (Join-Path $repo 'gradlew.bat') --no-daemon '-Dorg.gradle.java.installations.auto-detect=false' build packageWinDist "-PdistDir=$stageRel" @stamp
     if ($LASTEXITCODE -ne 0) { throw "Gradle build failed with exit code $LASTEXITCODE" }
 } finally {
     Pop-Location

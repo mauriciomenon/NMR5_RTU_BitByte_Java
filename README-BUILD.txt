@@ -11,6 +11,9 @@ Versao: gradle.properties (projVersion). Build: Gradle wrapper + JDK Temurin fix
   falhar, os produtos anteriores ficam intactos em dist/.
 - Commite antes. Com alteracao nao commitada o comando para (codigo 2) e mostra os arquivos. Ele imprime
   "Source: <tag>-<n>-g<commit>": esse e o commit que esta dentro do pacote.
+- Numero e data do build: o comando imprime "Build: <N> (<AAAA-MM-DD>)" (N = git rev-list --count HEAD, data UTC)
+  e grava os dois no manifest do JAR; Ajuda > Sobre mostra "Versao <x.y.z> - build <N> (<data>)". Um
+  gradlew build avulso nao grava nada e o Sobre mostra "build dev".
 - Sem build cruzado: cada pacote e gerado no proprio sistema/arquitetura.
 - Debian pelo WSL: SEMPRE num clone no disco do Linux (ex.: ~/src/NMR5_RTU_BitByte_Java). Na pasta do Windows
   (/mnt/c/..., ou ~/git, que e um link para ela) o comando e o packageDebianDist recusam (codigo 2): la
@@ -56,9 +59,10 @@ Windows - dist\w11\<arch>\
   nmr5-rtu-bitbyte-java-<versao>-w11-<arch>-runtime-minimo.exe    EXECUTAVEL unico (runtime Java minimo dentro).
   nmr5-rtu-bitbyte-java-<versao>-w11-<arch>-runtime-completo.exe  EXECUTAVEL unico (runtime Java completo).
                                                     Na 1a execucao extraem para
-                                                    %LOCALAPPDATA%\NMR5_RTU_cache\nmr5-rtu-bitbyte-java-<versao>-<variante>-<hash>\
-                                                    (conferida a cada execucao; versoes antigas apagadas
-                                                    quando nao estao abertas).
+                                                    %LOCALAPPDATA%\NMR5_RTU_cache\nmr5-rtu-bitbyte-java-<variante>-<versao>-<hash>\
+                                                    (conferida a cada execucao; versoes antigas da mesma
+                                                    variante e caches com nomes antigos sao apagados
+                                                    quando nao estao abertos).
   nmr5-rtu-bitbyte-java-<versao>-w11-<arch>-installer.exe         INSTALADOR (runtime minimo): instala em
                                                     C:\Program Files\NMR5 RTU BitByte (Java)\, cria
                                                     "NMR5 RTU BitByte (Java)" no menu Iniciar e
@@ -115,7 +119,9 @@ Debian / macOS:
 7. SCRIPTS DE DESENVOLVIMENTO (nao usar para release)
 -----------------------------------------------------
   .\gradlew.bat build / ./gradlew build   compila e testa (JAR em build\libs\)
-  .\bitbyte.ps1, ./bitbyte.sh             roda o JAR mais novo de build\libs\
+  scripts\variants\bitbyte.ps1, scripts/variants/bitbyte.sh
+                                          roda o JAR mais novo de build\libs\ (fora da raiz: na raiz ficam
+                                          so os atalhos build_<os>_<arch> e clean)
   Tarefas Gradle antigas (packageWinExe, packageWinMsi, packageDeb, packageMacDmg, prepareRelease) e os
   workflows manuais do GitHub geram pacotes por outro caminho; o release usa so a secao 2.
   tools\sfx\build_launcher.ps1            recompila o launcher do exe unico (so quando

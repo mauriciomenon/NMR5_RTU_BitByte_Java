@@ -49,12 +49,16 @@ public class MeuListener implements ActionListener {
                 clearFields();
                 break;
             case BITBYTE_TO_PTNO:
-                convert(Calculos.calcula_2(inputField.getText()),
-                    "Por favor, preencha o campo Bit/Byte com um numero valido.");
+                if (convert(Calculos.calcula_2(inputField.getText()),
+                        "Por favor, preencha o campo Bit/Byte com um numero valido.")) {
+                    errorLabel.setText(Calculos.bitByteNote(NumberInput.parseInteger(inputField.getText())));
+                }
                 break;
             case PTNO_TO_BITBYTE:
-                convert(Calculos.calcula_1(inputField.getText()),
-                    "Por favor, preencha o campo PTNO com um numero valido.");
+                if (convert(Calculos.calcula_1(inputField.getText()),
+                        "Por favor, preencha o campo PTNO com um numero valido.")) {
+                    errorLabel.setText(Calculos.ptnoNote(NumberInput.parseInteger(inputField.getText())));
+                }
                 break;
             default:
                 outputField.setText("");
@@ -68,13 +72,15 @@ public class MeuListener implements ActionListener {
         outputField.setText("");
     }
 
-    private void convert(int result, String invalidInputMessage) {
+    // True when the result is valid; the status line then shows the range note (SOSTAT, 2WAY, PseudoPoint).
+    private boolean convert(int result, String invalidInputMessage) {
         if (result >= 0) {
             outputField.setText(String.valueOf(result));
-        } else {
-            outputField.setText("");
-            errorLabel.setText(isInteger(inputField.getText()) ? OUT_OF_RANGE_MESSAGE : invalidInputMessage);
+            return true;
         }
+        outputField.setText("");
+        errorLabel.setText(isInteger(inputField.getText()) ? OUT_OF_RANGE_MESSAGE : invalidInputMessage);
+        return false;
     }
 
     // Calculos returns -1 for both cases, so the listener tells them apart with the same parse rule.

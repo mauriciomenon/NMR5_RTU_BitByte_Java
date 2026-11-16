@@ -57,8 +57,8 @@
 - settings.gradle: rootProject.name = nmr5-rtu-bitbyte-java (names the jar)
 - gradle.properties: version, mainClassFqn, JVM args, WSLg cursor fix
 - src/bitbyte/AppInfo.java: display name, slug, repo URL, version (jar manifest), About text
-- bitbyte.sh: Linux/macOS/WSLg launcher
-- bitbyte.ps1: Windows PowerShell launcher
+- scripts/variants/bitbyte.sh: Linux/macOS/WSLg launcher of the built jar (dev only)
+- scripts/variants/bitbyte.ps1: Windows PowerShell launcher of the built jar (dev only)
 
 ## Do NOT Touch
 - Bitbyte/ snapshot (legacy NetBeans tree, inactive, name has cedilla in filesystem)

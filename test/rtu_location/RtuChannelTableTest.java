@@ -93,7 +93,7 @@ public class RtuChannelTableTest {
         String frame = new String(Files.readAllBytes(Paths.get("src/bitbyte/MyJFrame.java")), StandardCharsets.UTF_8);
         String generated = frame.substring(frame.indexOf("GEN-BEGIN:initComponents"), frame.indexOf("GEN-END:initComponents"));
         assertFalse(generated.contains("TableRtuChannels") || generated.contains("AnalogCalculatorPanel"));
-        assertTrue(frame.contains("new JMenu(\"Tabelas\")") && frame.contains("new JMenuItem(\"Canais e protocolos\")"));
+        assertTrue(frame.contains("new JMenu(\"Tabelas\")") && frame.contains("item(\"Canais e protocolos\""));
         assertTrue(frame.contains("new JMenu(\"Ferramentas\")"));
         String form = new String(Files.readAllBytes(Paths.get("src/bitbyte/MyJFrame.form")), StandardCharsets.UTF_8);
         assertFalse(form.contains("Canais") || form.contains("Calculadora"));

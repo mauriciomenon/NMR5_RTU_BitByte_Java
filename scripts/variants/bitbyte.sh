@@ -2,7 +2,8 @@
 # NMR5 RTU BitByte (Java) launcher -- Linux/macOS/WSLg
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Repo root: this script lives in scripts/variants/.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Newest built jar (version-aware sort), so a version bump needs no edit here.
 JAR_FILE=$(printf '%s\n' "${SCRIPT_DIR}/build/libs/nmr5-rtu-bitbyte-java-"[0-9]*.jar | sort -V | tail -1)
 

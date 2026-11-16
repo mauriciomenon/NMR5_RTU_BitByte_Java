@@ -32,6 +32,16 @@ class StaticTableModel extends AbstractTableModel {
         return data[rowIndex][columnIndex];
     }
 
+    /** Value the copy actions put on the clipboard; the shown value unless a model decorates it. */
+    Object copyValueAt(int rowIndex, int columnIndex) {
+        return getValueAt(rowIndex, columnIndex);
+    }
+
+    /** Extra texts the search also looks at for this row (e.g. the conductors of a closed cable group). */
+    java.util.List<Object> hiddenSearchValues(int rowIndex) {
+        return java.util.List.of();
+    }
+
     @Override
     public Class<?> getColumnClass(int columnIndex) {
         if (getRowCount() == 0) {

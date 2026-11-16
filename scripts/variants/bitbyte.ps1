@@ -1,7 +1,8 @@
 # NMR5 RTU BitByte (Java) launcher -- Windows PowerShell
 $ErrorActionPreference = "Stop"
 
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+# Repo root: this script lives in scripts/variants/.
+$ScriptDir = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
 # Newest built jar (version-aware sort), so a version bump needs no edit here.
 $JarFile = Get-ChildItem (Join-Path $ScriptDir "build\libs\nmr5-rtu-bitbyte-java-*.jar") -ErrorAction SilentlyContinue |
     Where-Object { $_.BaseName -match '^nmr5-rtu-bitbyte-java-(\d+(\.\d+)+)$' } |

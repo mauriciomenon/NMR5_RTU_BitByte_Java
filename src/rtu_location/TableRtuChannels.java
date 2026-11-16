@@ -16,7 +16,7 @@ public class TableRtuChannels extends JPanel {
         super(new BorderLayout());
 
         JScrollPane pane = TablePanelSupport.createScrollPane(
-            new StaticTableModel(TableData.RTU_CHANNEL_COLUMN_NAMES, TableData.RTU_CHANNEL_DATA),
+            new StaticTableModel(TableData.RTU_CHANNEL_COLUMN_NAMES, TableData.channelRows()),
             new Dimension(900, 700));
         add(TablePanelSupport.createSearchBar(pane), BorderLayout.NORTH);
         add(pane, BorderLayout.CENTER);

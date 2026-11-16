@@ -1,5 +1,15 @@
 package rtu_location;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.logging.Logger;
+
 final class TableData {
 
     // Shown below the RTU table: the two IEC 104 units keep their historic Link values (owner decision 2026-11-13).
@@ -212,6 +222,121 @@ final class TableData {
         {"", "-", "33-36", "91-99", "I", "Violeta"},
         {"", "-", "37-40", "01-09", "II", "Violeta"}
     };
+
+    // External CSV files replace the embedded rows: same file names, headers and folders as the C++ app.
+    static final String[] RTU_CSV_HEADER = {"utr", "som", "logic", "link", "localizacao", "unidade", "cota", "eixo"};
+    static final String[] CABLE_CSV_HEADER = {"cor", "pb", "par", "fio", "anilha", "corAnilha"};
+    static final String[] CHANNEL_CSV_HEADER = {
+        "utr", "logic", "canal", "canal_alternativo", "endereco", "protocolo", "tipo_canal", "baud", "ip", "porta"
+    };
+
+    static Object[][] rtuRows() {
+        return load("rtu_rows.csv", RTU_CSV_HEADER, RTU_DATA);
+    }
+
+    static Object[][] cableRows() {
+        return load("cable_rows.csv", CABLE_CSV_HEADER, CABLE_COLOR_DATA);
+    }
+
+    static Object[][] channelRows() {
+        return load("rtu_channel_rows.csv", CHANNEL_CSV_HEADER, RTU_CHANNEL_DATA);
+    }
+
+    /** The first existing candidate decides: its rows when valid, else (logged) the embedded rows. */
+    static Object[][] load(String fileName, String[] header, Object[][] embedded) {
+        for (Path candidate : candidates(fileName)) {
+            if (Files.isRegularFile(candidate)) {
+                Object[][] rows = readCsv(candidate, header);
+                if (rows != null) {
+                    return rows;
+                }
+                Logger.getLogger(TableData.class.getName()).warning(
+                    "Invalid table data file " + candidate + " - using the embedded rows");
+                return embedded;
+            }
+        }
+        return embedded;
+    }
+
+    // C++: <app>/data, <app>/../data, <app>/../share/nmr5-rtu/data, <current dir>/data. The app folder is the
+    // jpackage launcher's folder, or the jar's folder when run with java -jar.
+    static List<Path> candidates(String fileName) {
+        List<Path> result = new ArrayList<>();
+        Path appDir = appDir();
+        if (appDir != null) {
+            result.add(appDir.resolve("data").resolve(fileName));
+            result.add(appDir.resolve("../data").resolve(fileName).normalize());
+            result.add(appDir.resolve("../share/nmr5-rtu/data").resolve(fileName).normalize());
+        }
+        result.add(Paths.get("data", fileName).toAbsolutePath());
+        return result;
+    }
+
+    private static Path appDir() {
+        try {
+            String launcher = System.getProperty("jpackage.app-path");
+            if (launcher != null) {
+                return Paths.get(launcher).toAbsolutePath().getParent();
+            }
+            Path code = Paths.get(TableData.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            return Files.isRegularFile(code) ? code.getParent() : null;
+        } catch (Exception unknown) {
+            return null;
+        }
+    }
+
+    // Byte order mark some editors (Excel, Notepad) put at the start of a UTF-8 file; written as a number (ASCII source).
+    private static final String BOM = String.valueOf((char) 0xFEFF);
+
+    /** Rows of a UTF-8 CSV with exactly this header and field count, or null when invalid or empty. */
+    static Object[][] readCsv(Path file, String[] header) {
+        List<String> lines;
+        try {
+            lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        } catch (IOException | RuntimeException unreadable) {
+            return null;
+        }
+        if (lines.isEmpty() || !Arrays.asList(header).equals(splitCsvLine(lines.get(0).replace(BOM, "")))) {
+            return null;
+        }
+        List<Object[]> rows = new ArrayList<>();
+        for (String line : lines.subList(1, lines.size())) {
+            if (line.isBlank()) {
+                continue;
+            }
+            List<String> fields = splitCsvLine(line);
+            if (fields.size() != header.length) {
+                return null;
+            }
+            rows.add(fields.toArray());
+        }
+        return rows.isEmpty() ? null : rows.toArray(new Object[0][]);
+    }
+
+    // Same rules as the C++ splitCsvLine: comma separated, "..." quotes, "" inside quotes, fields trimmed.
+    static List<String> splitCsvLine(String line) {
+        List<String> fields = new ArrayList<>();
+        StringBuilder field = new StringBuilder();
+        boolean quoted = false;
+        for (int i = 0; i < line.length(); i++) {
+            char ch = line.charAt(i);
+            if (ch == '"') {
+                if (quoted && i + 1 < line.length() && line.charAt(i + 1) == '"') {
+                    field.append(ch);
+                    i++;
+                } else {
+                    quoted = !quoted;
+                }
+            } else if (ch == ',' && !quoted) {
+                fields.add(field.toString().trim());
+                field.setLength(0);
+            } else {
+                field.append(ch);
+            }
+        }
+        fields.add(field.toString().trim());
+        return fields;
+    }
 
     private TableData() {
     }

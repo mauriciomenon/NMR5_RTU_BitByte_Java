@@ -15,7 +15,7 @@ public class TableRTU extends JPanel {
         super(new BorderLayout());
 
         JScrollPane pane = TablePanelSupport.createScrollPane(
-            new StaticTableModel(TableData.RTU_COLUMN_NAMES, TableData.RTU_DATA),
+            new StaticTableModel(TableData.RTU_COLUMN_NAMES, TableData.rtuRows()),
             new Dimension(650, 1050));
         add(TablePanelSupport.createSearchBar(pane), BorderLayout.NORTH);
         add(pane, BorderLayout.CENTER);

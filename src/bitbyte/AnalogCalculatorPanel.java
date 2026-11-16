@@ -1,7 +1,7 @@
 package bitbyte;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
+
 import java.awt.GridLayout;
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -39,6 +39,7 @@ public class AnalogCalculatorPanel extends JPanel {
     final JTextField rawInt = output();
     final JTextField rawHex = output();
     final JLabel status = new JLabel(EMPTY);
+    private boolean warning;
 
     public AnalogCalculatorPanel() {
         super(new BorderLayout(0, 8));
@@ -124,9 +125,25 @@ public class AnalogCalculatorPanel extends JPanel {
         setStatus(result.outOfScale ? "FORA ESCALA | " + text : text, result.outOfScale);
     }
 
+    /** Limpar filtros/calculos: back to the values the window opens with. */
+    void reset() {
+        mode.setSelectedIndex(0);
+        applyPreset("4", "20", "0", "10", "5");
+    }
+
     private void setStatus(String text, boolean warning) {
+        this.warning = warning;
         status.setText(text);
-        status.setForeground(warning ? new Color(0xB00020) : new JLabel().getForeground());
+        status.setForeground(warning ? Themes.warning() : new JLabel().getForeground());
+    }
+
+    // A theme change keeps a shown warning in the warning colour of the new theme.
+    @Override
+    public void updateUI() {
+        super.updateUI();
+        if (status != null) {
+            setStatus(status.getText(), warning);
+        }
     }
 
     // Like "%.6g" in the Python app, without the trailing zeros Java's %g keeps ("12.0000").

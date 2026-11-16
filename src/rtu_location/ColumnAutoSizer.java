@@ -4,7 +4,9 @@ package rtu_location;
 
 import java.awt.Component;
 import java.awt.FontMetrics;
+import javax.swing.Icon;
 import javax.swing.JTable;
+import javax.swing.UIManager;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
@@ -23,14 +25,12 @@ public class ColumnAutoSizer {
             return;
         }
  
-        FontMetrics headerFontMetrics = tableHeader.getFontMetrics(tableHeader.getFont());
- 
         int[] minWidths = new int[table.getColumnCount()];
         int[] maxWidths = new int[table.getColumnCount()];
- 
+
         for(int columnIndex = 0; columnIndex < table.getColumnCount(); columnIndex++) {
-            int headerWidth = headerFontMetrics.stringWidth(table.getColumnName(columnIndex));
- 
+            int headerWidth = headerWidth(table, columnIndex);
+
             minWidths[columnIndex] = headerWidth + columnMargin;
  
             int maxWidth = getMaximalRequiredColumnWidth(table, columnIndex, headerWidth);
@@ -46,11 +46,27 @@ public class ColumnAutoSizer {
             }
  
             if(maxWidths[i] > 0) {
-                table.getColumnModel().getColumn(i).setMaxWidth(maxWidths[i]);
- 
+                // The last column takes the free width of a wide window (no empty strip at the right).
+                table.getColumnModel().getColumn(i).setMaxWidth(i == minWidths.length - 1 ? Integer.MAX_VALUE : maxWidths[i]);
+                // Preferred width = content width: the table asks for room for every column (no cut).
+                table.getColumnModel().getColumn(i).setPreferredWidth(maxWidths[i]);
                 table.getColumnModel().getColumn(i).setWidth(maxWidths[i]);
             }
         }
+    }
+
+    /** Header as drawn (renderer insets included) plus room for the sort arrow shown after a click. */
+    static int headerWidth(JTable table, int columnIndex) {
+        TableColumn column = table.getColumnModel().getColumn(columnIndex);
+        TableCellRenderer renderer = column.getHeaderRenderer() != null
+            ? column.getHeaderRenderer() : table.getTableHeader().getDefaultRenderer();
+        Component header = renderer.getTableCellRendererComponent(table, column.getHeaderValue(), false, false, -1,
+            columnIndex);
+        Icon arrow = UIManager.getIcon("Table.ascendingSortIcon");
+        int arrowWidth = arrow == null ? 0 : arrow.getIconWidth() + 4;
+        FontMetrics metrics = table.getTableHeader().getFontMetrics(table.getTableHeader().getFont());
+        return Math.max(header.getPreferredSize().width, metrics.stringWidth(table.getColumnName(columnIndex)))
+            + arrowWidth;
     }
  
     static void adjustMaximumWidths(int tableWidth, int[] minWidths, int[] maxWidths) {
@@ -82,6 +98,10 @@ public class ColumnAutoSizer {
  
         TableCellRenderer cellRenderer = column.getCellRenderer();
  
+        if(cellRenderer == null) {
+            // The look and feel's renderer for the column class: same insets as the cells on screen.
+            cellRenderer = table.getDefaultRenderer(table.getColumnClass(columnIndex));
+        }
         if(cellRenderer == null) {
             cellRenderer = new DefaultTableCellRenderer();
         }
