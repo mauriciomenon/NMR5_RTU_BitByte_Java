@@ -35,8 +35,11 @@ public class MyJFrame extends javax.swing.JFrame {
         tools.add(item("Limpar filtros/calculos", this::clearEverything));
         JMenu tables = new JMenu("Tabelas");
         tables.add(item("Canais e protocolos", () -> showTable(TableRtuChannels.TITLE, new TableRtuChannels())));
-        tables.add(item("Localizacao das UTRs", () -> showTable(TableRTU.TITLE, new TableRTU())));
-        tables.add(item("Cores dos cabos", () -> showTable(TableCableColor.TITLE, new TableCableColor())));
+        // One action each for the menu item and the button of the main window (same name, same command).
+        tables.add(new JMenuItem(utrTableAction));
+        tables.add(new JMenuItem(cableTableAction));
+        ShowUTR1.setAction(utrTableAction);
+        jButton_show_CColor.setAction(cableTableAction);
         menuBar.add(tools);
         menuBar.add(tables);
         menuBar.add(settings);
@@ -60,6 +63,19 @@ public class MyJFrame extends javax.swing.JFrame {
     private final JMenu settings = new JMenu("Configuracoes");
     private final JMenu help = new JMenu("Ajuda");
     private final JMenu theme = new JMenu("Tema");
+
+    final javax.swing.Action utrTableAction = action("Localizacao das UTRs", () -> showTable(TableRTU.TITLE, new TableRTU()));
+    final javax.swing.Action cableTableAction = action("Cores dos cabos",
+        () -> showTable(TableCableColor.TITLE, new TableCableColor()));
+
+    private static javax.swing.Action action(String name, Runnable command) {
+        return new javax.swing.AbstractAction(name) {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                command.run();
+            }
+        };
+    }
 
     private static JMenuItem item(String text, Runnable action) {
         JMenuItem item = new JMenuItem(text);
@@ -151,7 +167,6 @@ public class MyJFrame extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(255, 255, 255));
 
-        jLabel4.setFont(new java.awt.Font("Tahoma", 0, 10)); // NOI18N
         jLabel4.setText("Sugestoes/erros: Menon");
 
         jLabel7.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
@@ -166,21 +181,11 @@ public class MyJFrame extends javax.swing.JFrame {
         jLabel5.setText("Localizacao Fisica, Logica e Codigo SOM");
 
         ShowUTR1.setText("Localizacao das UTRs");
-        ShowUTR1.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                ShowUTR1ActionPerformed(evt);
-            }
-        });
 
         jLabel9.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
         jLabel9.setText("Codigo de cores dos fios das UTRs (Preto e Branco, Coloridos, 8 ou 9 fios)");
 
-        jButton_show_CColor.setText("Codigo e Cores dos Cabos de UTRs");
-        jButton_show_CColor.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                jButton_show_CColorActionPerformed(evt);
-            }
-        });
+        jButton_show_CColor.setText("Cores dos cabos");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -223,9 +228,9 @@ public class MyJFrame extends javax.swing.JFrame {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel4)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, 1150)
+                        .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, 1150)
                         .addGroup(layout.createSequentialGroup()
                             .addGap(10, 10, 10)
                             .addComponent(jLabel7))))
@@ -234,26 +239,19 @@ public class MyJFrame extends javax.swing.JFrame {
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jLabel7)
                 .addGap(8, 8, 8)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jLabel4))
+                .addComponent(jLabel4)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-    private void ShowUTR1ActionPerformed(java.awt.event.ActionEvent evt) {
-        showTable(TableRTU.TITLE, new TableRTU());
-    }
-
-    private void jButton_show_CColorActionPerformed(java.awt.event.ActionEvent evt) {
-        showTable(TableCableColor.TITLE, new TableCableColor());
-    }
 
     private void clearAllFields() {
         converter.reset();

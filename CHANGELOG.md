@@ -46,7 +46,10 @@ Correcao do conversor digital (SOSTAT); mesma regra, mesmos textos e mesmos veto
   em janela propria, nao modal; abrir de novo traz a mesma janela para frente.
 - Nota da tabela de UTRs: "Obs.: UTR506 e UTR506-1 utilizam o protocolo IEC 60870-5-104 (TCP); os valores de Link
   mantidos sao os do enlace anterior." Calculadora: `eng` virou `ENG` (dica "Unidades de Engenharia").
-- Janela principal maximizada: o conteudo fica centralizado no alto, em vez de ir para o canto de baixo a direita.
+- Janela principal maior ou maximizada: os paineis crescem junto ate 1150 px de largura e o conteudo fica no centro
+  (antes: coluna estreita encostada num canto). Rodape `Sugestoes/erros` na fonte normal do app (antes, menor).
+- Os botoes `Localizacao das UTRs` e `Cores dos cabos` da janela principal sao a mesma acao dos itens do menu
+  `Tabelas` (mesmo nome; o botao dos cabos chamava `Codigo e Cores dos Cabos de UTRs`).
 - O README traz a fonte e os tipos de canal da tabela `Canais e protocolos` (antes numa nota embaixo da tabela).
 - Flags de teste `--bitbyt <n>`, `--pntno <n>`, `--scope-tip` e `--guide`, para capturas do executavel sem mouse
   ou teclado.
