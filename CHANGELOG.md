@@ -47,6 +47,7 @@ Correcao do conversor digital (SOSTAT); mesma regra, mesmos textos e mesmos veto
 - Nota da tabela de UTRs: "Obs.: UTR506 e UTR506-1 utilizam o protocolo IEC 60870-5-104 (TCP); os valores de Link
   mantidos sao os do enlace anterior." Calculadora: `eng` virou `ENG` (dica "Unidades de Engenharia").
 - Janela principal maximizada: o conteudo fica centralizado no alto, em vez de ir para o canto de baixo a direita.
+- O README traz a fonte e os tipos de canal da tabela `Canais e protocolos` (antes numa nota embaixo da tabela).
 - Flags de teste `--bitbyt <n>`, `--pntno <n>`, `--scope-tip` e `--guide`, para capturas do executavel sem mouse
   ou teclado.
 

@@ -220,7 +220,7 @@ public class MyJFrame extends javax.swing.JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel4)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
@@ -229,7 +229,7 @@ public class MyJFrame extends javax.swing.JFrame {
                         .addGroup(layout.createSequentialGroup()
                             .addGap(10, 10, 10)
                             .addComponent(jLabel7))))
-                .addContainerGap())
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -310,7 +310,10 @@ public class MyJFrame extends javax.swing.JFrame {
         if (args.contains("--scope-tip")) {
             // Kept on screen for the capture (Swing hides a tooltip after 4 s).
             javax.swing.ToolTipManager.sharedInstance().setDismissDelay(60_000);
-            java.awt.EventQueue.invokeLater(converter::showScopeTip);
+            // After the window settles: a real pointer that the new window appears under would hide an earlier tip.
+            javax.swing.Timer later = new javax.swing.Timer(1500, evt -> converter.showScopeTip());
+            later.setRepeats(false);
+            later.start();
         }
         String[] calc = String.valueOf(flag(args, "--calc")).split(";");
         if (calc.length == 5) {
