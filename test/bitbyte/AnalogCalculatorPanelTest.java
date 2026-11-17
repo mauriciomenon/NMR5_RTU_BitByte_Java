@@ -1,14 +1,20 @@
 package bitbyte;
 
 import java.awt.image.BufferedImage;
+import java.util.Random;
+import javax.swing.JTextField;
 import operacoes.AnalogCalculator.Transducer;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Calculator window: every field recalculates the others and nothing typed is cleared. */
+/**
+ * Calculator window, same form rule as the Web app (tests/calculadora_v2.mjs, section 3): one edit recalculates
+ * the rest, the edited field is never rewritten, an error rewrites nothing.
+ */
 public class AnalogCalculatorPanelTest {
 
     private static String point(AnalogCalculatorPanel panel) {
@@ -18,7 +24,8 @@ public class AnalogCalculatorPanelTest {
 
     private static String config(AnalogCalculatorPanel panel) {
         return String.join(" ", String.valueOf(panel.transducer.getSelectedItem()), String.valueOf(panel.span.getSelectedItem()),
-            panel.rangeInf.getText(), panel.rangeSup.getText(), panel.bias.getText(), panel.scale.getText());
+            panel.limInf.getText(), panel.limSup.getText(), panel.rangeInf.getText(), panel.rangeSup.getText(),
+            panel.bias.getText(), panel.scale.getText());
     }
 
     private static String row(AnalogCalculatorPanel panel, int row) {
@@ -29,133 +36,173 @@ public class AnalogCalculatorPanelTest {
         return text.toString();
     }
 
+    private static JTextField[] fields(AnalogCalculatorPanel p) {
+        return new JTextField[] {p.limInf, p.limSup, p.rangeInf, p.rangeSup, p.bias, p.scale, p.measured, p.current,
+            p.rawInt, p.rawHex};
+    }
+
+    private static String all(AnalogCalculatorPanel panel) {
+        return config(panel) + " | " + point(panel);
+    }
+
+    // Spreadsheet example: 4-20 mA, Unipolar, 0..80, Medido 40.
+    private static AnalogCalculatorPanel start() {
+        AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
+        panel.setValues(Transducer.MA_4_20, AnalogCalculatorPanel.UNIPOLAR, "0", "80", "40");
+        return panel;
+    }
+
     @Test
     void opensWithTheDefaultExampleCalculated() {
         AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
-
-        assertEquals("4-20 mA Unipolar 0 10 -2.5 10", config(panel));
+        assertEquals("4-20 mA Unipolar 4 20 0 10 -2.5 10", config(panel));
         assertEquals("5 12 19660 0x4ccc", point(panel));
         assertEquals("12 mA | 50.0% range | 60.0% raw", panel.status.getText());
-        assertEquals("[Eng (UTR), mA, INT16, HEX16, Eng (SCADA)]", java.util.Arrays.toString(AnalogCalculatorPanel.TABLE_COLUMNS));
+        assertEquals("[Eng, mA, INT16, HEX16, SCADA]", java.util.Arrays.toString(AnalogCalculatorPanel.TABLE_COLUMNS));
         assertEquals("0 4 6553 0x1999 -0.000152593", row(panel, 0));
         assertEquals("5 12 19660 0x4ccc 4.99992", row(panel, 2));
         assertEquals("10 20 32767 0x7fff 10", row(panel, 4));
     }
 
     @Test
-    void anyPointFieldRecalculatesTheOthersAndKeepsWhatWasTyped() {
-        AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
-        panel.rawInt.setText("32767");
-        assertEquals("10 20 32767 0x7fff", point(panel));
+    void valueFieldsRecalculateTheOthersAndKeepWhatWasTyped() {
+        AnalogCalculatorPanel panel = start();
+        assertEquals("4-20 mA Unipolar 4 20 0 80 -20 80", config(panel));
+        assertEquals("40 12 19660 0x4ccc", point(panel));
+        assertEquals("0 4 6553 0x1999 -0.00122074", row(panel, 0));
 
-        panel.rawHex.setText(" 0xE667 ");
-        assertEquals("-6553", panel.rawInt.getText());
-        assertEquals(" 0xE667 ", panel.rawHex.getText());
-        assertEquals("-3.99976", panel.current.getText());
-        assertEquals("FORA ESCALA | -4 mA | -50.0% range | -20.0% raw", panel.status.getText());
-
-        panel.current.setText("16");
-        assertEquals("7.5 16 26213 0x6665", point(panel));
-
-        panel.measured.setText("11");
-        assertEquals("11 21.6 -- --", point(panel));
-    }
-
-    @Test
-    void invalidInputOnlyShowsTheMessageAndClearsNothing() {
-        AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
-        panel.measured.setText("abc");
-        assertEquals("Medido: valor numerico invalido.", panel.status.getText());
-        assertEquals("abc 12 19660 0x4ccc", point(panel));
-        assertEquals("4-20 mA Unipolar 0 10 -2.5 10", config(panel));
-
-        panel.measured.setText("5");
-        panel.rangeSup.setText("0");
-        assertEquals("Range superior deve ser diferente do inferior", panel.status.getText());
-        assertEquals("0", panel.rangeSup.getText());
-        assertEquals("5 12 19660 0x4ccc", point(panel));
-
-        panel.rangeSup.setText("10");
-        panel.rawInt.setText("32768");
-        assertEquals("INT16 deve ser um inteiro entre -32768 e 32767.", panel.status.getText());
-        assertEquals("5 12 32768 0x4ccc", point(panel));
-
-        // Fixing the field recalculates again.
-        panel.rawInt.setText("32767");
-        assertEquals("10 20 32767 0x7fff", point(panel));
-        assertEquals("20 mA | 100.0% range | 100.0% raw", panel.status.getText());
-    }
-
-    @Test
-    void rangeGivesBiasScaleAndKeepsThePointTyped() {
-        AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
+        panel.rawInt.setText("6553");
+        assertEquals("-0.00122074 3.99976 6553 0x1999", point(panel));
         panel.rangeSup.setText("100");
-        assertEquals("4-20 mA Unipolar 0 100 -25 100", config(panel));
-        assertEquals("5 4.8 7864 0x1eb8", point(panel));
+        // The INT16 typed last stays the source; Medido and BIAS/SCALE follow the new range.
+        assertEquals("4-20 mA Unipolar 4 20 0 100 -25 100", config(panel));
+        assertEquals("6553", panel.rawInt.getText());
 
-        panel.rawInt.setText("19660");
-        panel.rangeSup.setText("80");
-        // The INT16 typed last stays the source; the engineering value follows the new range.
-        assertEquals("19660", panel.rawInt.getText());
-        assertEquals("39.9994", panel.measured.getText());
+        AnalogCalculatorPanel hex = start();
+        hex.rawHex.setText("7fff");
+        assertEquals("80 20 32767 7fff", point(hex));
+
+        hex.measured.setText("90");
+        assertEquals("90 22 -- --", point(hex));
+        assertTrue(hex.status.getText().startsWith("FORA ESCALA"));
     }
 
     @Test
-    void biasScaleGiveTheRangeOfTheChosenTransducer() {
-        AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
+    void biasScaleGiveTheRangeOnlyForAChosenTransducer() {
+        AnalogCalculatorPanel panel = start();
         panel.bias.setText("-25");
         panel.scale.setText("100");
-        assertEquals("4-20 mA Unipolar 0 100 -25 100", config(panel));
+        assertEquals("4-20 mA Unipolar 4 20 0 100 -25 100", config(panel));
 
-        panel.transducer.setSelectedItem(Transducer.MA_0_20);
-        assertEquals("0-20 mA Unipolar -25 100 -25 100", config(panel));
+        AnalogCalculatorPanel zero = start();
+        zero.transducer.setSelectedItem(Transducer.MA_0_20);
+        assertEquals("0-20 mA Unipolar 0 20 0 80 0 80", config(zero));
+        zero.bias.setText("-36");
+        assertEquals("0-20 mA Unipolar 0 20 -36 80 -36 80", config(zero));
 
-        panel.scale.setText("-25");
-        assertEquals("SCALE deve ser diferente do BIAS", panel.status.getText());
-        assertEquals("0-20 mA Unipolar -25 100 -25 -25", config(panel));
+        // Typed limits: the same BIAS/SCALE fit any current range, so there is no inverse.
+        AnalogCalculatorPanel custom = start();
+        custom.limInf.setText("2");
+        assertEquals("outro Unipolar 2 20 0 80 -8.88889 80", config(custom));
+        String before = all(custom);
+        custom.bias.setText("-5");
+        assertEquals("BIAS/SCALE -> Range so com transdutor 4-20 ou 0-20 mA escolhido.", custom.status.getText());
+        assertEquals(before.replace(" -8.88889 ", " -5 "), all(custom));
 
-        // Editing the range again makes the range the source.
-        panel.rangeInf.setText("0");
-        assertEquals("0-20 mA Unipolar 0 100 0 100", config(panel));
+        custom.limInf.setText("4");
+        assertEquals(Transducer.MA_4_20, custom.transducer.getSelectedItem());
     }
 
     @Test
     void bipolarIsZeroToTwentyBothSigns() {
-        AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
+        AnalogCalculatorPanel panel = start();
+        panel.rangeInf.setText("-80");
         panel.span.setSelectedItem(AnalogCalculatorPanel.BIPOLAR);
-        assertEquals(Transducer.MA_0_20, panel.transducer.getSelectedItem());
-
-        panel.rangeInf.setText("-100");
-        panel.rangeSup.setText("100");
-        assertEquals("0-20 mA Bipolar -100 100 0 100", config(panel));
-        assertEquals("-100 -20 -32768 0x8000 -100.003", row(panel, 0));
-        assertEquals("-50 -10 -16384 0xc000 -50.0015", row(panel, 1));
+        assertEquals("0-20 mA Bipolar -20 20 -80 80 0 80", config(panel));
+        assertEquals("-80 -20 -32768 0x8000 -80.0024", row(panel, 0));
+        assertEquals("-40 -10 -16384 0xc000 -40.0012", row(panel, 1));
         assertEquals("0 0 0 0x0000 0", row(panel, 2));
-        assertEquals("50 10 16383 0x3fff 49.9985", row(panel, 3));
-        assertEquals("100 20 32767 0x7fff 100", row(panel, 4));
+        assertEquals("40 10 16383 0x3fff 39.9988", row(panel, 3));
+        assertEquals("80 20 32767 0x7fff 80", row(panel, 4));
 
         panel.rawInt.setText("-16384");
-        assertEquals("-50.0015 -10 -16384 0xc000", point(panel));
+        assertEquals("-40 -10 -16384 0xc000", point(panel));
         assertFalse(panel.status.getText().startsWith("FORA ESCALA"));
 
-        panel.span.setSelectedItem(AnalogCalculatorPanel.UNIPOLAR);
-        assertEquals(Transducer.MA_0_20, panel.transducer.getSelectedItem());
-        assertTrue(panel.status.getText().startsWith("FORA ESCALA"), "negative INT16 is out of a unipolar range");
+        // BIAS/SCALE -> Range in bipolar: inf = 2 x BIAS - SCALE.
+        panel.bias.setText("10");
+        assertEquals("0-20 mA Bipolar -20 20 -60 80 10 80", config(panel));
+
+        // 4-20 mA has no bipolar: choosing it goes back to Unipolar.
+        panel.transducer.setSelectedItem(Transducer.MA_4_20);
+        assertEquals("4-20 mA Unipolar 4 20 -60 80", config(panel).substring(0, "4-20 mA Unipolar 4 20 -60 80".length()));
+    }
+
+    @Test
+    void errorsRewriteNothing() {
+        String[][] edits = {{"measured", "-"}, {"measured", ""}, {"rawInt", "40000"}, {"rawHex", "g"},
+            {"rangeSup", "0"}, {"limSup", "abc"}, {"bias", ","}};
+        for (String[] edit : edits) {
+            AnalogCalculatorPanel panel = start();
+            String before = all(panel);
+            JTextField field = field(panel, edit[0]);
+            String typedBefore = field.getText();
+            field.setText(edit[1]);
+            String expected = before.replaceFirst("(^| )" + java.util.regex.Pattern.quote(typedBefore) + "( |$)",
+                "$1" + java.util.regex.Matcher.quoteReplacement(edit[1]) + "$2");
+            assertNotEquals("", panel.status.getText());
+            assertTrue(panel.status.getForeground().equals(Themes.warning()), edit[0]);
+            // Only the edited field changed (limSup "abc" also turns the transducer into "outro").
+            assertEquals(expected.replace("4-20 mA", panel.transducer.getSelectedItem().toString()), all(panel),
+                edit[0] + "=" + edit[1]);
+        }
+    }
+
+    private static JTextField field(AnalogCalculatorPanel p, String name) {
+        try {
+            return (JTextField) AnalogCalculatorPanel.class.getDeclaredField(name).get(p);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    // Random edit sequences: the edited field keeps exactly what was typed and no field is ever emptied.
+    @Test
+    void randomEditsNeverRewriteTheEditedFieldNorEmptyAnother() {
+        AnalogCalculatorPanel panel = start();
+        Random random = new Random(7);
+        JTextField[] fields = fields(panel);
+        for (int i = 0; i < 3000; i++) {
+            int pick = random.nextInt(fields.length + 2);
+            if (pick == fields.length) {
+                panel.transducer.setSelectedIndex(random.nextInt(3));
+                continue;
+            }
+            if (pick == fields.length + 1) {
+                panel.span.setSelectedIndex(random.nextInt(2));
+                continue;
+            }
+            JTextField field = fields[pick];
+            String text = field == panel.rawHex ? Integer.toHexString(random.nextInt(0x10000))
+                : field == panel.rawInt ? String.valueOf(random.nextInt(65536) - 32768)
+                : String.valueOf(Math.round((random.nextDouble() - 0.3) * 2000) / 10.0);
+            field.setText(text);
+            assertEquals(text, field.getText(), "edit " + i);
+            for (JTextField other : fields) {
+                assertFalse(other.getText().isEmpty(), "edit " + i + " emptied a field");
+            }
+        }
     }
 
     @Test
     void resetGoesBackToTheDefaults() {
-        AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
+        AnalogCalculatorPanel panel = start();
         panel.span.setSelectedItem(AnalogCalculatorPanel.BIPOLAR);
         panel.bias.setText("3");
         panel.rawHex.setText("7fff");
         panel.reset();
-        assertEquals("4-20 mA Unipolar 0 10 -2.5 10", config(panel));
+        assertEquals("4-20 mA Unipolar 4 20 0 10 -2.5 10", config(panel));
         assertEquals("5 12 19660 0x4ccc", point(panel));
-        panel.span.setSelectedItem(AnalogCalculatorPanel.BIPOLAR);
-        // Bipolar exists only for 0-20 mA: choosing 4-20 mA goes back to Unipolar.
-        panel.transducer.setSelectedItem(Transducer.MA_4_20);
-        assertEquals(AnalogCalculatorPanel.UNIPOLAR, panel.span.getSelectedItem());
     }
 
     @Test

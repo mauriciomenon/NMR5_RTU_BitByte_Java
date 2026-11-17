@@ -368,120 +368,126 @@ public class AnalogCalculatorTest {
         }
     }
 
-    private static final Transducer T420 = Transducer.MA_4_20;
-    private static final Transducer T020 = Transducer.MA_0_20;
+    // ---- Calculator v2: same vectors as the Web app (tests/calculadora_v2.mjs), the parity reference ----
 
-    private static void assertTable(Result[] points, double[] eng, double[] ma, int[] raw, String[] hex) {
+    private static void assertTable(Result[] points, double[][] rows, String[] hex) {
         for (int i = 0; i < points.length; i++) {
-            assertEquals(eng[i], points[i].measured, 1e-9, "eng " + i);
-            assertEquals(ma[i], points[i].currentMa, 1e-9, "mA " + i);
-            assertEquals(raw[i], points[i].rawInt16, "INT16 " + i);
+            assertEquals(rows[i][0], points[i].measured, 1e-9, "eng " + i);
+            assertEquals(rows[i][1], points[i].currentMa, 1e-9, "mA " + i);
+            assertEquals((int) rows[i][2], points[i].rawInt16, "INT16 " + i);
             assertEquals(hex[i], points[i].rawHex16, "HEX16 " + i);
             assertFalse(points[i].outOfScale, "point " + i);
         }
     }
 
     @Test
-    void transducerLimits() {
-        assertEquals(4.0, T420.limInf(false));
-        assertEquals(0.0, T020.limInf(false));
-        assertEquals(-20.0, T020.limInf(true));
-        assertEquals("Bipolar so existe para 0-20 mA", error(() -> T420.limInf(true)));
-        assertEquals("[0-20 mA, 4-20 mA]", java.util.Arrays.toString(Transducer.values()));
-    }
-
-    @Test
     void spreadsheetTableUnipolar() {
-        Result[] t420 = AnalogCalculator.points(T420, false, 0, 80);
-        assertTable(t420, new double[] {0, 20, 40, 60, 80}, new double[] {4, 8, 12, 16, 20},
-            new int[] {6553, 13106, 19660, 26213, 32767}, new String[] {"0x1999", "0x3332", "0x4ccc", "0x6665", "0x7fff"});
-        assertEquals(-20.0, t420[0].bias);
-        assertEquals(80.0, t420[0].scale);
-
-        Result[] t020 = AnalogCalculator.points(T020, false, 0, 80);
-        assertTable(t020, new double[] {0, 20, 40, 60, 80}, new double[] {0, 5, 10, 15, 20},
-            new int[] {0, 8191, 16383, 24575, 32767}, new String[] {"0x0000", "0x1fff", "0x3fff", "0x5fff", "0x7fff"});
-        assertEquals(0.0, t020[0].bias);
-        assertEquals(80.0, t020[0].scale);
+        Result[] points = AnalogCalculator.points(4, 20, 0, 80, false);
+        assertTable(points, new double[][] {{0, 4, 6553}, {20, 8, 13106}, {40, 12, 19660}, {60, 16, 26213}, {80, 20, 32767}},
+            new String[] {"0x1999", "0x3332", "0x4ccc", "0x6665", "0x7fff"});
+        for (Result r : points) {
+            assertEquals(-20.0, r.bias);
+            assertEquals(80.0, r.scale);
+            // The SCADA reads the truncated INT16 back at most one count below.
+            assertTrue(r.scadaEng <= r.measured + 1e-12 && r.measured - r.scadaEng <= 80.0 / 32767 + 1e-12, "" + r.scadaEng);
+        }
     }
 
-    // Spreadsheet "Bipolar", 0-20 mA, max 100: -max, -50%, BIAS, +50%, max.
+    // 0-20 bipolar, max 80 in the spreadsheet = Range -80..80 here (Range inf is the value at -20 mA).
     @Test
     void spreadsheetTableBipolar() {
-        Result[] points = AnalogCalculator.points(T020, true, -100, 100);
-        assertTable(points, new double[] {-100, -50, 0, 50, 100}, new double[] {-20, -10, 0, 10, 20},
-            new int[] {-32768, -16384, 0, 16383, 32767}, new String[] {"0x8000", "0xc000", "0x0000", "0x3fff", "0x7fff"});
-        assertEquals(0.0, points[0].bias);
-        assertEquals(100.0, points[0].scale);
-        assertEquals(-100.0, points[0].rawPercent, 1e-9);
-        // Column I of the spreadsheet: the SCADA divides by 32767 on both sides.
-        assertEquals(-100.0 * 32768 / 32767, points[0].scadaEng, 1e-9);
-        assertEquals(100.0, points[4].scadaEng, 1e-9);
-    }
-
-    @Test
-    void bipolarRawCountsBothHalves() {
-        Result low = AnalogCalculator.calculate(-20, 20, -100, 100, -32768, Mode.RAW_INT16, true);
-        assertEquals(-20.0, low.currentMa, 1e-12);
-        assertEquals(low.scadaEng, low.measured);
-        assertFalse(low.outOfScale);
-        assertEquals("0x8000", low.rawHex16);
-        // A negative current counts on 32768 (ROUNDDOWN), a positive one on 32767 (INT).
-        assertEquals(-16384, AnalogCalculator.calculate(-20, 20, -100, 100, -10, Mode.CURRENT_MA, true).rawInt16);
-        assertEquals(16383, AnalogCalculator.calculate(-20, 20, -100, 100, 10, Mode.CURRENT_MA, true).rawInt16);
-        assertEquals(-6553, AnalogCalculator.calculate(-20, 20, -100, 100, -4, Mode.CURRENT_MA, true).rawInt16);
-        assertTrue(AnalogCalculator.calculate(-20, 20, -100, 100, -20.01, Mode.CURRENT_MA, true).outOfScale);
-        // Unipolar keeps a negative raw out of scale.
-        assertTrue(AnalogCalculator.calculate(0, 20, 0, 100, -1, Mode.RAW_INT16, false).outOfScale);
-    }
-
-    @Test
-    void inversePathBiasScaleToRange() {
-        double[][] cases = {
-            // transducer (0 = 0-20, 4 = 4-20, -20 = bipolar), BIAS, SCALE, Range inf, Range sup
-            {4, -25, 100, 0, 100}, {4, -20, 80, 0, 80}, {4, -15, 10, -10, 10},
-            {0, -36, 36, -36, 36}, {0, 0, 100, 0, 100}, {-20, 0, 100, -100, 100}};
-        for (double[] c : cases) {
-            Transducer type = c[0] == 4 ? T420 : T020;
-            boolean bipolar = c[0] < 0;
-            double[] range = AnalogCalculator.rangeFromBiasScale(type, bipolar, fmt(c[1]), fmt(c[2]));
-            assertEquals(c[3], range[0], 1e-9, java.util.Arrays.toString(c));
-            assertEquals(c[4], range[1], 1e-9, java.util.Arrays.toString(c));
-            // And back: the range gives the same BIAS and SCALE.
-            Result forward = AnalogCalculator.points(type, bipolar, range[0], range[1])[0];
-            assertEquals(c[1], forward.bias, 1e-9);
-            assertEquals(c[2], forward.scale, 1e-9);
+        Result[] points = AnalogCalculator.points(-20, 20, -80, 80, true);
+        assertTable(points, new double[][] {{-80, -20, -32768}, {-40, -10, -16384}, {0, 0, 0}, {40, 10, 16383}, {80, 20, 32767}},
+            new String[] {"0x8000", "0xc000", "0x0000", "0x3fff", "0x7fff"});
+        for (Result r : points) {
+            assertEquals(0.0, r.bias, "BIAS is the value at 0 mA");
+            assertEquals(80.0, r.scale);
         }
-        // Same BIAS/SCALE, other transducer: other range (the type must be chosen).
-        assertEquals(-25.0, AnalogCalculator.rangeFromBiasScale(T020, false, "-25", "100")[0]);
-        assertEquals("SCALE deve ser diferente do BIAS", error(() -> AnalogCalculator.rangeFromBiasScale(T420, false, "5", "5,0")));
-        assertEquals("BIAS: valor numerico invalido.", error(() -> AnalogCalculator.rangeFromBiasScale(T420, false, "x", "5")));
-        assertEquals("SCALE: valor numerico invalido.", error(() -> AnalogCalculator.rangeFromBiasScale(T420, false, "1", "")));
-        assertEquals("Bipolar so existe para 0-20 mA", error(() -> AnalogCalculator.rangeFromBiasScale(T420, true, "0", "1")));
-    }
-
-    private static String fmt(double value) {
-        return String.valueOf(value);
-    }
-
-    // INT16 -> eng is unique; eng -> INT16 truncates, so eng -> INT16 -> eng is within one count, not exact.
-    @Test
-    void rawToEngIsUniqueEngToRawWithinOneCount() {
-        Result raw = AnalogCalculator.calculate(T420, false, "0", "100", "19660", Mode.RAW_INT16);
-        assertEquals(raw.scadaEng, raw.measured);
-        assertEquals(49.99924, raw.measured, 1e-5);
-        assertEquals(raw.measured, AnalogCalculator.calculate(T420, false, "0", "100", "0x4ccc", Mode.RAW_HEX16).measured);
-        Result eng = AnalogCalculator.calculate(T420, false, "0", "100", "50", Mode.MEASURED);
-        assertEquals(19660, eng.rawInt16);
-        assertTrue(eng.scadaEng != 50.0 && Math.abs(eng.scadaEng - 50) <= 100.0 / 32767);
+        assertEquals(80.0 / 32767 * -32768, points[0].scadaEng, 1e-9, "spreadsheet column I");
     }
 
     @Test
-    void windowFieldNamesInMessages() {
-        assertEquals("Medido: valor numerico invalido.", error(() -> AnalogCalculator.calculate(T420, false, "0", "10", "a", Mode.MEASURED)));
-        assertEquals("mA: valor numerico invalido.", error(() -> AnalogCalculator.calculate(T420, false, "0", "10", "", Mode.CURRENT_MA)));
-        assertEquals("Range inf: valor numerico invalido.", error(() -> AnalogCalculator.calculate(T420, false, "-", "10", "1", Mode.MEASURED)));
-        assertEquals(INT16_MESSAGE, error(() -> AnalogCalculator.calculate(T020, true, "0", "10", "40000", Mode.RAW_INT16)));
+    void bipolarInt16IsTheSpreadsheetFormula() {
+        for (int tenths = -200; tenths <= 200; tenths++) {
+            double ma = tenths / 10.0;
+            int expected = ma > 0 ? (int) Math.floor(ma / 20 * 32767) : (int) (ma / 20 * 32768);
+            assertEquals(expected, AnalogCalculator.calculate("-20", "20", "-80", "80", String.valueOf(ma),
+                Mode.CURRENT_MA, true).rawInt16, ma + " mA");
+        }
+        for (Result r : new Result[] {
+                AnalogCalculator.calculate("-20", "20", "-80", "80", "-32768", Mode.RAW_INT16, true),
+                AnalogCalculator.calculate("-20", "20", "-80", "80", "8000", Mode.RAW_HEX16, true)}) {
+            assertEquals(-20.0, r.currentMa);
+            assertEquals(-80.0, r.measured);
+            assertEquals(-100.0, r.rawPercent);
+            assertFalse(r.outOfScale);
+        }
+        assertEquals("Faixa bipolar: limites de corrente devem ser simetricos (ex.: -20 e 20 mA).",
+            error(() -> AnalogCalculator.calculate("4", "20", "0", "80", "1", Mode.MEASURED, true)));
+        // Unipolar keeps the desktop rule: 32767 on both sides, a negative raw is out of scale.
+        Result plain = AnalogCalculator.calculate("0", "20", "0", "100", "-10", Mode.CURRENT_MA);
+        assertEquals(-16383, plain.rawInt16);
+        assertTrue(plain.outOfScale);
+    }
+
+    @Test
+    void inversePathOnlyWhereUniqueAndExact() {
+        Object[][] cases = {
+            {Transducer.MA_4_20, false, "-25", "100", 0.0, 100.0}, // DB4 GENERADOR DEVANADO ESTATOR TEMP
+            {Transducer.MA_4_20, false, "-20", "80", 0.0, 80.0}, // spreadsheet
+            {Transducer.MA_4_20, false, "-15", "10", -10.0, 10.0},
+            {Transducer.MA_0_20, false, "-36", "36", -36.0, 36.0},
+            {Transducer.MA_0_20, false, "0", "100", 0.0, 100.0},
+            {Transducer.MA_0_20, true, "0", "100", -100.0, 100.0}};
+        for (Object[] c : cases) {
+            Transducer type = (Transducer) c[0];
+            boolean bipolar = (Boolean) c[1];
+            double[] range = AnalogCalculator.rangeFromBiasScale(type, bipolar, (String) c[2], (String) c[3]);
+            assertEquals((Double) c[4], range[0], java.util.Arrays.toString(c));
+            assertEquals((Double) c[5], range[1], java.util.Arrays.toString(c));
+            // And back: the range gives the same BIAS/SCALE.
+            String[] limits = type.limits(bipolar);
+            Result r = AnalogCalculator.calculate(limits[0], limits[1], String.valueOf(range[0]),
+                String.valueOf(range[1]), "0", Mode.MEASURED, bipolar);
+            assertEquals(Double.parseDouble((String) c[2]), r.bias, 1e-12);
+            assertEquals(Double.parseDouble((String) c[3]), r.scale, 1e-12);
+        }
+        assertEquals("BIAS/SCALE -> Range so com transdutor 4-20 ou 0-20 mA escolhido.",
+            error(() -> AnalogCalculator.rangeFromBiasScale(Transducer.OTHER, false, "-25", "100")));
+        assertEquals("BIAS: valor numerico invalido.",
+            error(() -> AnalogCalculator.rangeFromBiasScale(Transducer.MA_4_20, false, "x", "100")));
+    }
+
+    // INT16 -> eng is unique (the SCADA formula); eng -> INT16 truncates, so the SCADA reads back up to one count below.
+    @Test
+    void rawToEngIsTheScadaValueAndEngToRawWithinOneCount() {
+        for (String[] limits : new String[][] {{"4", "20"}, {"0", "20"}}) {
+            for (int raw = 0; raw <= 32767; raw++) {
+                Result r = AnalogCalculator.calculate(limits[0], limits[1], "-10", "70", String.valueOf(raw), Mode.RAW_INT16);
+                assertEquals(r.scadaEng, r.measured, 1e-9, limits[0] + " mA raw " + raw);
+            }
+        }
+        for (int i = 0; i <= 4000; i++) {
+            double eng = -10 + 80.0 * i / 4000;
+            Result r = AnalogCalculator.calculate(4, 20, -10, 70, eng, Mode.MEASURED);
+            double count = (r.scale - r.bias) / 32767;
+            assertTrue(r.scadaEng <= eng + 1e-9 && eng - r.scadaEng <= count + 1e-9, eng + " -> " + r.rawInt16);
+        }
+    }
+
+    @Test
+    void transducerFromLimitsAndBack() {
+        assertEquals("[0-20 mA, 4-20 mA, outro]", java.util.Arrays.toString(Transducer.values()));
+        assertEquals(Transducer.MA_4_20, Transducer.of("4", "20", false));
+        assertEquals(Transducer.MA_0_20, Transducer.of("0,0", "20", false));
+        assertEquals(Transducer.MA_0_20, Transducer.of("-20", "20", true));
+        assertEquals(Transducer.OTHER, Transducer.of("4", "20", true));
+        assertEquals(Transducer.OTHER, Transducer.of("2", "20", false));
+        assertEquals(Transducer.OTHER, Transducer.of("abc", "20", false));
+        assertEquals("[4, 20]", java.util.Arrays.toString(Transducer.MA_4_20.limits(false)));
+        assertEquals("[0, 20]", java.util.Arrays.toString(Transducer.MA_0_20.limits(false)));
+        assertEquals("[-20, 20]", java.util.Arrays.toString(Transducer.MA_0_20.limits(true)));
+        assertEquals(null, Transducer.OTHER.limits(false));
     }
 
     @Test

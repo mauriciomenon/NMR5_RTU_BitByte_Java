@@ -29,24 +29,40 @@ public final class AnalogCalculator {
         }
     }
 
-    /** Transducer type of the spreadsheet (Transdutor). Bipolar (-20..+20 mA) exists only for 0-20 mA. */
+    /**
+     * Transducer type of the spreadsheet (Transdutor), or OTHER for typed current limits. Bipolar is always
+     * -20..+20 mA on a 0-20 mA transducer. Same rule in the five apps (Web logic.js is the reference).
+     */
     public enum Transducer {
-        MA_0_20("0-20 mA", 0), MA_4_20("4-20 mA", 4);
+        MA_0_20("0-20 mA", "0"), MA_4_20("4-20 mA", "4"), OTHER("outro", null);
 
-        public static final double LIM_SUP = 20;
         private final String label;
-        private final double low;
+        private final String low;
 
-        Transducer(String label, double low) {
+        Transducer(String label, String low) {
             this.label = label;
             this.low = low;
         }
 
-        public double limInf(boolean bipolar) {
-            if (bipolar && this != MA_0_20) {
-                throw new IllegalArgumentException("Bipolar so existe para 0-20 mA");
+        /** {Limite inferior, Limite superior} as field text, or null for OTHER (the typed limits stay). */
+        public String[] limits(boolean bipolar) {
+            if (this == OTHER) {
+                return null;
             }
-            return bipolar ? -LIM_SUP : low;
+            return bipolar ? new String[] {"-20", "20"} : new String[] {low, "20"};
+        }
+
+        /** The transducer the typed limits mean: 4 and 20 is 4-20 mA, 0 and 20 (or -20 and 20 bipolar) 0-20 mA. */
+        public static Transducer of(String limInf, String limSup, boolean bipolar) {
+            Double low = NumberInput.parseDecimal(limInf);
+            Double high = NumberInput.parseDecimal(limSup);
+            if (low == null || high == null || high != 20) {
+                return OTHER;
+            }
+            if (bipolar) {
+                return low == -20 ? MA_0_20 : OTHER;
+            }
+            return low == 4 ? MA_4_20 : low == 0 ? MA_0_20 : OTHER;
         }
 
         @Override
@@ -90,6 +106,17 @@ public final class AnalogCalculator {
     /** Calculates from the text of the fields. */
     public static Result calculate(String limInf, String limSup, String rangeInf, String rangeSup, String value,
             Mode mode) {
+        return calculate(limInf, limSup, rangeInf, rangeSup, value, mode, false);
+    }
+
+    public static Result calculate(double limInf, double limSup, double rangeInf, double rangeSup, double input,
+            Mode mode) {
+        return calculate(limInf, limSup, rangeInf, rangeSup, input, mode, false);
+    }
+
+    /** Calculates from the text of the fields, unipolar or bipolar. */
+    public static Result calculate(String limInf, String limSup, String rangeInf, String rangeSup, String value,
+            Mode mode, boolean bipolar) {
         double limInfValue = parseField(limInf, "Limite inferior");
         double limSupValue = parseField(limSup, "Limite superior");
         double rangeInfValue = parseField(rangeInf, "Range inf");
@@ -102,61 +129,40 @@ public final class AnalogCalculator {
         } else {
             input = parseField(value, "Valor");
         }
-        return calculate(limInfValue, limSupValue, rangeInfValue, rangeSupValue, input, mode);
-    }
-
-    public static Result calculate(double limInf, double limSup, double rangeInf, double rangeSup, double input,
-            Mode mode) {
-        return calculate(limInf, limSup, rangeInf, rangeSup, input, mode, false);
-    }
-
-    /** Calculates from the text of the fields of the calculator window (transducer and range type chosen). */
-    public static Result calculate(Transducer transducer, boolean bipolar, String rangeInf, String rangeSup,
-            String value, Mode mode) {
-        return calculate(transducer, bipolar, parseField(rangeInf, "Range inf"), parseField(rangeSup, "Range sup"),
-            value, mode);
-    }
-
-    /** Same, with the range already known (from the fields or from BIAS/SCALE). */
-    public static Result calculate(Transducer transducer, boolean bipolar, double low, double high, String value,
-            Mode mode) {
-        double input;
-        if (mode == Mode.RAW_HEX16) {
-            input = parseHex16(value);
-        } else if (mode == Mode.RAW_INT16) {
-            input = parseInt16(value);
-        } else {
-            input = parseField(value, mode == Mode.MEASURED ? "Medido" : "mA");
-        }
-        return calculate(transducer.limInf(bipolar), Transducer.LIM_SUP, low, high, input, mode, bipolar);
+        return calculate(limInfValue, limSupValue, rangeInfValue, rangeSupValue, input, mode, bipolar);
     }
 
     /**
-     * Inverse path, unique and exact for the chosen transducer: BIAS and SCALE (as stored in the SCADA database)
-     * give {Range inf, Range sup}. SCALE is the value at Limite superior; Range inf is the SCADA value at the INT16
-     * of Limite inferior: 4-20 mA (4 x BIAS + SCALE) / 5, 0-20 mA BIAS, bipolar 2 x BIAS - SCALE.
+     * Inverse path, only where it is unique and exact: BIAS and SCALE (as stored in the SCADA database) give
+     * {Range inf, Range sup} for the chosen transducer. Bipolar 2 x BIAS - SCALE (BIAS is the value at 0 mA),
+     * 4-20 mA (4 x BIAS + SCALE) / 5, 0-20 mA BIAS; Range sup = SCALE. Typed limits (OTHER): no single answer.
      */
     public static double[] rangeFromBiasScale(Transducer transducer, boolean bipolar, String bias, String scale) {
         double b = parseField(bias, "BIAS");
         double s = parseField(scale, "SCALE");
-        if (Math.abs(s - b) <= NEAR_ZERO) {
-            throw new IllegalArgumentException("SCALE deve ser diferente do BIAS");
+        double low;
+        if (bipolar) {
+            low = 2 * b - s;
+        } else if (transducer == Transducer.MA_4_20) {
+            low = (4 * b + s) / 5;
+        } else if (transducer == Transducer.MA_0_20) {
+            low = b;
+        } else {
+            throw new IllegalArgumentException("BIAS/SCALE -> Range so com transdutor 4-20 ou 0-20 mA escolhido.");
         }
-        double low = b + (s - b) * transducer.limInf(bipolar) / Transducer.LIM_SUP;
         requireFinite("Range inf", low);
         return new double[] {low, s};
     }
 
     /**
-     * The five points of the spreadsheet table (0, 25, 50, 75 and 100% of the range). Bipolar with a symmetric
-     * range gives -max, -50%, BIAS, +50%, max as in the spreadsheet.
+     * The five points of the spreadsheet table (Range inf, 25, 50, 75%, Range sup). Bipolar with a symmetric range
+     * gives -max, -50%, BIAS, +50%, max as in the spreadsheet.
      */
-    public static Result[] points(Transducer transducer, boolean bipolar, double rangeInf, double rangeSup) {
+    public static Result[] points(double limInf, double limSup, double rangeInf, double rangeSup, boolean bipolar) {
         Result[] points = new Result[5];
         for (int i = 0; i < points.length; i++) {
             double measured = i == 4 ? rangeSup : rangeInf + (rangeSup - rangeInf) * i / 4;
-            points[i] = calculate(transducer.limInf(bipolar), Transducer.LIM_SUP, rangeInf, rangeSup, measured,
-                Mode.MEASURED, bipolar);
+            points[i] = calculate(limInf, limSup, rangeInf, rangeSup, measured, Mode.MEASURED, bipolar);
         }
         return points;
     }
@@ -178,6 +184,9 @@ public final class AnalogCalculator {
         if (Math.abs(currentSpan) <= NEAR_ZERO) {
             throw new IllegalArgumentException("Limites de corrente invalidos");
         }
+        if (bipolar && !(limSup > 0 && Math.abs(limInf + limSup) <= NEAR_ZERO)) {
+            throw new IllegalArgumentException("Faixa bipolar: limites de corrente devem ser simetricos (ex.: -20 e 20 mA).");
+        }
 
         boolean rawInput = mode == Mode.RAW_INT16 || mode == Mode.RAW_HEX16;
         // Negated form also rejects NaN before the cast to int below.
@@ -197,9 +206,10 @@ public final class AnalogCalculator {
             measured = input;
             currentMa = ((measured - rangeInf) * currentSpan / rangeSpan) + limInf;
         } else if (rawInput) {
+            // Bipolar negative INT16 back as x 20 / 32768. Unipolar this equals the SCADA formula (scadaEng);
+            // eng -> INT16 truncates, so a typed eng read back differs by up to one count.
             currentMa = input * limSup / counts(input, bipolar);
-            // A raw count shows what the SCADA shows (unique; eng -> INT16 truncates, so +-1 count).
-            measured = bias + (scale - bias) * input / RAW_MAX;
+            measured = ((currentMa - limInf) * rangeSpan / currentSpan) + rangeInf;
         } else {
             currentMa = input;
             measured = ((currentMa - limInf) * rangeSpan / currentSpan) + rangeInf;
@@ -241,7 +251,7 @@ public final class AnalogCalculator {
         }
     }
 
-    public static double parseField(String text, String field) {
+    private static double parseField(String text, String field) {
         Double value = NumberInput.parseDecimal(text);
         if (value == null) {
             throw new IllegalArgumentException(field + ": valor numerico invalido.");

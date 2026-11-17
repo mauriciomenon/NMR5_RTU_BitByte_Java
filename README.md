@@ -66,24 +66,27 @@ selecionado e copiado) e os avisos na linha de status, abaixo dos paineis.
 
 Abre em janela propria, no formato da planilha original ("Escala de conversao entre a UTR e o SCADA"):
 
-- `Transdutor e faixa`: `Transdutor` (`0-20 mA` ou `4-20 mA`), `Faixa` (`Unipolar`: comeca em 0; `Bipolar`: -20 a
-  +20 mA, so com 0-20 mA; escolher um ajusta o outro), `Range inf (eng)`, `Range sup (eng)`, `BIAS` e `SCALE`.
+- `Transdutor e faixa`: `Transdutor` (`0-20 mA`, `4-20 mA` ou `outro`), `Faixa` (`Unipolar`: comeca em 0;
+  `Bipolar`: sempre -20 a +20 mA num transdutor 0-20 mA; escolher Bipolar poe 0-20 mA, escolher 4-20 mA volta para
+  Unipolar), `Limite inferior (mA)` e `Limite superior (mA)` (o transdutor preenche; digitar limites escolhe o
+  transdutor: 4 e 20 = 4-20 mA, 0 e 20 = 0-20 mA, outros = `outro`), `Range inf (eng)`, `Range sup (eng)`, `BIAS` e
+  `SCALE`.
 - `Ponto`: `Medido (eng)`, `mA`, `INT16` e `HEX16`.
-- Qualquer campo editado recalcula os outros na hora e o que foi digitado fica como esta (nada e apagado). Entrada
-  invalida so mostra o motivo na linha de status (ex.: `INT16 deve ser um inteiro entre -32768 e 32767.`); os outros
-  campos ficam com o ultimo valor valido.
-- `Range` -> `BIAS`/`SCALE`; `BIAS`/`SCALE` (copiados do banco) -> `Range`, sempre para o transdutor escolhido (caminho
-  unico e exato): 4-20 mA `inf = (4 x BIAS + SCALE) / 5`, 0-20 mA `inf = BIAS`, bipolar `inf = 2 x BIAS - SCALE`;
-  `sup = SCALE`. Trocar o transdutor depois de digitar BIAS/SCALE mostra a faixa que eles dao no outro tipo.
-- `INT16`/`HEX16` -> engenharia e unico (o valor que o SCADA mostra). Engenharia -> INT16 trunca, entao ida e volta
-  difere em ate 1 contagem (coluna `Eng (SCADA)` da tabela).
+- Qualquer campo editado recalcula os outros na hora; o campo editado nunca e reescrito e nada e apagado. Entrada
+  invalida so mostra o motivo na linha de status (ex.: `INT16 deve ser um inteiro entre -32768 e 32767.`) e nao
+  muda nenhum outro campo. Mesma regra dos outros apps (referencia: app Web).
+- `Range` -> `BIAS`/`SCALE`. Editar `BIAS` ou `SCALE` (copiados do banco) -> `Range`, so onde e unico e exato:
+  4-20 mA `inf = (4 x BIAS + SCALE) / 5`, 0-20 mA `inf = BIAS`, bipolar `inf = 2 x BIAS - SCALE` (BIAS = valor em
+  0 mA); `sup = SCALE`. Com transdutor `outro` nao ha resposta unica: aparece o aviso e a faixa nao muda.
+- `INT16`/`HEX16` -> engenharia e unico (o valor que o SCADA mostra; no bipolar, INT16 negativo volta como x 20 /
+  32768). Engenharia -> INT16 trunca, entao ida e volta difere em ate 1 contagem (coluna `SCADA` da tabela).
 - `Tabela de 5 pontos (como a planilha)`: 0, 25, 50, 75 e 100% da faixa (bipolar simetrico: -max, -50%, BIAS, +50%,
   max), com mA, INT16, HEX16 e o valor que o SCADA mostra. Menu `Editar` copia linhas da tabela.
 - Botao `Grafico`: engenharia x INT16 (com o mA de cada ponto), a reta do SCADA desde o BIAS, os 5 pontos e o ponto
   atual; acompanha as alteracoes da calculadora.
-- Formulas (as do SCADA NMR5): `eng = BIAS + (SCALE - BIAS) x INT16 / 32767`; `inclinacao = 20 x (Range sup - Range
-  inf) / (20 - Limite inferior em mA)`, `BIAS = Range sup - inclinacao`, `SCALE = BIAS + inclinacao = Range sup`.
-  `INT16 = mA / 20 x 32767` truncado; no bipolar, corrente negativa usa 32768 (`ROUNDDOWN` da planilha), INT16 de
+- Formulas (as do SCADA NMR5): `eng = BIAS + (SCALE - BIAS) x INT16 / 32767`; `inclinacao = Limite superior x
+  (Range sup - Range inf) / (Limite superior - Limite inferior)`, `BIAS = Range sup - inclinacao`, `SCALE = BIAS +
+  inclinacao = Range sup`. `INT16 = mA / Limite superior x 32767` truncado; no bipolar, corrente negativa usa 32768 (`ROUNDDOWN` da planilha), INT16 de
   -32768 a 32767. Ex.: 4-20 mA, 0..100 -> BIAS -25, SCALE 100; 4-20 mA, 0..80 -> 6553, 13106, 19660, 26213, 32767.
 - Ate a 7.4.1 o SCALE mostrado era a inclinacao, errado sempre que BIAS != 0 (todo 4-20 mA, ex. 125 em vez de 100);
   BIAS, mA, INT16 e HEX16 ja estavam certos.

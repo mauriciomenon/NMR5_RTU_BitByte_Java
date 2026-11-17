@@ -23,21 +23,26 @@ import operacoes.AnalogCalculator;
 import operacoes.AnalogCalculator.Mode;
 import operacoes.AnalogCalculator.Result;
 import operacoes.AnalogCalculator.Transducer;
+import operacoes.NumberInput;
 
 /**
  * Analog calculator window (Ferramentas > Calculadora analogica), laid out like the original spreadsheet:
- * transducer, range type, engineering range <-> BIAS/SCALE, one point (Medido, mA, INT16, HEX16) and the 5-point
- * table. Editing any field recalculates the others and never clears what was typed.
+ * transducer, range type, current limits, engineering range, BIAS/SCALE, one point (Medido, mA, INT16, HEX16) and
+ * the 5-point table. One edit recalculates the other fields; the edited field and the group the user typed
+ * (limits, range or BIAS/SCALE) are never rewritten, and an error rewrites nothing. Same form rule as the Web app
+ * (logic.js updateAnalogForm).
  */
 public class AnalogCalculatorPanel extends JPanel {
 
     public static final String TITLE = "Calculadora analogica";
     static final String UNIPOLAR = "Unipolar";
     static final String BIPOLAR = "Bipolar";
-    static final String[] TABLE_COLUMNS = {"Eng (UTR)", "mA", "INT16", "HEX16", "Eng (SCADA)"};
+    static final String[] TABLE_COLUMNS = {"Eng", "mA", "INT16", "HEX16", "SCADA"};
 
     final JComboBox<Transducer> transducer = new JComboBox<>(Transducer.values());
     final JComboBox<String> span = new JComboBox<>(new String[] {UNIPOLAR, BIPOLAR});
+    final JTextField limInf = new JTextField(10);
+    final JTextField limSup = new JTextField(10);
     final JTextField rangeInf = new JTextField(10);
     final JTextField rangeSup = new JTextField(10);
     final JTextField bias = new JTextField(10);
@@ -58,10 +63,9 @@ public class AnalogCalculatorPanel extends JPanel {
     final AnalogChartPanel chartPanel = new AnalogChartPanel();
     private JFrame chartFrame;
     private boolean warning;
-    // Set while the code writes the fields, so only the user's typing counts as an edit.
+    // Set while the code writes fields or combos, so only the user's edits trigger a recalculation.
     private boolean updating;
-    // The range comes from BIAS/SCALE (inverse path) when they were edited last.
-    private boolean fromBiasScale;
+    // The value field that drives the result: the one edited last.
     private Mode pointSource = Mode.MEASURED;
 
     public AnalogCalculatorPanel() {
@@ -71,6 +75,8 @@ public class AnalogCalculatorPanel extends JPanel {
         JPanel config = grid();
         addRow(config, "Transdutor", transducer);
         addRow(config, "Faixa", span);
+        addRow(config, "Limite inferior (mA)", limInf);
+        addRow(config, "Limite superior (mA)", limSup);
         addRow(config, "Range inf (eng)", rangeInf);
         addRow(config, "Range sup (eng)", rangeSup);
         addRow(config, "BIAS", bias);
@@ -97,7 +103,7 @@ public class AnalogCalculatorPanel extends JPanel {
         body.add(Box.createVerticalStrut(10));
         body.add(titled("Tabela de 5 pontos (como a planilha)", tablePanel));
         add(body, BorderLayout.CENTER);
-        JLabel hint = new JLabel("Qualquer campo recalcula os outros; BIAS/SCALE -> faixa usa o transdutor escolhido.");
+        JLabel hint = new JLabel("Qualquer campo recalcula os outros; BIAS/SCALE -> faixa so com 0-20 ou 4-20 mA.");
         hint.setFont(hint.getFont().deriveFont(hint.getFont().getSize2D() - 1));
         status.setName("analogStatus");
         JPanel bottom = new JPanel(new GridLayout(0, 1));
@@ -105,30 +111,12 @@ public class AnalogCalculatorPanel extends JPanel {
         bottom.add(status);
         add(bottom, BorderLayout.SOUTH);
 
-        watch(rangeInf, () -> fromBiasScale = false);
-        watch(rangeSup, () -> fromBiasScale = false);
-        watch(bias, () -> fromBiasScale = true);
-        watch(scale, () -> fromBiasScale = true);
-        watch(measured, () -> pointSource = Mode.MEASURED);
-        watch(current, () -> pointSource = Mode.CURRENT_MA);
-        watch(rawInt, () -> pointSource = Mode.RAW_INT16);
-        watch(rawHex, () -> pointSource = Mode.RAW_HEX16);
-        // Bipolar (-20..+20 mA) exists only for 0-20 mA: choosing one side adjusts the other (a disabled combo
-        // would be unreadable in the dark themes).
-        transducer.addActionListener(evt -> {
-            if (bipolar() && transducer.getSelectedItem() != Transducer.MA_0_20) {
-                span.setSelectedItem(UNIPOLAR);
-            } else {
-                recalculate();
-            }
-        });
-        span.addActionListener(evt -> {
-            if (bipolar() && transducer.getSelectedItem() != Transducer.MA_0_20) {
-                transducer.setSelectedItem(Transducer.MA_0_20);
-            } else {
-                recalculate();
-            }
-        });
+        for (JTextField field : new JTextField[] {limInf, limSup, rangeInf, rangeSup, bias, scale, measured, current,
+                rawInt, rawHex}) {
+            watch(field);
+        }
+        transducer.addActionListener(evt -> edited(transducer));
+        span.addActionListener(evt -> edited(span));
         chart.addActionListener(evt -> showChart());
         reset();
     }
@@ -155,28 +143,21 @@ public class AnalogCalculatorPanel extends JPanel {
         grid.add(field);
     }
 
-    private void watch(JTextField field, Runnable markSource) {
+    private void watch(JTextField field) {
         field.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
-                edited();
+                edited(field);
             }
 
             @Override
             public void removeUpdate(DocumentEvent e) {
-                edited();
+                edited(field);
             }
 
             @Override
             public void changedUpdate(DocumentEvent e) {
-                edited();
-            }
-
-            private void edited() {
-                if (!updating) {
-                    markSource.run();
-                    recalculate();
-                }
+                edited(field);
             }
         });
     }
@@ -194,62 +175,78 @@ public class AnalogCalculatorPanel extends JPanel {
         return BIPOLAR.equals(span.getSelectedItem());
     }
 
-    /** Fills the fields the way a user would (transducer, range type, range, measured value) and calculates. */
-    void setValues(Transducer type, String rangeType, String low, String high, String measuredValue) {
-        updating = true;
-        try {
-            span.setSelectedItem(rangeType);
-            transducer.setSelectedItem(type);
-            rangeInf.setText(low);
-            rangeSup.setText(high);
-            measured.setText(measuredValue);
-        } finally {
-            updating = false;
-        }
-        fromBiasScale = false;
-        pointSource = Mode.MEASURED;
-        recalculate();
-    }
-
-    /** Recalculates every field but the ones the result comes from; on invalid input only the status changes. */
-    void recalculate() {
+    private void edited(Object source) {
         if (updating) {
             return;
         }
-        Transducer type = (Transducer) transducer.getSelectedItem();
+        updating = true;
+        try {
+            recalculate(source);
+        } finally {
+            updating = false;
+        }
+    }
+
+    // Writes a field unless it is the one the user is editing (its text stays as typed).
+    private static void put(JTextField field, Object source, String text) {
+        if (field != source && !field.getText().equals(text)) {
+            field.setText(text);
+        }
+    }
+
+    /** One edit (source: a field, a combo, or null for "recalculate all") recalculates the other fields. */
+    private void recalculate(Object source) {
+        if (source == transducer && bipolar() && transducer.getSelectedItem() == Transducer.MA_4_20) {
+            span.setSelectedItem(UNIPOLAR);
+        }
+        if (source == span && bipolar()) {
+            transducer.setSelectedItem(Transducer.MA_0_20);
+        }
         boolean bipolar = bipolar();
+        if (source == transducer || source == span) {
+            String[] limits = ((Transducer) transducer.getSelectedItem()).limits(bipolar);
+            if (limits != null) {
+                put(limInf, source, limits[0]);
+                put(limSup, source, limits[1]);
+            }
+        }
+        if (source == limInf || source == limSup) {
+            transducer.setSelectedItem(Transducer.of(limInf.getText(), limSup.getText(), bipolar));
+        }
+        for (Mode mode : Mode.values()) {
+            if (pointField(mode) == source) {
+                pointSource = mode;
+            }
+        }
+        boolean fromBiasScale = source == bias || source == scale;
         Result result;
         Result[] points;
-        double[] range;
         try {
-            range = fromBiasScale
-                ? AnalogCalculator.rangeFromBiasScale(type, bipolar, bias.getText(), scale.getText())
-                : new double[] {AnalogCalculator.parseField(rangeInf.getText(), "Range inf"),
-                    AnalogCalculator.parseField(rangeSup.getText(), "Range sup")};
-            result = AnalogCalculator.calculate(type, bipolar, range[0], range[1], pointField(pointSource).getText(),
-                pointSource);
-            points = AnalogCalculator.points(type, bipolar, range[0], range[1]);
+            if (fromBiasScale) {
+                double[] range = AnalogCalculator.rangeFromBiasScale((Transducer) transducer.getSelectedItem(), bipolar,
+                    bias.getText(), scale.getText());
+                put(rangeInf, source, significant(range[0], 10));
+                put(rangeSup, source, significant(range[1], 10));
+            }
+            result = AnalogCalculator.calculate(limInf.getText(), limSup.getText(), rangeInf.getText(),
+                rangeSup.getText(), pointField(pointSource).getText(), pointSource, bipolar);
+            // The fields parsed above, so they are valid numbers here.
+            points = AnalogCalculator.points(NumberInput.parseDecimal(limInf.getText()),
+                NumberInput.parseDecimal(limSup.getText()), NumberInput.parseDecimal(rangeInf.getText()),
+                NumberInput.parseDecimal(rangeSup.getText()), bipolar);
         } catch (IllegalArgumentException invalid) {
             setStatus(invalid.getMessage(), true);
             return;
         }
 
-        updating = true;
-        try {
-            if (fromBiasScale) {
-                rangeInf.setText(significant(range[0], 6));
-                rangeSup.setText(significant(range[1], 6));
-            } else {
-                bias.setText(significant(result.bias, 6));
-                scale.setText(significant(result.scale, 6));
+        if (!fromBiasScale) {
+            put(bias, source, significant(result.bias, 6));
+            put(scale, source, significant(result.scale, 6));
+        }
+        for (Mode mode : Mode.values()) {
+            if (mode != pointSource) {
+                put(pointField(mode), source, text(result, mode));
             }
-            for (Mode mode : Mode.values()) {
-                if (mode != pointSource) {
-                    pointField(mode).setText(text(result, mode));
-                }
-            }
-        } finally {
-            updating = false;
         }
         for (int row = 0; row < points.length; row++) {
             Result p = points[row];
@@ -259,7 +256,7 @@ public class AnalogCalculatorPanel extends JPanel {
                 tableModel.setValueAt(cells[column], row, column);
             }
         }
-        chartPanel.setData(points, result, type + " " + (bipolar ? BIPOLAR : UNIPOLAR));
+        chartPanel.setData(points, result, transducer.getSelectedItem() + " " + (bipolar ? BIPOLAR : UNIPOLAR));
         String text = String.format(Locale.ROOT, "%s mA | %.1f%% range | %.1f%% raw",
             significant(result.currentMa, 4), result.rangePercent, result.rawPercent);
         setStatus(result.outOfScale ? "FORA ESCALA | " + text : text, result.outOfScale);
@@ -274,6 +271,27 @@ public class AnalogCalculatorPanel extends JPanel {
             case RAW_INT16 -> noRaw ? "--" : String.valueOf(result.rawInt16);
             case RAW_HEX16 -> result.rawHex16;
         };
+    }
+
+    /** Fills the fields the way a user would (transducer, range type, range, measured value) and calculates. */
+    void setValues(Transducer type, String rangeType, String low, String high, String measuredValue) {
+        updating = true;
+        try {
+            span.setSelectedItem(rangeType);
+            transducer.setSelectedItem(bipolar() ? Transducer.MA_0_20 : type);
+            String[] limits = ((Transducer) transducer.getSelectedItem()).limits(bipolar());
+            if (limits != null) {
+                limInf.setText(limits[0]);
+                limSup.setText(limits[1]);
+            }
+            rangeInf.setText(low);
+            rangeSup.setText(high);
+            measured.setText(measuredValue);
+            pointSource = Mode.MEASURED;
+            recalculate(null);
+        } finally {
+            updating = false;
+        }
     }
 
     private void showChart() {
