@@ -2,12 +2,9 @@ package utils;
 
 import org.junit.jupiter.api.Test;
 
-import javax.swing.JLabel;
-import javax.swing.JTextField;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** PTNO and BitByte fields of the main window follow the shared input grammar (operacoes.NumberInput). */
+/** The converter field follows the shared input grammar (operacoes.NumberInput). */
 public class InputGrammarListenerTest {
 
     private static final String NBSP = String.valueOf((char) 0x00A0);
@@ -16,13 +13,9 @@ public class InputGrammarListenerTest {
     private static final String ARABIC_INDIC_3 = String.valueOf((char) 0x0663);
     private static final String DEVANAGARI_3 = String.valueOf((char) 0x0969);
 
-    private static String[] convert(boolean bitByteToPtno, String input) {
-        JTextField in = new JTextField(input);
-        JTextField out = new JTextField("stale");
-        JLabel err = new JLabel();
-        (bitByteToPtno ? MeuListener.bitByteToPtno(in, out, err) : MeuListener.ptnoToBitByte(in, out, err))
-            .actionPerformed(null);
-        return new String[] {out.getText(), err.getText()};
+    // BITBYT -> PNTNO is opcode btBitByte; PNTNO -> BITBYT is btPTNO (first names kept).
+    private static String[] convert(boolean pntnoToBitbyt, String input) {
+        return MeuListenerTest.press(pntnoToBitbyt ? "btPTNO" : "btBitByte", input);
     }
 
     @Test
@@ -30,20 +23,22 @@ public class InputGrammarListenerTest {
         String[][] table = {
             {" 7 ", "7"}, {"\t+5" + NBSP, "5"}, {"-0", "0"}, {IDEOGRAPHIC_SPACE + " 9 " + IDEOGRAPHIC_SPACE, "9"}};
         for (String[] row : table) {
-            assertEquals(row[1], convert(false, row[0])[0], "PTNO '" + row[0] + "'");
-            assertEquals("SOSTAT", convert(false, row[0])[1], "valid, no error: only the range note");
+            assertEquals(row[1], convert(false, row[0])[0], "BITBYT '" + row[0] + "'");
+            assertEquals("Resultado: Faixa 0-2047: mesmo numero (analogico, SOANLG).", convert(false, row[0])[2]);
         }
-        // BitByte 0 -> PTNO 10000.
+        // PNTNO 0 -> BITBYT 10000; the caption shows the input without the spaces around it.
         assertEquals("10000", convert(true, "-0")[0]);
         assertEquals("10004", convert(true, IDEOGRAPHIC_SPACE + "+8" + NBSP)[0]);
+        assertEquals("BITBYT do PNTNO +8", convert(true, IDEOGRAPHIC_SPACE + "+8" + NBSP)[1]);
     }
 
     @Test
-    void rejectedTextsKeepTheFillInMessage() {
+    void rejectedTextsGiveTheErrorMessage() {
         for (String text : new String[] {FULLWIDTH_12, ARABIC_INDIC_3, DEVANAGARI_3, "1 2", "1_0", "++1", "", " "}) {
-            assertEquals("Por favor, preencha o campo PTNO com um numero valido.", convert(false, text)[1], text);
-            assertEquals("", convert(false, text)[0]);
-            assertEquals("Por favor, preencha o campo Bit/Byte com um numero valido.", convert(true, text)[1], text);
+            for (boolean direction : new boolean[] {false, true}) {
+                assertEquals("Erro: Entrada invalida ou fora das faixas do SDRM.", convert(direction, text)[2], text);
+                assertEquals("--", convert(direction, text)[0]);
+            }
         }
     }
 }

@@ -1,156 +1,97 @@
 package operacoes;
 
-import java.util.function.IntUnaryOperator;
-
+/**
+ * Digital point conversion of the SDRM Section 21 (IEC-870-5 unbalanced), same rule, messages and vectors as the
+ * other NMR5 apps (reference: Web logic.js). The internal names stay from the first version: "PTNO" is the IEC
+ * address (screen and database: BITBYT) and "BitByte" is the Network Manager point (screen and database: PNTNO).
+ */
 public class Calculos {
 
     private static final int INVALID_RESULT = -1;
-    private static final int SOSTAT_RANGE_START = 0;
-    private static final int SOSTAT_RANGE_END = 2047;
+    private static final int IDENTITY_END = 2047;
 
-    private static final int PTNO_2W_NO_TS_START = 10000;
-    private static final int PTNO_2W_NO_TS_END = 11023;
-    private static final int PTNO_2W_NO_TS_OFFSET = 10000;
-
-    private static final int PTNO_2W_TS_START = 15000;
-    private static final int PTNO_2W_TS_END = 16023;
-    private static final int PTNO_2W_TS_OFFSET = 15000;
-    private static final int PTNO_2W_TS_RESULT_OFFSET = 2048;
-
-    private static final int PTNO_4W_TS_START = 25000;
-    private static final int PTNO_4W_TS_END = 25063;
-    private static final int PTNO_4W_TS_OFFSET = 25000;
-    private static final int PTNO_4W_TS_RESULT_OFFSET = 4608;
-
-    private static final int PTNO_LATCH_TS_START = 36000;
-    private static final int PTNO_LATCH_TS_END = 36063;
-    private static final int PTNO_LATCH_TS_OFFSET = 36000;
-    private static final int PTNO_LATCH_TS_RESULT_OFFSET = 5632;
-
-    private static final int PTNO_LATCH_TS_PARTIAL_START = 36088;
-    private static final int PTNO_LATCH_TS_PARTIAL_END = 36095;
-    private static final int PTNO_LATCH_TS_PARTIAL_OFFSET = 36064;
-    private static final int PTNO_LATCH_TS_PARTIAL_RESULT_OFFSET = 5760;
-
-    private static final int DIVISOR_8 = 8;
-    private static final int MULTIPLIER_16 = 16;
-    private static final int MULTIPLIER_2 = 2;
-
-    private static final int BITBYTE_2W_NO_TS_START = 0;
-    private static final int BITBYTE_2W_NO_TS_END = 2047;
-    private static final int BITBYTE_2W_NO_TS_OFFSET = 10000;
-
-    private static final int BITBYTE_2W_TS_START = 2048;
-    private static final int BITBYTE_2W_TS_END = 4095;
-    private static final int BITBYTE_2W_TS_OFFSET = 27952;
-
-    private static final int BITBYTE_4W_TS_START = 4608;
-    private static final int BITBYTE_4W_TS_END = 4727;
-    private static final int BITBYTE_4W_TS_OFFSET = 20392;
-
-    private static final int BITBYTE_LATCH_TS_START = 5632;
-    private static final int BITBYTE_LATCH_TS_END = 5751;
-    private static final int BITBYTE_LATCH_TS_OFFSET = 30368;
-
-    private static final int BITBYTE_LATCH_TS_PARTIAL_START = 5808;
-    private static final int BITBYTE_LATCH_TS_PARTIAL_END = 5815;
-    private static final int BITBYTE_LATCH_TS_PARTIAL_OFFSET = 36088;
+    // {first IEC address, last IEC address, first NM point}
+    private static final int[][] ONE_BIT_BLOCKS = {{10000, 11023, 0}, {15000, 16023, 2048}};
+    // SDRM 21.4 b/c: 4WAY and LACH, without and with time; 8 points used in every group of 16 NM points.
+    private static final int[][] TWO_BIT_BLOCKS = {
+        {20000, 20255, 4096}, {25000, 25255, 4608}, {33000, 33255, 5120}, {36000, 36255, 5632}};
+    private static final int TWO_BIT_NM_SPAN = 512;
 
     private static final int PSEUDO_RANGE_START = 7000;
     private static final int PSEUDO_RANGE_END = 8192;
 
-    private static final ConversionRange[] PTNO_TO_BITBYTE_RANGES = {
-        new ConversionRange(SOSTAT_RANGE_START, SOSTAT_RANGE_END, value -> value),
-        new ConversionRange(PTNO_2W_NO_TS_START, PTNO_2W_NO_TS_END,
-            value -> (value - PTNO_2W_NO_TS_OFFSET) * MULTIPLIER_2),
-        new ConversionRange(PTNO_2W_TS_START, PTNO_2W_TS_END,
-            value -> ((value - PTNO_2W_TS_OFFSET) * MULTIPLIER_2) + PTNO_2W_TS_RESULT_OFFSET),
-        new ConversionRange(PTNO_4W_TS_START, PTNO_4W_TS_END,
-            value -> calculatePtnoBlock(value, PTNO_4W_TS_OFFSET, PTNO_4W_TS_RESULT_OFFSET)),
-        new ConversionRange(PTNO_LATCH_TS_START, PTNO_LATCH_TS_END,
-            value -> calculatePtnoBlock(value, PTNO_LATCH_TS_OFFSET, PTNO_LATCH_TS_RESULT_OFFSET)),
-        new ConversionRange(PTNO_LATCH_TS_PARTIAL_START, PTNO_LATCH_TS_PARTIAL_END,
-            value -> calculatePtnoBlock(
-                value,
-                PTNO_LATCH_TS_PARTIAL_OFFSET,
-                PTNO_LATCH_TS_PARTIAL_RESULT_OFFSET))
-    };
+    /** Title and text of the converter message, shown as "title: text"; an empty text means no message. */
+    public record Message(String title, String text) {
+    }
 
-    private static final ConversionRange[] BITBYTE_TO_PTNO_RANGES = {
-        new ConversionRange(BITBYTE_2W_NO_TS_START, BITBYTE_2W_NO_TS_END,
-            value -> calculateEvenOnly(value, BITBYTE_2W_NO_TS_OFFSET)),
-        new ConversionRange(BITBYTE_2W_TS_START, BITBYTE_2W_TS_END,
-            value -> calculateEvenOnly(value + BITBYTE_2W_TS_OFFSET, 0)),
-        new ConversionRange(BITBYTE_4W_TS_START, BITBYTE_4W_TS_END,
-            value -> calculateBitByteBlock(value, BITBYTE_4W_TS_START, BITBYTE_4W_TS_OFFSET)),
-        new ConversionRange(BITBYTE_LATCH_TS_START, BITBYTE_LATCH_TS_END,
-            value -> calculateBitByteBlock(value, BITBYTE_LATCH_TS_START, BITBYTE_LATCH_TS_OFFSET)),
-        new ConversionRange(BITBYTE_LATCH_TS_PARTIAL_START, BITBYTE_LATCH_TS_PARTIAL_END,
-            value -> BITBYTE_LATCH_TS_PARTIAL_OFFSET + (value - BITBYTE_LATCH_TS_PARTIAL_START)),
-        new ConversionRange(PSEUDO_RANGE_START, PSEUDO_RANGE_END, value -> 0)
-    };
+    public static final Message INVALID = new Message("Erro", "Entrada invalida ou fora das faixas do SDRM.");
+    static final Message ANALOG = new Message("Resultado", "Faixa 0-2047: mesmo numero (analogico, SOANLG).");
+    static final Message TWO_WAY = new Message("Resultado", "Bloco 2WAY sem timestamp (Secao 21).");
+    static final Message PSEUDO = new Message("Aviso",
+        "Faixa de pseudo ponto: BITBYT 0 nas UTRs padrao. SEMD1, SEMD3 e SEMD4 tem pontos reais aqui.");
+    static final Message PLAIN = new Message("Resultado", "");
 
+    /** PTNO (IEC address) -> BitByte (NM point); -1 when the input is not a valid address. */
     public static int calcula_1(String t1) {
-        int n1 = parseInput(t1);
-        return convertFromRanges(n1, PTNO_TO_BITBYTE_RANGES);
-    }
-
-    public static int calcula_2(String t2) {
-        int n2 = parseInput(t2);
-        return convertFromRanges(n2, BITBYTE_TO_PTNO_RANGES);
-    }
-
-    private static int convertFromRanges(int value, ConversionRange[] ranges) {
-        if (value < 0) {
+        int x = parseInput(t1);
+        if (x < 0) {
             return INVALID_RESULT;
         }
-
-        for (ConversionRange range : ranges) {
-            if (range.contains(value)) {
-                return range.convert(value);
+        if (x <= IDENTITY_END) {
+            return x;
+        }
+        for (int[] block : ONE_BIT_BLOCKS) {
+            if (x >= block[0] && x <= block[1]) {
+                return (x - block[0]) * 2 + block[2];
             }
         }
-
+        for (int[] block : TWO_BIT_BLOCKS) {
+            if (x >= block[0] && x <= block[1]) {
+                int d = x - block[0];
+                return (d / 8) * 16 + d % 8 + block[2];
+            }
+        }
         return INVALID_RESULT;
     }
 
-    private static int calculateEvenOnly(int value, int resultOffset) {
-        if (value % MULTIPLIER_2 != 0) {
+    /** BitByte (NM point) -> PTNO (IEC address); -1 when the point has no address; 0 in the pseudo range. */
+    public static int calcula_2(String t2) {
+        int n = parseInput(t2);
+        if (n < 0) {
             return INVALID_RESULT;
         }
-
-        return (value / MULTIPLIER_2) + resultOffset;
-    }
-
-    private static int calculatePtnoBlock(int value, int rangeOffset, int resultOffset) {
-        int normalized = value - rangeOffset;
-
-        return ((normalized / DIVISOR_8) * MULTIPLIER_16)
-            + ((normalized % DIVISOR_8) + resultOffset);
-    }
-
-    private static int calculateBitByteBlock(int value, int rangeStart, int resultOffset) {
-        if (((value - rangeStart) % 16) > 7) {
-            return INVALID_RESULT;
+        for (int[] block : ONE_BIT_BLOCKS) {
+            if (n >= block[2] && n <= block[2] + 2047) {
+                return n % 2 != 0 ? INVALID_RESULT : block[0] + (n - block[2]) / 2;
+            }
         }
-
-        int block = (value - rangeStart) / 16;
-        int offset = 8 * block;
-
-        return (value + resultOffset) - offset;
-    }
-
-    /** Note shown next to a valid PTNO -> BitByte result (same text as the C++ app), or "". */
-    public static String ptnoNote(int ptno) {
-        return ptno >= SOSTAT_RANGE_START && ptno <= SOSTAT_RANGE_END ? "SOSTAT" : "";
-    }
-
-    /** Note shown next to a valid BitByte -> PTNO result (same text as the C++ app), or "". */
-    public static String bitByteNote(int bitByte) {
-        if (bitByte >= BITBYTE_2W_NO_TS_START && bitByte <= BITBYTE_2W_NO_TS_END) {
-            return "2WAY sem timestamp";
+        for (int[] block : TWO_BIT_BLOCKS) {
+            if (n >= block[2] && n < block[2] + TWO_BIT_NM_SPAN) {
+                int d = n - block[2];
+                return d % 16 > 7 ? INVALID_RESULT : block[0] + (d / 16) * 8 + d % 16;
+            }
         }
-        return bitByte >= PSEUDO_RANGE_START && bitByte <= PSEUDO_RANGE_END ? "PseudoPoint retorna PTNO 0" : "";
+        return n >= PSEUDO_RANGE_START && n <= PSEUDO_RANGE_END ? 0 : INVALID_RESULT;
+    }
+
+    /** Message of calcula_1 (BITBYT -> PNTNO) for the same input. */
+    public static Message message1(String t1) {
+        if (calcula_1(t1) < 0) {
+            return INVALID;
+        }
+        return parseInput(t1) <= IDENTITY_END ? ANALOG : PLAIN;
+    }
+
+    /** Message of calcula_2 (PNTNO -> BITBYT) for the same input. */
+    public static Message message2(String t2) {
+        if (calcula_2(t2) < 0) {
+            return INVALID;
+        }
+        int n = parseInput(t2);
+        if (n <= IDENTITY_END) {
+            return TWO_WAY;
+        }
+        return n >= PSEUDO_RANGE_START ? PSEUDO : PLAIN;
     }
 
     public static int calcula_raw(String tvmin) {
@@ -160,25 +101,5 @@ public class Calculos {
     private static int parseInput(String value) {
         Integer parsed = NumberInput.parseInteger(value);
         return parsed == null ? INVALID_RESULT : parsed;
-    }
-
-    private static final class ConversionRange {
-        private final int start;
-        private final int end;
-        private final IntUnaryOperator converter;
-
-        private ConversionRange(int start, int end, IntUnaryOperator converter) {
-            this.start = start;
-            this.end = end;
-            this.converter = converter;
-        }
-
-        private boolean contains(int value) {
-            return value >= start && value <= end;
-        }
-
-        private int convert(int value) {
-            return converter.applyAsInt(value);
-        }
     }
 }

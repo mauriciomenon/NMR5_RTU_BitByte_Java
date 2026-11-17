@@ -4,12 +4,12 @@
 ![Builds](https://img.shields.io/badge/builds-local%20%2B%20on-demand-blue)
 
 Ferramenta de mesa (Java/Swing) para quem trabalha com o SCADA NMR5 (IEC 60870-5-101/104): converte o endereco de
-pontos digitais entre os formatos BitByte e PTNO, calcula pontos analogicos (Raw Counts BIAS/SCALE) e mostra tabelas
+pontos digitais entre BITBYT (endereco IEC) e PNTNO (ponto NM), calcula pontos analogicos (Raw Counts BIAS/SCALE) e mostra tabelas
 de consulta das UTRs (localizacao, canais e protocolos) e do codigo de cores dos cabos. A mesma ferramenta existe em
 Python e em C++ (`nmr5-rtu-bitbyte-python`, `nmr5-rtu-bitbyte-cpp`), com as mesmas funcoes; as tres podem ficar
 instaladas juntas.
 
-Versao atual: 7.5.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 7.6.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 Historico: [CHANGELOG.md](CHANGELOG.md).
 
 ## Como baixar e qual arquivo escolher
@@ -40,25 +40,36 @@ trabalho grafica. Para o JAR, Java 25 ou mais novo. Tela de 1366x768 ou maior.
 
 ## Como usar
 
-### Janela principal: conversor BitByte <-> PTNO
+### Janela principal: Conversor BITBYT/PNTNO
 
-Digitar o numero no campo `BitByte` e clicar `Calcular PTNO`, ou no campo `PTNO` e clicar `Calcular BitByte` (Enter
-no campo nao calcula; use o botao). `Limpar` apaga os quatro campos. O resultado aparece no campo ao lado (pode ser
-selecionado e copiado) e os avisos na linha de status, abaixo dos paineis.
+Um campo, `BITBYT (endereco IEC) ou PNTNO (ponto NM)`: os nomes sao os das colunas da tabela SOSTAT do banco e do
+SDRM. Digitar o numero e clicar `BITBYT -> PNTNO` (ou Enter) ou `PNTNO -> BITBYT`; `Limpar` volta ao inicio. O
+resultado aparece com o rotulo (ex.: `PNTNO do BITBYT 36086` = `5798`; pode ser selecionado e copiado) e, quando ha,
+a mensagem embaixo: `Erro: Entrada invalida ou fora das faixas do SDRM.`, `Resultado: Faixa 0-2047: mesmo numero
+(analogico, SOANLG).`, `Resultado: Bloco 2WAY sem timestamp (Secao 21).` ou `Aviso: Faixa de pseudo ponto: BITBYT 0
+nas UTRs padrao. SEMD1, SEMD3 e SEMD4 tem pontos reais aqui.` A tabela `Faixas aceitas pelo conversor` fica na
+propria janela:
 
-| PTNO | BitByte | Tipo / aviso |
-|------|---------|--------------|
-| 0-2047 | 0-2047 (o mesmo numero) | SOSTAT; aviso `SOSTAT` |
-| 10000-11023 | 0-2046, so pares | 2WAY sem timestamp; aviso `2WAY sem timestamp` |
-| 15000-16023 | 2048-4094, so pares | 2WAY com timestamp |
-| 25000-25063 | 4608-4727: blocos de 8 enderecos a cada 16 (4608-4615, 4624-4631, ...) | 4WAY com timestamp |
-| 36000-36063 | 5632-5751: blocos de 8 a cada 16 | Latch com timestamp |
-| 36088-36095 | 5808-5815 | Latch com timestamp (bloco parcial) |
-| 0 | 7000-8192 | PseudoPoint; aviso `PseudoPoint retorna PTNO 0` |
+| Tipo | BITBYT (endereco IEC) | PNTNO (ponto NM) | Regra |
+|---|---|---|---|
+| Analogico | 0-2047 | 0-2047 | PNTNO = BITBYT (so BITBYT -> PNTNO) |
+| 2WAY sem timestamp | 10000-11023 | 0-2046 | PNTNO = (BITBYT - 10000) x 2 |
+| 2WAY com timestamp | 15000-16023 | 2048-4094 | PNTNO = (BITBYT - 15000) x 2 + 2048 |
+| 4WAY sem timestamp | 20000-20255 | 4096-4599 | d = BITBYT - 20000; PNTNO = int(d/8) x 16 + d mod 8 + 4096 |
+| 4WAY com timestamp | 25000-25255 | 4608-5111 | d = BITBYT - 25000; PNTNO = int(d/8) x 16 + d mod 8 + 4608 |
+| LACH sem timestamp | 33000-33255 | 5120-5623 | d = BITBYT - 33000; PNTNO = int(d/8) x 16 + d mod 8 + 5120 |
+| LACH com timestamp | 36000-36255 | 5632-6135 | d = BITBYT - 36000; PNTNO = int(d/8) x 16 + d mod 8 + 5632 |
+| Pseudo ponto | - | 7000-8192 | PNTNO -> BITBYT da 0 |
 
-- Fora dessas faixas (inclusive BitByte impar nas faixas 2WAY e as posicoes 8-15 de cada bloco de 16) aparece
-  `Valor fora das faixas conhecidas ou endereco invalido.`; texto que nao e um numero inteiro, `Por favor, preencha o
-  campo ... com um numero valido.`
+- Fora dessas faixas aparece o erro, inclusive PNTNO impar em 0-4095, PNTNO 6144-6999 e, nos blocos de 2 bits, os
+  pontos 8 a 15 de cada grupo de 16 (so os 8 primeiros tem endereco). Com/sem timestamp e o nome do bloco no SDRM; o
+  SOETYP do ponto esta no banco.
+- Alcance (o `?` da nota da tela mostra o resumo): Regra da Secao 21 do SDRM (IEC-870-5 nao balanceado). Vale para
+  as UTRs padrao. Nao vale para SEMD1, SEMD3, SEMD4, CAG60 e UTRCLP (numeracao propria: consultar o banco), nem para
+  UTRs pseudo (CCR*, UTRRTC*, UTRDTS*, UTRCMD, UTRDUP, UTRIDB, UTRIBCAL, AGC*, STAUTR: BITBYT = 0). Nas UTRs CD01,
+  ECCANDE (em parte), 765kV-P e 765kV-A os pontos 4WAY usam PNTNO = 4096 + 2 x (BITBYT - 25000). Na faixa de pseudo
+  ponto, SEMD1, SEMD3 e SEMD4 tem pontos reais com BITBYT preenchido: so o banco responde.
+- Ate a 7.5.0 a tela chamava o BITBYT de "PTNO" e o PNTNO de "BitByte"; os numeros sao os mesmos.
 - Campos numericos aceitam espacos em volta (de qualquer tipo Unicode), sinal `+` ou `-` opcional e so digitos ASCII
   `0-9` (na calculadora, tambem `.` ou `,` decimal, e digitos hexadecimais no modo HEX16).
 
@@ -144,7 +155,7 @@ Windows, chave `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\nmr5-rtu-bitbyte-java`
 
 ### Ajuda > Sobre
 
-Nome, versao, numero e data (UTC) do build (`build dev` fora do build oficial), funcao, autor, versao do Java e os
+Nome, versao, numero e data (UTC) do build (`build dev` fora do build oficial), funcao, autor, licenca, versao do Java e os
 links do codigo no GitHub e no GitLab (clicaveis, abrem o navegador). O titulo da janela principal e curto:
 `NMR5 RTU BitByte <versao> - Java`; menu Iniciar, instalador e pasta continuam `NMR5 RTU BitByte (Java)`.
 
@@ -168,7 +179,8 @@ links do codigo no GitHub e no GitLab (clicaveis, abrem o navegador). O titulo d
   instalador da 7.4.0, testado acima; o teste de atualizacao nao foi repetido com o instalador 7.4.1.
 - Calculadora: o INT16 calculado e truncado (como nos apps Python e C++). Por isso o INT16 do limite inferior (ex.:
   6553 para 4 mA em 4-20 mA), digitado de volta como entrada INT16, da 3,99976 mA e aparece `FORA ESCALA`.
-- Conversor: Enter nos campos nao calcula (so os botoes); numero com mais de 10 digitos aparece como "numero invalido".
+- Conversor: numero com mais de 10 digitos aparece como entrada invalida. A regra nao conhece as excecoes por UTR
+  (ver "Alcance" acima): para elas so o banco responde.
 - Copia: `Copiar valor` e `Copiar linha` levam o texto como esta na celula; na tabela de UTRs a cota leva os espacos
   de alinhamento (ex.: ` 108 `), e `Copiar linha com cabecalho` leva os espacos dos nomes das colunas.
 - Os `.exe` nao tem assinatura de codigo (SmartScreen, ver acima).
@@ -426,7 +438,8 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.4.0 | Gradle Wrapper | 25 | Menu Configuracoes com 6 temas gravados, Sobre com build e data, menu Editar, avisos do conversor, CSV externo, colunas sem corte |
 | v7.4.1 | Gradle Wrapper | 25 | Linha selecionada legivel nos 6 temas; janela de tabela limitada a area util da tela; README para quem recebe o programa |
 | v7.4.2 | Gradle Wrapper | 25 | SCALE da calculadora corrigido (valor em INT16 32767, como o SCADA) |
-| **v7.5.0** | **Gradle Wrapper** | **25** | **Calculadora no formato da planilha: transdutor, unipolar/bipolar, BIAS/SCALE -> faixa, campos que recalculam sem apagar, tabela de 5 pontos, grafico; titulo curto; Sobre com links** |
+| v7.5.0 | Gradle Wrapper | 25 | Calculadora no formato da planilha: transdutor, unipolar/bipolar, BIAS/SCALE -> faixa, campos que recalculam sem apagar, tabela de 5 pontos, grafico; titulo curto; Sobre com links |
+| **v7.6.0** | **Gradle Wrapper** | **25** | **Conversor digital: quatro blocos de 2 bits inteiros da Secao 21 do SDRM (36086 dava erro), nomes BITBYT/PNTNO do banco, tabela de faixas na tela; licenca GPL v2 ou posterior** |
 
 ---
 
@@ -445,6 +458,12 @@ Apos o primeiro build (que baixa dependencias JUnit):
 - `Bitbyte/` e um snapshot legado fora do build ativo. NAO usar como fonte.
 - NetBeans (`nbproject/`) e opcional e mantido apenas para compatibilidade historica.
 - Empacotamento nativo (`jpackage`) requer JDK completo; os atalhos usam o JDK de `.tools/` (nao depende do PATH nem de `JAVA_HOME`).
+
+## Licenca
+
+Licenca: GPL v2 ou posterior (SPDX `GPL-2.0-or-later`; texto em [LICENSE](LICENSE), que vai tambem no JAR, nos zips,
+no exe unico, no instalador e nos pacotes Debian). Copyright (C) 2026 Mauricio Menon. O Java embutido mantem a licenca
+dele (ver `runtimes/README.md`).
 
 ## Regras do Repositorio
 

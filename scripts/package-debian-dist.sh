@@ -57,6 +57,8 @@ common=(
   --icon "$icon_abs"
 )
 "$jpackage" --type app-image "${common[@]}" --dest "$work_dir/app"
+# The app folder (zip, .run) carries the license.
+install -m 0644 "$repo/LICENSE" "$work_dir/app/$APP_NAME/LICENSE"
 # jpackage builds the deb (it computes Depends) with the app in /opt/<package>/. No --linux-shortcut: the
 # .desktop file is added below in the standard place instead of jpackage's xdg-desktop-menu postinst.
 "$jpackage" --type deb "${common[@]}" --linux-package-name "$APP_NAME" \
@@ -78,10 +80,19 @@ mkdir -p "$pkg_root/usr/bin" "$pkg_root/usr/share/applications" "$pkg_root/usr/s
 install -m 0644 "$icon_abs" "$pkg_root/usr/share/pixmaps/$APP_NAME.png"
 ln -s "/opt/$APP_NAME/bin/$APP_NAME" "$pkg_root/usr/bin/$APP_NAME"
 printf '%s\n' '[Desktop Entry]' 'Type=Application' "Name=$APP_DISPLAY_NAME" \
-  'Comment=Conversao BitByte/PTNO e tabelas de UTRs do SCADA NMR5' "Exec=/usr/bin/$APP_NAME" \
+  'Comment=Conversao BITBYT/PNTNO e tabelas de UTRs do SCADA NMR5' "Exec=/usr/bin/$APP_NAME" \
   "Icon=$APP_NAME" 'Terminal=false' 'Categories=Utility;' \
   > "$pkg_root/usr/share/applications/$APP_NAME.desktop"
 chmod 0644 "$pkg_root/usr/share/applications/$APP_NAME.desktop"
+# License: the full text next to the app and the Debian copyright file (machine-readable format).
+install -m 0644 "$repo/LICENSE" "$pkg_root/opt/$APP_NAME/LICENSE"
+mkdir -p "$pkg_root/usr/share/doc/$APP_NAME"
+printf '%s\n' 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/' \
+  "Upstream-Name: $APP_NAME" 'Source: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java' '' \
+  'Files: *' 'Copyright: 2026 Mauricio Menon' 'License: GPL-2.0-or-later' \
+  " Full text: /opt/$APP_NAME/LICENSE and /usr/share/common-licenses/GPL-2." \
+  > "$pkg_root/usr/share/doc/$APP_NAME/copyright"
+chmod 0644 "$pkg_root/usr/share/doc/$APP_NAME/copyright"
 rm -f -- "$generated"
 fakeroot dpkg-deb --root-owner-group --build "$pkg_root" "$generated"
 

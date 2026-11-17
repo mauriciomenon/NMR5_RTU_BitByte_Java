@@ -5,3 +5,6 @@
 *.sh text eol=lf
 # Sourced by bash: a CRLF checkout would put \r in every value
 *.env text eol=lf
+
+# GPL text copied byte for byte (CRLF as the source file): no end-of-line conversion
+LICENSE -text

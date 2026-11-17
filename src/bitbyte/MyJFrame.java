@@ -14,18 +14,19 @@ import rtu_location.TableCableColor;
 import rtu_location.TablePanelSupport;
 import rtu_location.TableRTU;
 import rtu_location.TableRtuChannels;
-import utils.MeuListener;
 
 /**
  * @author menon
  */
 public class MyJFrame extends javax.swing.JFrame {
 
+    final ConverterPanel converter = new ConverterPanel();
+
     public MyJFrame() {
         initComponents();
-        btPTNO.addActionListener(MeuListener.bitByteToPtno(bitByteInput, ptnoOutput, errorLabel));
-        btBitByte.addActionListener(MeuListener.ptnoToBitByte(ptnoInput, bitByteOutput, errorLabel));
-        btLimparTudo.addActionListener(evt -> clearAllFields());
+        // Built in code, not in the NetBeans form (as the menu): jPanel1 is the frame of the converter.
+        converter.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 12, 10));
+        jPanel1.add(converter, java.awt.BorderLayout.CENTER);
         setTitle(AppInfo.windowTitle());
         // Menu added here, not in the NetBeans form: the generated layout stays untouched.
         JMenu tools = new JMenu("Ferramentas");
@@ -139,25 +140,12 @@ public class MyJFrame extends javax.swing.JFrame {
         jDesktopPane1 = new javax.swing.JDesktopPane();
         jLabel4 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
         jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        bitByteInput = new javax.swing.JTextField();
-        btPTNO = new javax.swing.JButton();
-        ptnoOutput = new javax.swing.JTextField();
-        jLabel6 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        ptnoInput = new javax.swing.JTextField();
-        btBitByte = new javax.swing.JButton();
-        bitByteOutput = new javax.swing.JTextField();
-        btLimparTudo = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jLabel5 = new javax.swing.JLabel();
         ShowUTR1 = new javax.swing.JButton();
         jLabel9 = new javax.swing.JLabel();
         jButton_show_CColor = new javax.swing.JButton();
-        errorLabel = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setBackground(new java.awt.Color(255, 255, 255));
@@ -165,98 +153,11 @@ public class MyJFrame extends javax.swing.JFrame {
         jLabel4.setFont(new java.awt.Font("Tahoma", 0, 10)); // NOI18N
         jLabel4.setText("Sugestoes/erros: Menon");
 
-        // A single space reserves the error line at pack(); an empty label has zero height and
-        // the first error message would push jLabel4 out of the packed window.
-        errorLabel.setText(" ");
-
         jLabel7.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
-        jLabel7.setText("Conversao de Pontos Digitais SCADA ");
-
-        jLabel8.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
-        jLabel8.setText("IEC-870-5 SDRM");
+        jLabel7.setText("Conversor BITBYT/PNTNO");
 
         jPanel1.setBackground(new java.awt.Color(204, 204, 204));
-
-        jLabel1.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
-        jLabel1.setText("Conversor BitByte --> PTNO ");
-
-        jLabel2.setText("BitByte");
-
-        btPTNO.setText("Calcular PTNO");
-
-        ptnoOutput.setEditable(false);
-
-        jLabel6.setFont(new java.awt.Font("Tahoma", 1, 12)); // NOI18N
-        jLabel6.setText("Conversor PTNO --> BitByte ");
-
-        jLabel3.setText("PTNO");
-
-        btBitByte.setText("Calcular BitByte");
-
-        bitByteOutput.setEditable(false);
-
-        btLimparTudo.setText("Limpar");
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel2)
-                                .addGap(18, 18, 18)
-                                .addComponent(bitByteInput, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btPTNO))
-                            .addComponent(jLabel1))
-                        .addGap(18, 18, 18)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(ptnoOutput, javax.swing.GroupLayout.DEFAULT_SIZE, 125, Short.MAX_VALUE)
-                            .addComponent(bitByteOutput))
-                        .addGap(57, 57, 57))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabel3)
-                                .addGap(23, 23, 23)
-                                .addComponent(ptnoInput, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(jLabel6))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btBitByte)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGap(25, 25, 25)
-                                .addComponent(btLimparTudo)))
-                        .addGap(200, 200, 200))))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel1)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel2)
-                    .addComponent(bitByteInput, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btPTNO)
-                    .addComponent(ptnoOutput, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel6)
-                    .addComponent(btLimparTudo))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3)
-                    .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(ptnoInput, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(btBitByte)
-                        .addComponent(bitByteOutput, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(17, Short.MAX_VALUE))
-        );
+        jPanel1.setLayout(new java.awt.BorderLayout());
 
         jPanel2.setBackground(new java.awt.Color(204, 204, 204));
 
@@ -321,30 +222,23 @@ public class MyJFrame extends javax.swing.JFrame {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel4)
-                    .addComponent(errorLabel)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                         .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                            .addComponent(jLabel7)
-                            .addGap(240, 240, 240)
-                            .addComponent(jLabel8)
-                            .addGap(25, 25, 25))))
-                .addGap(0, 0, 0))
+                        .addGroup(layout.createSequentialGroup()
+                            .addGap(10, 10, 10)
+                            .addComponent(jLabel7))))
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel7)
-                    .addComponent(jLabel8))
-                .addGap(18, 18, 18)
+                .addComponent(jLabel7)
+                .addGap(8, 8, 8)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(24, 24, 24)
+                .addGap(18, 18, 18)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(errorLabel)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel4))
         );
@@ -361,11 +255,7 @@ public class MyJFrame extends javax.swing.JFrame {
     }
 
     private void clearAllFields() {
-        bitByteInput.setText("");
-        ptnoOutput.setText("");
-        ptnoInput.setText("");
-        bitByteOutput.setText("");
-        errorLabel.setText("");
+        converter.reset();
     }
 
     private void showTable(String title, JPanel contentPane) {
@@ -386,10 +276,6 @@ public class MyJFrame extends javax.swing.JFrame {
         frame.setVisible(true);
     }
 
-    public javax.swing.JLabel getErrorLabel() {
-        return errorLabel;
-    }
-
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> {
             // Nimbus with the theme of the last run (Gruvbox the first time).
@@ -408,9 +294,20 @@ public class MyJFrame extends javax.swing.JFrame {
     // Test only, not a user feature: lets the release build be captured without mouse or keyboard.
     // --theme <Nome> (not saved) | --menu configuracoes | --about | --table utr|cabos|canais [--search <text>]
     // [--show-copy-menu] | --calc "<0-20|4-20>;<Unipolar|Bipolar>;<range inf>;<range sup>;<medido>" [--chart]
+    // | --bitbyt <n> or --pntno <n> (types n in the converter and presses BITBYT -> PNTNO or PNTNO -> BITBYT)
+    // | --scope-tip (shows the tooltip of the "?" of the converter)
     private void applyTestFlags(java.util.List<String> args) {
         if (flag(args, "--theme") != null) {
             applyTheme(flag(args, "--theme"), false);
+        }
+        for (String direction : new String[] {"--bitbyt", "--pntno"}) {
+            if (flag(args, direction) != null) {
+                converter.input.setText(flag(args, direction));
+                (direction.equals("--bitbyt") ? converter.toPntno : converter.toBitbyt).doClick();
+            }
+        }
+        if (args.contains("--scope-tip")) {
+            java.awt.EventQueue.invokeLater(converter::showScopeTip);
         }
         String[] calc = String.valueOf(flag(args, "--calc")).split(";");
         if (calc.length == 5) {
@@ -448,26 +345,13 @@ public class MyJFrame extends javax.swing.JFrame {
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton ShowUTR1;
-    private javax.swing.JTextField bitByteInput;
-    private javax.swing.JTextField bitByteOutput;
-    private javax.swing.JButton btBitByte;
-    private javax.swing.JButton btLimparTudo;
-    private javax.swing.JButton btPTNO;
-    private javax.swing.JLabel errorLabel;
     private javax.swing.JButton jButton_show_CColor;
     private javax.swing.JDesktopPane jDesktopPane1;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JTextField ptnoInput;
-    private javax.swing.JTextField ptnoOutput;
     // End of variables declaration//GEN-END:variables
 }

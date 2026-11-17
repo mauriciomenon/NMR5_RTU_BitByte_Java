@@ -4,6 +4,35 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 7.6.0 - 2026-11-17
+
+Correcao do conversor digital (SOSTAT); mesma regra, mesmos textos e mesmos vetores de teste nos cinco apps NMR5
+(referencia: app Web 0.3.0).
+
+### Corrigido
+- Conversor digital (SOSTAT): os blocos de 2 bits do SDRM Secao 21.4 estavam incompletos. O app so conhecia
+  25000-25063, 36000-36063 e 36088-36095; o resto dos blocos dava "Entrada invalida". Agora valem os quatro
+  blocos inteiros, nos dois sentidos: 20000-20255 <-> 4096-4599, 25000-25255 <-> 4608-5111,
+  33000-33255 <-> 5120-5623 e 36000-36255 <-> 5632-6135. Pontos que existem no banco e davam erro:
+  36086/5798, 36087/5799 (UTR509A e UTR618A), 25133/4869 e 25143/4887 (ECCANDE).
+- Nenhum numero que a versao anterior ja dava mudou (conferido de -5 a 70000 nos dois sentidos, teste
+  `SostatRuleTest`); 888 entradas em cada sentido passaram de erro para numero.
+
+### Mudou
+- Nomes alinhados ao banco e ao SDRM: o antigo campo PTNO e o BITBYT; o antigo BitByte e o PNTNO.
+- Conversor com um campo so (`BITBYT (endereco IEC) ou PNTNO (ponto NM)`), botoes `BITBYT -> PNTNO` (Enter) e
+  `PNTNO -> BITBYT`, resultado com rotulo (`PNTNO do BITBYT 36086`) e mensagens curtas: `Erro`, `Resultado` ou
+  `Aviso` (pseudo ponto: "Faixa de pseudo ponto: BITBYT 0 nas UTRs padrao. SEMD1, SEMD3 e SEMD4 tem pontos reais
+  aqui."). Sairam "Valor fora das faixas conhecidas...", "Por favor, preencha o campo...", "SOSTAT", "2WAY sem
+  timestamp" e "PseudoPoint retorna PTNO 0".
+- Nota de uma linha "Regra do SDRM Secao 21, valida para as UTRs padrao." com um `?` que mostra as UTRs onde a regra
+  nao vale; o texto completo esta no README. Saiu o titulo "IEC-870-5 SDRM".
+- Tabela `Faixas aceitas pelo conversor` na janela principal (os quatro blocos inteiros; "LATCH" virou "LACH", o
+  nome do SDRM e do banco).
+- Licenca: GPL v2 ou posterior (antes: sem licenca). `LICENSE` na raiz, no JAR, nos zips, no exe unico, no
+  instalador e nos pacotes Debian (`/usr/share/doc/nmr5-rtu-bitbyte-java/copyright`); linha no Sobre.
+- Flags de teste `--bitbyt <n>`, `--pntno <n>` e `--scope-tip`, para capturas do executavel sem mouse ou teclado.
+
 ## 7.5.0 - 2026-11-17
 
 Calculadora analogica v2, no formato da planilha original "Escala de conversao entre a UTR e o SCADA".

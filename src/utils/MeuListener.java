@@ -7,6 +7,11 @@ import javax.swing.JTextField;
 import operacoes.Calculos;
 import operacoes.NumberInput;
 
+/**
+ * Buttons of the digital converter. The opcodes keep the first names: btBitByte = BITBYT -> PNTNO (calcula_1),
+ * btPTNO = PNTNO -> BITBYT (calcula_2). Writes the result ("--" when there is none), its caption and the message
+ * ("title: text", or nothing).
+ */
 public class MeuListener implements ActionListener {
 
     private static final String OPCODE_BITBYTE_TO_PTNO = "btPTNO";
@@ -14,78 +19,62 @@ public class MeuListener implements ActionListener {
     private static final String OPCODE_CLEAR_BIT = "btLimparBit";
     private static final String OPCODE_CLEAR_PTNO = "btLimparPTNO";
     private static final String OPCODE_CLEAR_ALL = "btLimparTudo";
-    static final String OUT_OF_RANGE_MESSAGE = "Valor fora das faixas conhecidas ou endereco invalido.";
+    static final String IDLE_CAPTION = "Resultado";
+    static final String NO_RESULT = "--";
 
     private final Operation operation;
     private final JTextField inputField;
     private final JTextField outputField;
-    private final JLabel errorLabel;
+    private final JLabel messageLabel;
+    private final JLabel captionLabel;
 
-    public MeuListener(String opcode, JTextField inputField, JTextField outputField, JLabel errorLabel) {
+    public MeuListener(String opcode, JTextField inputField, JTextField outputField, JLabel messageLabel,
+            JLabel captionLabel) {
         this.operation = Operation.fromOpcode(opcode);
         this.inputField = inputField;
         this.outputField = outputField;
-        this.errorLabel = errorLabel;
+        this.messageLabel = messageLabel;
+        this.captionLabel = captionLabel;
     }
 
-    public static MeuListener bitByteToPtno(JTextField inputField, JTextField outputField, JLabel errorLabel) {
-        return new MeuListener(OPCODE_BITBYTE_TO_PTNO, inputField, outputField, errorLabel);
+    /** PNTNO -> BITBYT. */
+    public static MeuListener bitByteToPtno(JTextField in, JTextField out, JLabel message, JLabel caption) {
+        return new MeuListener(OPCODE_BITBYTE_TO_PTNO, in, out, message, caption);
     }
 
-    public static MeuListener ptnoToBitByte(JTextField inputField, JTextField outputField, JLabel errorLabel) {
-        return new MeuListener(OPCODE_PTNO_TO_BITBYTE, inputField, outputField, errorLabel);
+    /** BITBYT -> PNTNO. */
+    public static MeuListener ptnoToBitByte(JTextField in, JTextField out, JLabel message, JLabel caption) {
+        return new MeuListener(OPCODE_PTNO_TO_BITBYTE, in, out, message, caption);
     }
 
-    public static MeuListener clear(JTextField inputField, JTextField outputField, JLabel errorLabel) {
-        return new MeuListener(OPCODE_CLEAR_ALL, inputField, outputField, errorLabel);
+    public static MeuListener clear(JTextField in, JTextField out, JLabel message, JLabel caption) {
+        return new MeuListener(OPCODE_CLEAR_ALL, in, out, message, caption);
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
-        errorLabel.setText("");
-
+        String text = inputField.getText();
         switch (operation) {
             case CLEAR:
-                clearFields();
+                inputField.setText("");
+                show(-1, "", null);
                 break;
             case BITBYTE_TO_PTNO:
-                if (convert(Calculos.calcula_2(inputField.getText()),
-                        "Por favor, preencha o campo Bit/Byte com um numero valido.")) {
-                    errorLabel.setText(Calculos.bitByteNote(NumberInput.parseInteger(inputField.getText())));
-                }
+                show(Calculos.calcula_2(text), "BITBYT do PNTNO " + NumberInput.strip(text), Calculos.message2(text));
                 break;
             case PTNO_TO_BITBYTE:
-                if (convert(Calculos.calcula_1(inputField.getText()),
-                        "Por favor, preencha o campo PTNO com um numero valido.")) {
-                    errorLabel.setText(Calculos.ptnoNote(NumberInput.parseInteger(inputField.getText())));
-                }
+                show(Calculos.calcula_1(text), "PNTNO do BITBYT " + NumberInput.strip(text), Calculos.message1(text));
                 break;
             default:
-                outputField.setText("");
-                errorLabel.setText("Este botao ainda nao foi configurado.");
+                show(-1, "", new Calculos.Message("Erro", "Este botao ainda nao foi configurado."));
                 break;
         }
     }
 
-    private void clearFields() {
-        inputField.setText("");
-        outputField.setText("");
-    }
-
-    // True when the result is valid; the status line then shows the range note (SOSTAT, 2WAY, PseudoPoint).
-    private boolean convert(int result, String invalidInputMessage) {
-        if (result >= 0) {
-            outputField.setText(String.valueOf(result));
-            return true;
-        }
-        outputField.setText("");
-        errorLabel.setText(isInteger(inputField.getText()) ? OUT_OF_RANGE_MESSAGE : invalidInputMessage);
-        return false;
-    }
-
-    // Calculos returns -1 for both cases, so the listener tells them apart with the same parse rule.
-    private static boolean isInteger(String text) {
-        return NumberInput.parseInteger(text) != null;
+    private void show(int result, String caption, Calculos.Message message) {
+        outputField.setText(result >= 0 ? String.valueOf(result) : NO_RESULT);
+        captionLabel.setText(result >= 0 ? caption : IDLE_CAPTION);
+        messageLabel.setText(message == null || message.text().isEmpty() ? " " : message.title() + ": " + message.text());
     }
 
     private enum Operation {

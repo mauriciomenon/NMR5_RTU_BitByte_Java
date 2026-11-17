@@ -42,7 +42,8 @@ jar {
         attributes(
             'Main-Class': appMainClass,
             // bitbyte.AppInfo reads the version from here (window title and About).
-            'Implementation-Version': project.version
+            'Implementation-Version': project.version,
+            'Bundle-License': 'GPL-2.0-or-later'
         )
         // Only the official shortcuts (scripts/build-dist.*) pass these; About shows "build dev" without them.
         def buildNumber = findProperty('buildNumber')
@@ -51,6 +52,8 @@ jar {
             attributes('Build-Number': buildNumber, 'Build-Date': buildDate)
         }
     }
+    // The universal jar carries the license text too.
+    from('LICENSE') { into 'META-INF' }
 }
 
 apply from: 'distribution.gradle'

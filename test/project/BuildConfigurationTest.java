@@ -46,31 +46,43 @@ public class BuildConfigurationTest {
         assertFalse(gradleBuild.contains("Bitbyte/src"));
     }
 
+    // 7.6.0: the converter is bitbyte.ConverterPanel (one field), added to jPanel1 in code; the NetBeans form and
+    // its generated code keep only the frame of it, so neither holds the old two-field converter.
     @Test
-    void swingFormUsesCurrentFieldNames() throws IOException {
+    void swingFormHoldsOnlyTheConverterFrame() throws IOException {
         String form = readProjectFile("src/bitbyte/MyJFrame.form");
-
-        assertTrue(form.contains("name=\"bitByteInput\""));
-        assertTrue(form.contains("name=\"ptnoInput\""));
-        assertTrue(form.contains("name=\"ptnoOutput\""));
-        assertTrue(form.contains("name=\"bitByteOutput\""));
-        assertFalse(form.contains("name=\"t1\""));
-        assertFalse(form.contains("name=\"t2\""));
-        assertFalse(form.contains("name=\"t3\""));
-        assertFalse(form.contains("name=\"t4\""));
-        assertFalse(form.contains("btPTNOActionPerformed"));
-        assertFalse(form.contains("btLimparTudoActionPerformed"));
-        assertFalse(form.contains("t2ActionPerformed"));
-        assertFalse(form.contains("t3ActionPerformed"));
+        String frame = readProjectFile("src/bitbyte/MyJFrame.java");
+        String generated = frame.substring(frame.indexOf("GEN-BEGIN:initComponents"), frame.indexOf("GEN-END:variables"));
+        for (String old : new String[] {"bitByteInput", "ptnoInput", "ptnoOutput", "bitByteOutput", "btPTNO",
+                "btBitByte", "btLimparTudo", "errorLabel", "jLabel8", "PTNO", "BitByte"}) {
+            assertFalse(form.contains(old), "form: " + old);
+            assertFalse(generated.contains(old), "generated code: " + old);
+        }
+        assertTrue(form.contains("name=\"jPanel1\"") && form.contains("DesignBorderLayout"));
+        assertTrue(generated.contains("jPanel1.setLayout(new java.awt.BorderLayout());"));
+        assertTrue(form.contains("value=\"Conversor BITBYT/PNTNO\"")
+            && generated.contains("jLabel7.setText(\"Conversor BITBYT/PNTNO\");"));
+        assertTrue(frame.contains("jPanel1.add(converter, java.awt.BorderLayout.CENTER);"));
+        assertTrue(frame.contains("private void clearAllFields() {\n        converter.reset();")
+            || frame.contains("private void clearAllFields() {\r\n        converter.reset();"));
     }
 
+    // Owner 2026-11-17: GPL v2 or later in the repo, the build metadata, the products and About.
     @Test
-    void clearButtonUsesSingleFrameListener() throws IOException {
-        String frame = readProjectFile("src/bitbyte/MyJFrame.java");
-
-        assertTrue(frame.contains("btLimparTudo.addActionListener(evt -> clearAllFields());"));
-        assertTrue(frame.contains("private void clearAllFields()"));
-        assertFalse(frame.contains("btLimparTudo.addActionListener(MeuListener.clear"));
+    void licenseIsGpl2OrLater() throws IOException {
+        String license = readProjectFile("LICENSE");
+        assertTrue(license.startsWith("                    GNU GENERAL PUBLIC LICENSE\r\n                       Version 2,"),
+            "LICENSE = GPL v2 text, CRLF as the source file");
+        assertTrue(readProjectFile(".gitattributes").contains("LICENSE -text"));
+        assertTrue(readProjectFile("build.gradle").contains("'Bundle-License': 'GPL-2.0-or-later'"));
+        assertTrue(readProjectFile("build.gradle").contains("from('LICENSE') { into 'META-INF' }"));
+        assertTrue(readProjectFile("scripts/package-win-dist.ps1").contains("Join-Path $repo 'LICENSE'"));
+        assertTrue(readProjectFile("tools/nsis/installer.nsi").contains("Delete \"$INSTDIR\\LICENSE\""));
+        String deb = readProjectFile("scripts/package-debian-dist.sh");
+        assertTrue(deb.contains("License: GPL-2.0-or-later") && deb.contains("\"$pkg_root/opt/$APP_NAME/LICENSE\"")
+            && deb.contains("\"$work_dir/app/$APP_NAME/LICENSE\""));
+        assertEquals("Licenca: GPL v2 ou posterior", AppInfo.LICENSE_LINE);
+        assertTrue(readProjectFile("README.md").contains("Licenca: GPL v2 ou posterior"));
     }
 
     @Test
@@ -197,15 +209,17 @@ public class BuildConfigurationTest {
         // Short title, same form in the four apps; the installer and menu keep DISPLAY_NAME.
         assertEquals("NMR5 RTU BitByte " + AppInfo.version() + " - Java", AppInfo.windowTitle());
         String[] about = AppInfo.aboutText().split("\n");
-        assertEquals(7, about.length);
+        assertEquals(8, about.length);
         assertEquals(AppInfo.DISPLAY_NAME, about[0]);
         assertEquals("Versao " + AppInfo.version() + " - build dev", about[1], "tests run from classes, not the jar");
-        assertEquals("Conversao BitByte/PTNO, calculadora analogica, UTRs e cabos do SCADA NMR5.", about[2]);
+        assertEquals("Conversao BITBYT/PNTNO, calculadora analogica, UTRs e cabos do SCADA NMR5.", about[2]);
         assertEquals("Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ") + Swing", about[3]);
         assertEquals("Autor: Mauricio Menon", about[4]);
-        assertEquals("GitHub: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java", about[5]);
-        assertEquals("GitLab: https://gitlab.com/mauricio.menon/nmr5_rtu_bitbyte_java", about[6]);
+        assertEquals("Licenca: GPL v2 ou posterior", about[5]);
+        assertEquals("GitHub: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java", about[6]);
+        assertEquals("GitLab: https://gitlab.com/mauricio.menon/nmr5_rtu_bitbyte_java", about[7]);
         String html = AppInfo.aboutHtml();
+        assertTrue(html.contains("Licenca: GPL v2 ou posterior"), html);
         assertTrue(html.contains("<a href='" + AppInfo.REPO_URL + "'>"), html);
         assertTrue(html.contains("<a href='" + AppInfo.GITLAB_URL + "'>"), html);
         assertEquals("build 412 (2026-11-15)", AppInfo.build("412", "2026-11-15"));

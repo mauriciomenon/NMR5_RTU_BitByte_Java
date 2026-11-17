@@ -54,6 +54,8 @@ foreach ($variant in 'runtime-minimo', 'runtime-completo') {
   if ($variant -eq 'runtime-minimo') { $jpackageArgs += @('--runtime-image', $jreMin) }
   & $jpackage @jpackageArgs
   if ($LASTEXITCODE -ne 0) { throw "jpackage ($variant) failed with exit code $LASTEXITCODE" }
+  # The app folder carries the license: zip, single-file exe and installer all take it from here.
+  Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination (Join-Path $imageParent "$app\LICENSE")
 
   $base = Join-Path $dest "$app-$version-w11-$($env:ARCH)-$variant"
   foreach ($stale in "$base.zip", "$base.exe") {

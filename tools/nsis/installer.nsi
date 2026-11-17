@@ -74,11 +74,12 @@ Section "Uninstall"
   SetRegView 64
   SetShellVarContext all
   Delete "$SMPROGRAMS\${DISPLAY_NAME}.lnk"
-  ; Only what the installer wrote (jpackage app-image = <app>.exe, app\, runtime\): the folder itself goes
+  ; Only what the installer wrote (jpackage app-image = <app>.exe, app\, runtime\, plus LICENSE): the folder itself goes
   ; only when empty, so a wrong folder picked at install time never loses other files.
   RMDir /r "$INSTDIR\app"
   RMDir /r "$INSTDIR\runtime"
   Delete "$INSTDIR\${APP_NAME}.exe"
+  Delete "$INSTDIR\LICENSE"
   Delete "$INSTDIR\uninstall.exe"
   RMDir "$INSTDIR"
   DeleteRegKey HKLM "${UNINSTALL_KEY}"

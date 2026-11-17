@@ -20,13 +20,13 @@ public class CalculosEdgeTest {
 
     @ParameterizedTest
     @DisplayName("calcula_1: invalid PTNO ranges return -1")
-    @ValueSource(strings = {"-1", "2050", "12000", "20000", "36070", "999999"})
+    @ValueSource(strings = {"-1", "2050", "12000", "20256", "36256", "999999"})
     void testCalcula1_InvalidRanges(String input) {
         assertEquals(-1, Calculos.calcula_1(input));
     }
 
     @Test
-    @DisplayName("calcula_1: partial latch range [36088,36095]")
+    @DisplayName("calcula_1: former partial latch range [36088,36095] follows the block rule")
     void testCalcula1_PartialLatch() {
         assertEquals(5808, Calculos.calcula_1("36088"));
         assertEquals(5815, Calculos.calcula_1("36095"));
@@ -70,7 +70,7 @@ public class CalculosEdgeTest {
         assertEquals(25000, Calculos.calcula_2("4608"));
         assertEquals(25063, Calculos.calcula_2("4727"));
         assertEquals(-1, Calculos.calcula_2("4616"));
-        assertEquals(-1, Calculos.calcula_2("4736"));
+        assertEquals(25064, Calculos.calcula_2("4736"));
     }
 
     @Test
@@ -78,7 +78,7 @@ public class CalculosEdgeTest {
     void testCalcula2_Latch_TS_Ranges() {
         assertEquals(36000, Calculos.calcula_2("5632"));
         assertEquals(36063, Calculos.calcula_2("5751"));
-        assertEquals(-1, Calculos.calcula_2("5760"));
+        assertEquals(36064, Calculos.calcula_2("5760"));
         assertEquals(36088, Calculos.calcula_2("5808"));
         assertEquals(36095, Calculos.calcula_2("5815"));
         assertEquals(-1, Calculos.calcula_2("5816"));
@@ -121,31 +121,33 @@ public class CalculosEdgeTest {
 
     @ParameterizedTest
     @DisplayName("calcula_1: values just outside each PTNO range return -1")
-    @ValueSource(strings = {"2048", "9999", "11024", "14999", "16024", "24999", "25064", "35999", "36096"})
+    @ValueSource(strings = {"2048", "9999", "11024", "14999", "16024", "19999", "20256", "24999", "25256", "33256", "35999", "36256"})
     void testCalcula1_RangeEdgesOutside(String input) {
         assertEquals(-1, Calculos.calcula_1(input));
     }
 
     @Test
-    @DisplayName("calcula_1: latch hole [36064,36087] returns -1")
-    void testCalcula1_LatchHole() {
+    @DisplayName("calcula_1: the former latch hole [36064,36087] follows the block rule (5760-5799)")
+    void testCalcula1_FormerLatchHole() {
         for (int ptno = 36064; ptno <= 36087; ptno++) {
-            assertEquals(-1, Calculos.calcula_1(Integer.toString(ptno)), "PTNO " + ptno);
+            int d = ptno - 36000;
+            assertEquals(d / 8 * 16 + d % 8 + 5632, Calculos.calcula_1(Integer.toString(ptno)), "PTNO " + ptno);
         }
     }
 
     @ParameterizedTest
     @DisplayName("calcula_2: values just outside each BitByte range return -1")
-    @ValueSource(strings = {"4095", "4096", "4607", "4728", "5631", "5752", "5807", "6999", "8193"})
+    @ValueSource(strings = {"4095", "4600", "4607", "4728", "5631", "5752", "5807", "6136", "6999", "8193"})
     void testCalcula2_RangeEdgesOutside(String input) {
         assertEquals(-1, Calculos.calcula_2(input));
     }
 
     @Test
-    @DisplayName("calcula_2: gap [4096,4607] returns -1")
-    void testCalcula2_GapAfter2wTs() {
-        for (int bitByte = 4096; bitByte <= 4607; bitByte++) {
-            assertEquals(-1, Calculos.calcula_2(Integer.toString(bitByte)), "BitByte " + bitByte);
+    @DisplayName("calcula_2: in [4096,6143] only the first 8 of every 16 points have an address")
+    void testCalcula2_TwoBitHalves() {
+        for (int bitByte = 4096; bitByte <= 6143; bitByte++) {
+            boolean used = (bitByte - 4096) % 16 <= 7;
+            assertEquals(used, Calculos.calcula_2(Integer.toString(bitByte)) > 0, "BitByte " + bitByte);
         }
     }
 
