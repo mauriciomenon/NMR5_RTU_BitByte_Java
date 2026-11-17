@@ -106,8 +106,11 @@ public final class AnalogCalculator {
             measured = ((currentMa - limInf) * rangeSpan / currentSpan) + rangeInf;
         }
 
-        double scale = limSup * rangeSpan / currentSpan;
-        double bias = rangeSup - scale;
+        // NMR5 SCADA: eng = BIAS + (SCALE - BIAS) * INT16 / 32767. SCALE is the value at INT16 32767
+        // (BIAS + slope, exactly Range sup since 32767 is Limite superior), not the slope.
+        double slope = limSup * rangeSpan / currentSpan;
+        double bias = rangeSup - slope;
+        double scale = rangeSup;
         double rawFloat = (currentMa / limSup) * RAW_MAX;
         requireFinite("Corrente (mA)", currentMa);
         requireFinite("Medido", measured);

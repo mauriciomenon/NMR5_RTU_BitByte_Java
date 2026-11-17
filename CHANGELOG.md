@@ -4,6 +4,20 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 7.4.2 - 2026-11-16
+
+Correcao grave da calculadora analogica.
+
+### Corrigido
+- SCALE errado desde a 7.2.0: SCALE estava errado sempre que BIAS != 0, ex. todo 4-20 mA. A calculadora mostrava
+  como SCALE a inclinacao (`Limite superior x span do range / span de corrente`), mas o SCADA NMR5 usa
+  `eng = BIAS + (SCALE - BIAS) x INT16 / 32767`: SCALE e o valor de engenharia em INT16 32767 (`BIAS + inclinacao`,
+  igual ao `Range sup`). Ex.: 4-20 mA, 0..100 mostrava BIAS -25 e SCALE 125; o certo (planilha original e banco DB4,
+  `RANGER_SOANLG`) e BIAS -25, SCALE 100. 4-20 mA 0..80: SCALE 100 -> 80; 0-20 mA -36..36: SCALE 72 -> 36. Os casos
+  com BIAS = 0 (0-20 mA a partir de 0, bipolar simetrico) ja estavam certos. BIAS, mA, INT16, HEX16 e o valor medido
+  nao mudam. Quem copiou SCALE da calculadora para o banco deve conferir esses pontos.
+- Testes com os vetores da planilha e do banco (`AnalogCalculatorTest`) e README com a formula do SCADA.
+
 ## 7.4.1 - 2026-11-15
 
 Correcao da 7.4.0 (revisao final antes de repassar o programa).

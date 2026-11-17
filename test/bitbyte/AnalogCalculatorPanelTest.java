@@ -14,7 +14,7 @@ public class AnalogCalculatorPanelTest {
         assertEquals("5", panel.measured.getText());
         assertEquals("12", panel.current.getText());
         assertEquals("-2.5", panel.bias.getText());
-        assertEquals("12.5", panel.scale.getText());
+        assertEquals("10", panel.scale.getText());
         assertEquals("19660", panel.rawInt.getText());
         assertEquals("0x4ccc", panel.rawHex.getText());
         assertEquals("12 mA | 50.0% range | 60.0% raw", panel.status.getText());

@@ -9,7 +9,7 @@ de consulta das UTRs (localizacao, canais e protocolos) e do codigo de cores dos
 Python e em C++ (`nmr5-rtu-bitbyte-python`, `nmr5-rtu-bitbyte-cpp`), com as mesmas funcoes; as tres podem ficar
 instaladas juntas.
 
-Versao atual: 7.4.1 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 7.4.2 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 Historico: [CHANGELOG.md](CHANGELOG.md).
 
 ## Como baixar e qual arquivo escolher
@@ -69,8 +69,12 @@ Abre em janela propria. Campos: `Limite inferior (mA)` e `Limite superior (mA)` 
 `Calcular` (ou Enter no campo `Valor`) mostra `Medido`, `mA`, `BIAS`, `SCALE`, `INT16` e `HEX16` (campos que podem ser
 selecionados e copiados, 6 algarismos significativos). Os botoes `0-20 mA` e `4-20 mA` preenchem valores tipicos.
 
-- Formulas: `INT16 = mA / Limite superior x 32767` (truncado), `SCALE = Limite superior x (Range sup - Range inf) /
-  (Limite superior - Limite inferior)`, `BIAS = Range sup - SCALE`, `Medido = BIAS + SCALE x INT16 / 32767`.
+- Formulas (as do SCADA NMR5): `INT16 = mA / Limite superior x 32767` (truncado), `inclinacao = Limite superior x
+  (Range sup - Range inf) / (Limite superior - Limite inferior)`, `BIAS = Range sup - inclinacao`, `SCALE = BIAS +
+  inclinacao` (= valor de engenharia em INT16 32767, ou seja `Range sup`), `Medido = BIAS + (SCALE - BIAS) x INT16 /
+  32767`. Ex.: 4-20 mA, 0..100 -> BIAS -25, SCALE 100 (4-20 mA: BIAS = (5 x min - max) / 4; 0-20 mA: BIAS = min).
+- Ate a 7.4.1 o SCALE mostrado era a inclinacao, errado sempre que BIAS != 0 (todo 4-20 mA, ex. 125 em vez de 100);
+  BIAS, mA, INT16 e HEX16 ja estavam certos.
 - Linha de status: corrente, % do range e % do raw. `FORA ESCALA` na frente quando a corrente sai dos limites ou o
   INT16 sai de 0-32767 (INT16 e HEX16 mostram `--` quando nao cabem em 16 bits). Entrada invalida mostra o motivo
   (ex.: `INT16 deve ser um inteiro entre -32768 e 32767.`).

@@ -40,7 +40,7 @@ public class AnalogCalculatorTest {
         assertEquals(12.0, result.currentMa);
         assertEquals(5.0, result.measured);
         assertEquals(-2.5, result.bias);
-        assertEquals(12.5, result.scale);
+        assertEquals(10.0, result.scale);
         assertEquals(19660, result.rawInt16);
         assertEquals("0x4ccc", result.rawHex16);
         assertEquals(50.0, result.rangePercent);
@@ -55,7 +55,7 @@ public class AnalogCalculatorTest {
         assertEquals(12.0, result.currentMa);
         assertEquals(50.0, result.measured);
         assertEquals(-25.0, result.bias);
-        assertEquals(125.0, result.scale);
+        assertEquals(100.0, result.scale);
         assertEquals(19660, result.rawInt16);
         assertEquals("0x4ccc", result.rawHex16);
         assertEquals(50.0, result.rangePercent);
@@ -306,6 +306,65 @@ public class AnalogCalculatorTest {
         assertTrue(measured(4, 20, 0, 10, -0.001).outOfScale);
         assertTrue(text("20.001", Mode.CURRENT_MA).outOfScale);
         assertTrue(text("3.999", Mode.CURRENT_MA).outOfScale);
+    }
+
+    // NMR5 SCADA (Excel calculator, DB4 RANGER_SOANLG): eng = BIAS + (SCALE - BIAS) * INT16 / 32767,
+    // so SCALE is the engineering value at INT16 32767. {limInf, limSup, rangeInf, rangeSup, BIAS, SCALE}.
+    private static final double[][] SCADA_VECTORS = {
+        {4, 20, 0, 100, -25, 100},
+        {4, 20, 0, 80, -20, 80},
+        {4, 20, -10, 10, -15, 10},
+        {0, 20, -36, 36, -36, 36},
+        {0, 20, 0, 100, 0, 100},
+        {-20, 20, -100, 100, 0, 100},
+    };
+
+    private static double scadaEng(Result result, int raw) {
+        return result.bias + (result.scale - result.bias) * raw / 32767;
+    }
+
+    private static String name(double[] v) {
+        return v[0] + ".." + v[1] + " mA, " + v[2] + ".." + v[3];
+    }
+
+    @Test
+    void biasAndScaleMatchTheScada() {
+        for (double[] v : SCADA_VECTORS) {
+            Result result = measured(v[0], v[1], v[2], v[3], v[2]);
+            assertEquals(v[4], result.bias, 1e-9, "BIAS " + name(v));
+            assertEquals(v[5], result.scale, 1e-9, "SCALE " + name(v));
+        }
+    }
+
+    @Test
+    void spreadsheetTable4to20Range0to80() {
+        double[] eng = {0, 20, 40, 60, 80};
+        double[] ma = {4, 8, 12, 16, 20};
+        int[] raw = {6553, 13106, 19660, 26213, 32767};
+        for (int i = 0; i < eng.length; i++) {
+            Result result = measured(4, 20, 0, 80, eng[i]);
+            assertEquals(ma[i], result.currentMa, 1e-9, "mA at " + eng[i]);
+            assertEquals(raw[i], result.rawInt16, "INT16 at " + eng[i]);
+            assertEquals(-20.0, result.bias, 1e-9);
+            assertEquals(80.0, result.scale, 1e-9);
+        }
+    }
+
+    @Test
+    void scadaFormulaRoundTripsAtTheEnds() {
+        for (double[] v : SCADA_VECTORS) {
+            // Unipolar: INT16 of the range start and 32767; bipolar: -32767 and 32767.
+            int low = v[0] < 0 ? -32767 : measured(v[0], v[1], v[2], v[3], v[2]).rawInt16;
+            for (int raw : new int[] {low, 32767}) {
+                Result result = AnalogCalculator.calculate(v[0], v[1], v[2], v[3], raw, Mode.RAW_INT16);
+                assertEquals(result.measured, scadaEng(result, raw), 1e-9, name(v) + " INT16 " + raw);
+            }
+            Result top = AnalogCalculator.calculate(v[0], v[1], v[2], v[3], 32767, Mode.RAW_INT16);
+            assertEquals(v[3], scadaEng(top, 32767), 1e-9, name(v) + " full scale");
+            Result bottom = AnalogCalculator.calculate(v[0], v[1], v[2], v[3], low, Mode.RAW_INT16);
+            // Truncated INT16: the range start is within one count of the SCADA value.
+            assertEquals(v[2], scadaEng(bottom, low), (v[3] - v[2]) / 32767.0 * 1.0001, name(v) + " range start");
+        }
     }
 
     @Test
