@@ -66,7 +66,10 @@ final class GuideWindow {
             // The figures are 720 px wide: room for them and the margins; never taller than the usable screen.
             Rectangle usable = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
             window.setSize(Math.min(860, usable.width), Math.min(usable.height * 9 / 10, 900));
-            window.setLocationRelativeTo(owner);
+            // Beside the main window (its converter stays in sight), inside the usable screen.
+            int x = Math.min(owner.getX() + owner.getWidth() / 2, usable.x + usable.width - window.getWidth());
+            int y = Math.min(owner.getY() + 30, usable.y + usable.height - window.getHeight());
+            window.setLocation(Math.max(usable.x, x), Math.max(usable.y, y));
         }
         window.setVisible(true);
         window.setExtendedState(window.getExtendedState() & ~Frame.ICONIFIED);

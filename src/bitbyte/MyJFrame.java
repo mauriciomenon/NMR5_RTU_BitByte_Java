@@ -287,6 +287,12 @@ public class MyJFrame extends javax.swing.JFrame {
         });
     }
 
+    private static void later(int millis, Runnable action) {
+        javax.swing.Timer timer = new javax.swing.Timer(millis, evt -> action.run());
+        timer.setRepeats(false);
+        timer.start();
+    }
+
     private static String flag(java.util.List<String> args, String name) {
         int at = args.indexOf(name) + 1;
         return at == 0 || at == args.size() ? null : args.get(at);
@@ -308,12 +314,15 @@ public class MyJFrame extends javax.swing.JFrame {
             }
         }
         if (args.contains("--scope-tip")) {
-            // Kept on screen for the capture (Swing hides a tooltip after 4 s).
-            javax.swing.ToolTipManager.sharedInstance().setDismissDelay(60_000);
-            // After the window settles: a real pointer that the new window appears under would hide an earlier tip.
-            javax.swing.Timer later = new javax.swing.Timer(1500, evt -> converter.showScopeTip());
-            later.setRepeats(false);
-            later.start();
+            // The tooltip component of the "?" in a popup of its own, below the "?": the tooltip manager follows the
+            // real pointer, which would hide it during the capture.
+            later(1500, () -> {
+                javax.swing.JToolTip tip = converter.hint.createToolTip();
+                tip.setTipText(converter.hint.getToolTipText());
+                java.awt.Point at = converter.hint.getLocationOnScreen();
+                javax.swing.PopupFactory.getSharedInstance()
+                    .getPopup(converter.hint, tip, at.x, at.y + converter.hint.getHeight() + 4).show();
+            });
         }
         String[] calc = String.valueOf(flag(args, "--calc")).split(";");
         if (calc.length == 5) {
@@ -330,7 +339,8 @@ public class MyJFrame extends javax.swing.JFrame {
                 menuBar, settings, settings.getPopupMenu(), theme, theme.getPopupMenu()});
         }
         if (args.contains("--guide")) {
-            GuideWindow.show(this);
+            // Opened 5 s later, so the main window can be captured first (a covered Swing window is not painted).
+            later(5000, () -> GuideWindow.show(this));
         }
         if (args.contains("--about")) {
             java.awt.EventQueue.invokeLater(this::showAbout);
