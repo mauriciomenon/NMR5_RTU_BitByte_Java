@@ -64,11 +64,12 @@ class CableTableModel extends StaticTableModel {
         return value == null ? "" : value.toString().strip();
     }
 
-    // A closed group is found by the text of any of its conductors (e.g. "Ciano" or wire "55").
+    // A group is found by the text of any of its conductors (e.g. "Ciano" or wire "55"), open or closed: an open
+    // group keeps its row (and the close mark) above the conductors the search shows.
     @Override
     List<Object> hiddenSearchValues(int rowIndex) {
         Object[] row = rows.get(rowIndex);
-        if (!isGroup(row) || open.containsKey(row)) {
+        if (!isGroup(row)) {
             return List.of();
         }
         List<Object> values = new ArrayList<>();
@@ -151,6 +152,29 @@ class CableTableModel extends StaticTableModel {
             fireTableRowsInserted(rowIndex + 1, rowIndex + CONDUCTORS);
         }
         fireTableCellUpdated(rowIndex, PAIR);
+    }
+
+    /**
+     * Rows a cable file must have for the groups to open: the 9-row conductor pattern first (no group among them),
+     * and every group spanning exactly 4 pairs and 9 wires (e.g. 17-20, 51-59), the rows it opens into.
+     */
+    static boolean validRows(Object[][] data) {
+        if (data.length < CONDUCTORS) {
+            return false;
+        }
+        for (int i = 0; i < data.length; i++) {
+            if (!isGroup(data[i])) {
+                continue;
+            }
+            String[] wires = String.valueOf(data[i][WIRE]).split("-");
+            String[] pairs = String.valueOf(data[i][PAIR]).split("-");
+            if (i < CONDUCTORS || wires.length != 2 || !wires[0].matches("\\d+") || !wires[1].matches("\\d+")
+                    || Integer.parseInt(pairs[1]) - Integer.parseInt(pairs[0]) != CONDUCTORS / 2 - 1
+                    || Integer.parseInt(wires[1]) - Integer.parseInt(wires[0]) != CONDUCTORS - 1) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // The first 9 rows of the table are the conductor pattern (Azul/Preto ... Ciano/-).

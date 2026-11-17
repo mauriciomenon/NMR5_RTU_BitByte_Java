@@ -14,7 +14,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** RTU table rows (66 with SEMD1/SEMD3) and the channel/protocol table from the NMR5 database of 2026-07-14. */
@@ -72,19 +71,12 @@ public class RtuChannelTableTest {
         }
     }
 
+    // Owner 2026-11-17: the screen shows data and labels; the explanation (source, PCI/TCP) is in the README.
     @Test
-    void panelShowsTheSourceNoteBelowTheTable() {
-        assertEquals("Fonte: base SCADA NMR5 de 2026-07-14 (RANGER_SORTU + RANGER_SOPCP). Tipo do canal como na base: "
-            + "PCI = canal serial, TCP = canal de rede. Baud so em canal serial; IP e porta so em canal TCP.",
-            TableData.RTU_CHANNEL_NOTE);
-        JLabel note = null;
+    void panelHasNoExplanatoryNote() {
         for (Component component : new TableRtuChannels().getComponents()) {
-            if ("rtuChannelNote".equals(component.getName())) {
-                note = (JLabel) component;
-            }
+            assertFalse(component instanceof JLabel, "label below the channel table: " + component);
         }
-        assertNotNull(note, "note label missing below the channel table");
-        assertTrue(note.getText().contains(TableData.RTU_CHANNEL_NOTE));
     }
 
     // The table opens only from the menu: nothing in the generated main layout refers to it.

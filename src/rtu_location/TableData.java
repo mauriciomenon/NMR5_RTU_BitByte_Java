@@ -14,8 +14,8 @@ final class TableData {
 
     // Shown below the RTU table: the two IEC 104 units keep their historic Link values (owner decision 2026-11-13).
     static final String RTU_TABLE_NOTE =
-        "Obs.: UTR506 e UTR506-1 agora usam o protocolo IEC 60870-5-104 (TCP); os valores de Link "
-        + "mantidos sao os do enlace anterior. As demais UTRs usam IEC 60870-5-101.";
+        "Obs.: UTR506 e UTR506-1 utilizam o protocolo IEC 60870-5-104 (TCP); os valores de Link "
+        + "mantidos sao os do enlace anterior.";
 
     static final String[] RTU_COLUMN_NAMES = {
         " Nome da UTR       ", "  Codigo SOM    ", "  Logic   ", "  Link    ", " Local   ",
@@ -99,10 +99,6 @@ final class TableData {
         "UTR", "Logic", "Canal", "Canal alternativo", "Endereco no canal", "Protocolo", "Tipo do canal",
         "Baud", "IP", "Porta"
     };
-
-    static final String RTU_CHANNEL_NOTE =
-        "Fonte: base SCADA NMR5 de 2026-07-14 (RANGER_SORTU + RANGER_SOPCP). Tipo do canal como na base: "
-        + "PCI = canal serial, TCP = canal de rede. Baud so em canal serial; IP e porta so em canal TCP.";
 
     static final Object[][] RTU_CHANNEL_DATA = {
         {"UTR501", "1", "1", "129", "1", "IEC 60870-5-101", "PCI", "19200", "", ""},
@@ -235,7 +231,7 @@ final class TableData {
     }
 
     static Object[][] cableRows() {
-        return load("cable_rows.csv", CABLE_CSV_HEADER, CABLE_COLOR_DATA);
+        return load(candidates("cable_rows.csv"), CABLE_CSV_HEADER, CABLE_COLOR_DATA, CableTableModel::validRows);
     }
 
     static Object[][] channelRows() {
@@ -244,10 +240,16 @@ final class TableData {
 
     /** The first existing candidate decides: its rows when valid, else (logged) the embedded rows. */
     static Object[][] load(String fileName, String[] header, Object[][] embedded) {
-        for (Path candidate : candidates(fileName)) {
+        return load(candidates(fileName), header, embedded, rows -> true);
+    }
+
+    /** As above, and the rows must also pass the table's own check (e.g. the cable groups). */
+    static Object[][] load(List<Path> candidates, String[] header, Object[][] embedded,
+            java.util.function.Predicate<Object[][]> valid) {
+        for (Path candidate : candidates) {
             if (Files.isRegularFile(candidate)) {
                 Object[][] rows = readCsv(candidate, header);
-                if (rows != null) {
+                if (rows != null && valid.test(rows)) {
                     return rows;
                 }
                 Logger.getLogger(TableData.class.getName()).warning(

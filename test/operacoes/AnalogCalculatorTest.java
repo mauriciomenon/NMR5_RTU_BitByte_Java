@@ -63,6 +63,20 @@ public class AnalogCalculatorTest {
         assertEquals(60.0, result.rawPercent, 0.01);
     }
 
+    // External audit 2026-11-17, item 17: an extreme value (4-20 mA, 0..10, measured 1e8) saturated the raw count at
+    // Integer.MAX_VALUE and gave a wrong % raw; like Python, the truncated count keeps its real size.
+    @Test
+    void extremeInputDoesNotSaturateTheRawPercent() {
+        Result result = measured(4, 20, 0, 10, 1e8);
+        double raw = Math.floor((1e8 * 16 / 10 + 4) / 20 * 32767);
+        assertEquals(raw / 32767 * 100, result.rawPercent, 1e-6 * raw);
+        assertEquals("--", result.rawHex16);
+        assertTrue(result.outOfScale);
+        assertEquals(1e8, result.scadaEng, 1e-6 * 1e8, "SCADA value of the real count, not of 2^31 - 1");
+        // A small negative raw (current just below 0 mA) truncates to 0, not -0.
+        assertEquals(0.0, measured(4, 20, 0, 10, -2.5 - 1e-9).rawPercent);
+    }
+
     @Test
     void usesConfiguredCurrentLimits() {
         Result result = measured(0, 10, 0, 100, 5);

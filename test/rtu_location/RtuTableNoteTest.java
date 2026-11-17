@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import javax.swing.JLabel;
 import java.awt.Component;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,7 +16,8 @@ public class RtuTableNoteTest {
     void noteNamesTheFullProtocols() {
         assertTrue(TableData.RTU_TABLE_NOTE.contains("UTR506 e UTR506-1"));
         assertTrue(TableData.RTU_TABLE_NOTE.contains("IEC 60870-5-104"));
-        assertTrue(TableData.RTU_TABLE_NOTE.contains("IEC 60870-5-101"));
+        assertEquals("Obs.: UTR506 e UTR506-1 utilizam o protocolo IEC 60870-5-104 (TCP); os valores de Link mantidos"
+            + " sao os do enlace anterior.", TableData.RTU_TABLE_NOTE);
     }
 
     @Test

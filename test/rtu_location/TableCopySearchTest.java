@@ -182,11 +182,12 @@ public class TableCopySearchTest {
         TablePanelSupport.selectCell(table, group + 1, 3);
         assertEquals("51", TablePanelSupport.valueText(table));
 
-        // An open group: a conductor matches by its own values, not by the values of its group.
+        // An open group: a conductor matches by its own values, not by the values of its group; the group row stays
+        // above a matching conductor (it holds the close mark; audit 2026-11-17 item 15).
         TablePanelSupport.search(table, "17-20");
         assertEquals(1, table.getRowCount());
         TablePanelSupport.search(table, "55");
-        assertEquals(Arrays.asList("55"), viewColumn(table, 3));
+        assertEquals(Arrays.asList("51-59", "55"), viewColumn(table, 3));
         TablePanelSupport.search(table, "9 CONDUTORES");
         assertEquals(6, table.getRowCount());
         TablePanelSupport.search(table, "");

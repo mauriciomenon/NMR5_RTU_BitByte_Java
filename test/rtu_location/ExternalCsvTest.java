@@ -48,6 +48,35 @@ public class ExternalCsvTest {
         assertNull(TableData.readCsv(dir.resolve("missing.csv"), TableData.CABLE_CSV_HEADER));
     }
 
+    private static final String CABLE_HEADER = "cor,pb,par,fio,anilha,corAnilha\n";
+    private static final String PATTERN = "Azul,Preto,1,11,I,Rosa\nVermelho,Branco,1,12,I,Rosa\nCinza,Preto,2,13,I,Rosa\n"
+        + "Amarelo,Branco,2,14,I,Rosa\nVerde,Preto,3,15,I,Rosa\nMarrom,Branco,3,16,I,Rosa\nPreto,Preto,4,17,I,Rosa\n"
+        + "Branco,Branco,4,18,I,Rosa\nCiano,-,-,19,I,Rosa\n";
+
+    // External audit 2026-11-17, item 6: a cable file with only a group line was accepted, then search and opening
+    // the group failed (the 9 conductor colors come from the first 9 rows). Item 14: a group whose ranges do not
+    // span 4 pairs and 9 wires (17-18, 51-52) opened into rows outside them. Both files now keep the embedded rows.
+    @Test
+    void cableFileWithoutThePatternOrWithBadGroupRangesKeepsTheEmbeddedRows() throws IOException {
+        String[] bad = {
+            CABLE_HEADER + "9 condutores,9 condutores,17-20,51-59,I,Laranja\n",
+            CABLE_HEADER + PATTERN + "9 condutores,9 condutores,17-18,51-52,I,Laranja\n",
+            CABLE_HEADER + PATTERN + "9 condutores,9 condutores,17-20,51-58,I,Laranja\n"};
+        for (String text : bad) {
+            Path file = write("cable_rows.csv", text);
+            assertSame(TableData.CABLE_COLOR_DATA, TableData.load(List.of(file), TableData.CABLE_CSV_HEADER,
+                TableData.CABLE_COLOR_DATA, CableTableModel::validRows), text);
+        }
+        Path good = write("cable_rows.csv", CABLE_HEADER + PATTERN + "9 condutores,9 condutores,17-20,51-59,I,Laranja\n");
+        Object[][] rows = TableData.load(List.of(good), TableData.CABLE_CSV_HEADER, TableData.CABLE_COLOR_DATA,
+            CableTableModel::validRows);
+        assertEquals(10, rows.length);
+        CableTableModel model = new CableTableModel(TableData.CABLE_COLOR_COLUMN_NAMES, rows);
+        model.toggle(9);
+        assertEquals("59", model.getValueAt(18, 3));
+        assertTrue(CableTableModel.validRows(TableData.CABLE_COLOR_DATA), "embedded rows");
+    }
+
     @Test
     void candidatesEndWithTheCurrentDirectoryDataFolder() {
         List<Path> candidates = TableData.candidates("cable_rows.csv");

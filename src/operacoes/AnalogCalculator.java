@@ -224,7 +224,10 @@ public final class AnalogCalculator {
 
         // The typed raw is the result; the float round trip can truncate to raw-1. The cast truncates toward
         // zero: INT() of the spreadsheet for a positive current, ROUNDDOWN() for a negative one.
-        int rawInt16 = rawInput ? (int) input : (int) rawFloat;
+        // Kept as a double so an extreme input does not saturate at Integer.MAX_VALUE (% raw, SCADA value), like
+        // Python's int(); "+ 0.0" turns a truncated -0.0 into 0.0.
+        double raw = (rawInput ? input : rawFloat < 0 ? Math.ceil(rawFloat) : Math.floor(rawFloat)) + 0.0;
+        int rawInt16 = (int) raw;
         // Outside int16 a masked hex would look like a valid reading.
         String rawHex16 = rawInt16 >= RAW_MIN && rawInt16 <= RAW_MAX
             ? String.format("0x%04x", rawInt16 & 0xFFFF)
@@ -236,8 +239,8 @@ public final class AnalogCalculator {
 
         int rawLow = bipolar ? RAW_MIN : 0;
         return new Result(measured, currentMa, bias, scale, rawInt16, rawHex16,
-            ((measured - rangeInf) / rangeSpan) * 100, ((double) rawInt16 / counts(rawInt16, bipolar)) * 100,
-            outOfSensorRange || rawInt16 < rawLow || rawInt16 > RAW_MAX, bias + (scale - bias) * rawInt16 / RAW_MAX);
+            ((measured - rangeInf) / rangeSpan) * 100, (raw / counts(raw, bipolar)) * 100,
+            outOfSensorRange || raw < rawLow || raw > RAW_MAX, bias + (scale - bias) * raw / RAW_MAX);
     }
 
     // Full-scale count: 32768 for the negative half of a bipolar range, 32767 otherwise.

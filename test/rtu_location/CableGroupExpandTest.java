@@ -126,6 +126,31 @@ public class CableGroupExpandTest {
         assertEquals("", TableData.CABLE_COLOR_DATA[group][0]);
     }
 
+    // External audit 2026-11-17, item 15: searching "55" shows the closed group 51-59; opening it must keep the group
+    // row (and its close control) on screen, with the matching conductor below it.
+    @Test
+    void openingAFilteredGroupKeepsTheGroupRow() {
+        TableCableColor panel = new TableCableColor();
+        TablePanelSupport.applyTestFlags(panel, "55", false);
+        JTable table = null;
+        for (Component component : panel.getComponents()) {
+            if (component instanceof JScrollPane) {
+                table = (JTable) ((JScrollPane) component).getViewport().getView();
+            }
+        }
+        CableTableModel model = (CableTableModel) table.getModel();
+        assertEquals(1, table.getRowCount(), "only the closed group 51-59 matches 55");
+        int group = table.convertRowIndexToModel(0);
+        assertEquals(CableTableModel.CLOSED_MARK + " 17-20", model.getValueAt(group, 2));
+        model.toggle(group);
+        assertEquals(0, table.convertRowIndexToView(group), "group row still shown, first");
+        assertEquals(CableTableModel.OPEN_MARK + " 17-20", table.getValueAt(0, 2));
+        assertEquals(2, table.getRowCount());
+        assertEquals("55", table.getValueAt(1, 3));
+        model.toggle(group);
+        assertEquals(1, table.getRowCount(), "closed again");
+    }
+
     @Test
     void panelTogglesWithEnterAndSpaceOnTheSelectedRow() {
         JTable table = null;
