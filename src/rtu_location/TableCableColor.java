@@ -2,8 +2,6 @@
 package rtu_location;       /* alterado de  http://docs.oracle.com/javase/tutorial/uiswing/components/table.html  */
 
 import javax.swing.AbstractAction;
-import javax.swing.BorderFactory;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -57,10 +55,6 @@ public class TableCableColor extends JPanel {
         });
         add(TablePanelSupport.createSearchBar(pane), BorderLayout.NORTH);
         add(pane, BorderLayout.CENTER);
-        JLabel hint = new JLabel("Grupos Laranja e Violeta: clique na linha (ou Enter/Espaco) abre e fecha os 9 condutores."
-            + " Duplo clique copia o valor.");
-        hint.setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
-        add(hint, BorderLayout.SOUTH);
     }
 
     private static void toggle(JTable table, CableTableModel model, int viewRow) {

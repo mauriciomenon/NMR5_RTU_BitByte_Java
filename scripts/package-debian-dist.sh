@@ -84,15 +84,14 @@ printf '%s\n' '[Desktop Entry]' 'Type=Application' "Name=$APP_DISPLAY_NAME" \
   "Icon=$APP_NAME" 'Terminal=false' 'Categories=Utility;' \
   > "$pkg_root/usr/share/applications/$APP_NAME.desktop"
 chmod 0644 "$pkg_root/usr/share/applications/$APP_NAME.desktop"
-# License: the full text next to the app and the Debian copyright file (machine-readable format).
+# License: the full text next to the app; both copyright files (Debian's and jpackage's) in plain text, license
+# line only (owner: no copyright name or year).
 install -m 0644 "$repo/LICENSE" "$pkg_root/opt/$APP_NAME/LICENSE"
 mkdir -p "$pkg_root/usr/share/doc/$APP_NAME"
-printf '%s\n' 'Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/' \
-  "Upstream-Name: $APP_NAME" 'Source: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java' '' \
-  'Files: *' 'Copyright: 2026 Mauricio Menon' 'License: GPL-2.0-or-later' \
-  " Full text: /opt/$APP_NAME/LICENSE and /usr/share/common-licenses/GPL-2." \
-  > "$pkg_root/usr/share/doc/$APP_NAME/copyright"
-chmod 0644 "$pkg_root/usr/share/doc/$APP_NAME/copyright"
+for copyright in "$pkg_root/usr/share/doc/$APP_NAME/copyright" "$pkg_root/opt/$APP_NAME/share/doc/copyright"; do
+  printf '%s\n' 'Licenca: GPL-2.0-or-later. Texto completo em /usr/share/common-licenses/GPL-2.' > "$copyright"
+  chmod 0644 "$copyright"
+done
 rm -f -- "$generated"
 fakeroot dpkg-deb --root-owner-group --build "$pkg_root" "$generated"
 

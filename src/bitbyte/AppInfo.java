@@ -22,7 +22,7 @@ public final class AppInfo {
 
     public static final String GITLAB_URL = "https://gitlab.com/mauricio.menon/nmr5_rtu_bitbyte_java";
 
-    /** SPDX GPL-2.0-or-later, as in build.gradle (jar manifest) and the .deb copyright file. */
+    /** SPDX GPL-2.0-or-later, as in build.gradle (jar manifest) and the .deb license file. */
     public static final String LICENSE_LINE = "Licenca: GPL v2 ou posterior";
 
     /** Short title, the same form in the four apps: "NMR5 RTU BitByte <versao> - <linguagem>". */

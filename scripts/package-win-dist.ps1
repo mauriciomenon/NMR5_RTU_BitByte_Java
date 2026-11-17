@@ -45,6 +45,8 @@ foreach ($variant in 'runtime-minimo', 'runtime-completo') {
     '--app-version', $version,
     '--description', $display,
     '--vendor', 'Mauricio Menon',
+    # The "Copyright" field of the exe properties shows the license, not jpackage's default (year only).
+    '--copyright', 'GPL-2.0-or-later',
     '--input', (Join-Path $work 'in'),
     '--main-jar', $env:MAIN_JAR,
     '--main-class', $env:MAIN_CLASS,

@@ -58,7 +58,7 @@ public class AnalogCalculatorPanelTest {
         assertEquals("4-20 mA Unipolar 4 20 0 10 -2.5 10", config(panel));
         assertEquals("5 12 19660 0x4ccc", point(panel));
         assertEquals("12 mA | 50.0% range | 60.0% raw", panel.status.getText());
-        assertEquals("[Eng, mA, INT16, HEX16, SCADA]", java.util.Arrays.toString(AnalogCalculatorPanel.TABLE_COLUMNS));
+        assertEquals("[ENG, mA, INT16, HEX16, SCADA]", java.util.Arrays.toString(AnalogCalculatorPanel.TABLE_COLUMNS));
         assertEquals("0 4 6553 0x1999 -0.000152593", row(panel, 0));
         assertEquals("5 12 19660 0x4ccc 4.99992", row(panel, 2));
         assertEquals("10 20 32767 0x7fff 10", row(panel, 4));

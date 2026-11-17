@@ -79,7 +79,10 @@ public class BuildConfigurationTest {
         assertTrue(readProjectFile("scripts/package-win-dist.ps1").contains("Join-Path $repo 'LICENSE'"));
         assertTrue(readProjectFile("tools/nsis/installer.nsi").contains("Delete \"$INSTDIR\\LICENSE\""));
         String deb = readProjectFile("scripts/package-debian-dist.sh");
-        assertTrue(deb.contains("License: GPL-2.0-or-later") && deb.contains("\"$pkg_root/opt/$APP_NAME/LICENSE\"")
+        assertTrue(readProjectFile("scripts/package-win-dist.ps1").contains("'--copyright', 'GPL-2.0-or-later'"));
+        assertTrue(readProjectFile("tools/nsis/installer.nsi").contains("\"LegalCopyright\" \"GPL-2.0-or-later\""));
+        assertTrue(deb.contains("'Licenca: GPL-2.0-or-later. Texto completo em /usr/share/common-licenses/GPL-2.'")
+            && deb.contains("\"$pkg_root/opt/$APP_NAME/LICENSE\"")
             && deb.contains("\"$work_dir/app/$APP_NAME/LICENSE\""));
         assertEquals("Licenca: GPL v2 ou posterior", AppInfo.LICENSE_LINE);
         assertTrue(readProjectFile("README.md").contains("Licenca: GPL v2 ou posterior"));

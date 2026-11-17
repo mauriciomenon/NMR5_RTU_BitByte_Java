@@ -28,7 +28,7 @@ VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "FileDescription" "${DISPLAY_NAME} installer"
 VIAddVersionKey "CompanyName" "Mauricio Menon"
-VIAddVersionKey "LegalCopyright" "Mauricio Menon"
+VIAddVersionKey "LegalCopyright" "GPL-2.0-or-later"
 InstallDir "$PROGRAMFILES64\${DISPLAY_NAME}"
 
 !insertmacro MUI_PAGE_DIRECTORY

@@ -46,7 +46,6 @@ public class ConverterPanel extends JPanel {
         {"LACH sem timestamp", "33000-33255", "5120-5623", "d = BITBYT - 33000; PNTNO = int(d/8) x 16 + d mod 8 + 5120"},
         {"LACH com timestamp", "36000-36255", "5632-6135", "d = BITBYT - 36000; PNTNO = int(d/8) x 16 + d mod 8 + 5632"},
         {"Pseudo ponto", "-", "7000-8192", "PNTNO \u2192 BITBYT da 0"}};
-    static final String RANGES_NOTE = "Com/sem timestamp: nome do bloco no SDRM (o SOETYP do ponto esta no banco).";
     // Same font as the section headings of the main window (NetBeans form).
     private static final Font HEADING = new Font("Tahoma", Font.BOLD, 12);
 
@@ -71,7 +70,6 @@ public class ConverterPanel extends JPanel {
         JLabel title = heading(TITLE);
         JLabel scope = new JLabel(SCOPE_NOTE);
         scope.setName("converterScopeNote");
-        note(scope);
         hint.setName("converterScopeHint");
         hint.getAccessibleContext().setAccessibleName("Excecoes");
         // Nimbus takes the button padding from its own key, not from setMargin: a narrow "?".
@@ -106,8 +104,6 @@ public class ConverterPanel extends JPanel {
         table.setOpaque(false);
         table.add(ranges.getTableHeader(), BorderLayout.NORTH);
         table.add(ranges, BorderLayout.CENTER);
-        JLabel rangesNote = new JLabel(RANGES_NOTE);
-        note(rangesNote);
 
         add(title, 0, 0);
         add(row(scope, hint), 1, 2);
@@ -120,7 +116,6 @@ public class ConverterPanel extends JPanel {
         GridBagConstraints wide = constraints(8, 4);
         wide.fill = GridBagConstraints.HORIZONTAL;
         add(table, wide);
-        add(rangesNote, 9, 4);
         clear.doClick();
     }
 
@@ -173,11 +168,6 @@ public class ConverterPanel extends JPanel {
         JLabel label = new JLabel(text);
         label.setFont(HEADING);
         return label;
-    }
-
-    // Same note style as the calculator hint: the label font one point smaller.
-    private static void note(JLabel label) {
-        label.setFont(label.getFont().deriveFont(label.getFont().getSize2D() - 1));
     }
 
     private static JPanel row(JComponent... items) {

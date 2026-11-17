@@ -37,7 +37,8 @@ public class AnalogCalculatorPanel extends JPanel {
     public static final String TITLE = "Calculadora analogica";
     static final String UNIPOLAR = "Unipolar";
     static final String BIPOLAR = "Bipolar";
-    static final String[] TABLE_COLUMNS = {"Eng", "mA", "INT16", "HEX16", "SCADA"};
+    static final String[] TABLE_COLUMNS = {"ENG", "mA", "INT16", "HEX16", "SCADA"};
+    static final String ENG_TIP = "Unidades de Engenharia";
 
     final JComboBox<Transducer> transducer = new JComboBox<>(Transducer.values());
     final JComboBox<String> span = new JComboBox<>(new String[] {UNIPOLAR, BIPOLAR});
@@ -57,7 +58,20 @@ public class AnalogCalculatorPanel extends JPanel {
             return false;
         }
     };
-    final JTable table = new JTable(tableModel);
+    final JTable table = new JTable(tableModel) {
+        // The ENG column header explains the abbreviation.
+        @Override
+        protected javax.swing.table.JTableHeader createDefaultTableHeader() {
+            javax.swing.table.JTableHeader header = new javax.swing.table.JTableHeader(columnModel) {
+                @Override
+                public String getToolTipText(java.awt.event.MouseEvent event) {
+                    return columnAtPoint(event.getPoint()) == 0 ? ENG_TIP : null;
+                }
+            };
+            javax.swing.ToolTipManager.sharedInstance().registerComponent(header);
+            return header;
+        }
+    };
     final JButton chart = new JButton("Grafico");
     final JLabel status = new JLabel(" ");
     final AnalogChartPanel chartPanel = new AnalogChartPanel();
@@ -77,12 +91,12 @@ public class AnalogCalculatorPanel extends JPanel {
         addRow(config, "Faixa", span);
         addRow(config, "Limite inferior (mA)", limInf);
         addRow(config, "Limite superior (mA)", limSup);
-        addRow(config, "Range inf (eng)", rangeInf);
-        addRow(config, "Range sup (eng)", rangeSup);
+        addRow(config, "Range inf (ENG)", rangeInf);
+        addRow(config, "Range sup (ENG)", rangeSup);
         addRow(config, "BIAS", bias);
         addRow(config, "SCALE", scale);
         JPanel point = grid();
-        addRow(point, "Medido (eng)", measured);
+        addRow(point, "Medido (ENG)", measured);
         addRow(point, "mA", current);
         addRow(point, "INT16", rawInt);
         addRow(point, "HEX16", rawHex);
@@ -103,13 +117,8 @@ public class AnalogCalculatorPanel extends JPanel {
         body.add(Box.createVerticalStrut(10));
         body.add(titled("Tabela de 5 pontos (como a planilha)", tablePanel));
         add(body, BorderLayout.CENTER);
-        JLabel hint = new JLabel("Qualquer campo recalcula os outros; BIAS/SCALE -> faixa so com 0-20 ou 4-20 mA.");
-        hint.setFont(hint.getFont().deriveFont(hint.getFont().getSize2D() - 1));
         status.setName("analogStatus");
-        JPanel bottom = new JPanel(new GridLayout(0, 1));
-        bottom.add(hint);
-        bottom.add(status);
-        add(bottom, BorderLayout.SOUTH);
+        add(status, BorderLayout.SOUTH);
 
         for (JTextField field : new JTextField[] {limInf, limSup, rangeInf, rangeSup, bias, scale, measured, current,
                 rawInt, rawHex}) {
@@ -139,6 +148,9 @@ public class AnalogCalculatorPanel extends JPanel {
     private static void addRow(JPanel grid, String text, java.awt.Component field) {
         JLabel label = new JLabel(text);
         label.setLabelFor(field);
+        if (text.contains("ENG")) {
+            label.setToolTipText(ENG_TIP);
+        }
         grid.add(label);
         grid.add(field);
     }

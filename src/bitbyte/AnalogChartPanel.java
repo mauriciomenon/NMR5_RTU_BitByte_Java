@@ -59,7 +59,7 @@ public class AnalogChartPanel extends JPanel {
         g.setColor(p.muted());
         g.drawString("BIAS " + AnalogCalculatorPanel.significant(points[0].bias, 6) + "   SCALE "
             + AnalogCalculatorPanel.significant(points[0].scale, 6)
-            + "   SCADA: eng = BIAS + (SCALE - BIAS) x INT16 / 32767", LEFT, 40);
+            + "   SCADA: ENG = BIAS + (SCALE - BIAS) x INT16 / 32767", LEFT, 40);
 
         double xMin = Math.min(points[0].rawInt16, 0);
         double xMax = AnalogCalculator.RAW_MAX;

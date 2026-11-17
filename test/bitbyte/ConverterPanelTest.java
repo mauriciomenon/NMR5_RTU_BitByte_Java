@@ -73,9 +73,13 @@ public class ConverterPanelTest {
                 "Regra do SDRM Secao 21, valida para as UTRs padrao.", "Excecoes",
                 "BITBYT (endereco IEC) ou PNTNO (ponto NM)", "BITBYT " + ARROW + " PNTNO", "PNTNO " + ARROW + " BITBYT",
                 "Numero digitado = BITBYT (endereco IEC). Atalho: Enter", "Numero digitado = PNTNO (ponto NM)",
-                "Limpar", "Resultado", "--", "Faixas aceitas pelo conversor",
-                "Com/sem timestamp: nome do bloco no SDRM (o SOETYP do ponto esta no banco)."}) {
+                "Limpar", "Resultado", "--", "Faixas aceitas pelo conversor"}) {
             assertTrue(texts.contains(expected), expected + " in " + texts);
+        }
+        // Base font everywhere (nothing smaller than the app's label font).
+        int base = new JLabel().getFont().getSize();
+        for (Component c : all(panel)) {
+            assertTrue(c.getFont() == null || c.getFont().getSize() >= base, c + " font " + c.getFont());
         }
         assertEquals("<html><div style='width:360px'>Nao vale para SEMD1, SEMD3, SEMD4, CAG60, UTRCLP e UTRs pseudo"
             + " (CCR*, UTRRTC*, UTRDTS*, UTRCMD, UTRDUP, UTRIDB, UTRIBCAL, AGC*, STAUTR). CD01, ECCANDE, 765kV-P e"
@@ -133,6 +137,26 @@ public class ConverterPanelTest {
         assertFalse(AppInfo.aboutText().replace("NMR5 RTU BitByte", "").replace("NMR5_RTU_BitByte", "")
             .contains("BitByte"));
         assertFalse(AppInfo.aboutText().contains("PTNO"));
+    }
+
+    // Owner 2026-11-17: no instructive hints on screen (they go to the README) and no copyright line anywhere.
+    @Test
+    void noLecturingHintsNorCopyright() throws Exception {
+        List<String> banned = List.of("Com/sem timestamp", "Qualquer campo recalcula", "clique na linha",
+            "Baud so em canal", "verifique", "lembre-se", "Copyright");
+        try (java.util.stream.Stream<java.nio.file.Path> files = Files.walk(Paths.get("src"))) {
+            for (java.nio.file.Path file : (Iterable<java.nio.file.Path>) files.filter(Files::isRegularFile)::iterator) {
+                String text = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+                for (String phrase : banned) {
+                    assertFalse(text.toLowerCase().contains(phrase.toLowerCase()), file + ": " + phrase);
+                }
+            }
+        }
+        for (String doc : new String[] {"README.md", "scripts/package-debian-dist.sh", "scripts/package-win-dist.ps1",
+                "tools/nsis/installer.nsi"}) {
+            String text = new String(Files.readAllBytes(Paths.get(doc)), StandardCharsets.UTF_8);
+            assertFalse(text.contains("Copyright (C)") || text.contains("Copyright: 2026"), doc);
+        }
     }
 
     @Test
