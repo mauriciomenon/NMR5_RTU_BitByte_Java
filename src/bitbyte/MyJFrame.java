@@ -307,6 +307,8 @@ public class MyJFrame extends javax.swing.JFrame {
             }
         }
         if (args.contains("--scope-tip")) {
+            // Kept on screen for the capture (Swing hides a tooltip after 4 s).
+            javax.swing.ToolTipManager.sharedInstance().setDismissDelay(60_000);
             java.awt.EventQueue.invokeLater(converter::showScopeTip);
         }
         String[] calc = String.valueOf(flag(args, "--calc")).split(";");

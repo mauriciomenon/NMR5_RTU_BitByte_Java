@@ -6,14 +6,14 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import java.awt.event.ActionEvent;
-import javax.swing.Action;
+import java.awt.event.MouseEvent;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+import javax.swing.ToolTipManager;
 import javax.swing.table.DefaultTableModel;
 import rtu_location.ColumnAutoSizer;
 import utils.MeuListener;
@@ -147,10 +147,13 @@ public class ConverterPanel extends JPanel {
 
     /** Shows the exceptions tooltip of the "?" (click, or the test flag of the release captures). */
     void showScopeTip() {
-        Action post = hint.getActionMap().get("postTip");
-        if (post != null) {
-            post.actionPerformed(new ActionEvent(hint, ActionEvent.ACTION_PERFORMED, "postTip"));
-        }
+        // Swing shows a tooltip only for the mouse: tell the manager the pointer entered the "?" (no delay).
+        ToolTipManager tips = ToolTipManager.sharedInstance();
+        int delay = tips.getInitialDelay();
+        tips.setInitialDelay(0);
+        tips.mouseEntered(new MouseEvent(hint, MouseEvent.MOUSE_ENTERED, System.currentTimeMillis(), 0,
+            hint.getWidth() / 2, hint.getHeight() / 2, 0, false));
+        java.awt.EventQueue.invokeLater(() -> tips.setInitialDelay(delay));
     }
 
     // Erro and Aviso in the warning colour of the theme.
