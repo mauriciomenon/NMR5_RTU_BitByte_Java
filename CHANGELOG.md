@@ -17,6 +17,8 @@ Correcao grave da calculadora analogica.
   com BIAS = 0 (0-20 mA a partir de 0, bipolar simetrico) ja estavam certos. BIAS, mA, INT16, HEX16 e o valor medido
   nao mudam. Quem copiou SCALE da calculadora para o banco deve conferir esses pontos.
 - Testes com os vetores da planilha e do banco (`AnalogCalculatorTest`) e README com a formula do SCADA.
+- Flag de teste `--calc "<lim inf>;<lim sup>;<range inf>;<range sup>;<medido>"` (como `--table`): abre a
+  calculadora ja calculada, para capturar a tela do release sem mouse nem teclado.
 
 ## 7.4.1 - 2026-11-15
 

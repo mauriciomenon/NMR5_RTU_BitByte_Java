@@ -90,7 +90,7 @@ public class AnalogCalculatorPanel extends JPanel {
     }
 
     // Same values as the preset buttons of the Python and C++ apps.
-    private void applyPreset(String low, String high, String rangeLow, String rangeHigh, String measuredValue) {
+    void applyPreset(String low, String high, String rangeLow, String rangeHigh, String measuredValue) {
         limInf.setText(low);
         limSup.setText(high);
         rangeInf.setText(rangeLow);

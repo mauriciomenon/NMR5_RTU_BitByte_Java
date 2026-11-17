@@ -378,10 +378,16 @@ public class MyJFrame extends javax.swing.JFrame {
 
     // Test only, not a user feature: lets the release build be captured without mouse or keyboard.
     // --theme <Nome> (not saved) | --menu configuracoes | --about | --table utr|cabos|canais [--search <text>]
-    // [--show-copy-menu]
+    // [--show-copy-menu] | --calc "<lim inf>;<lim sup>;<range inf>;<range sup>;<medido>"
     private void applyTestFlags(java.util.List<String> args) {
         if (flag(args, "--theme") != null) {
             applyTheme(flag(args, "--theme"), false);
+        }
+        String[] calc = String.valueOf(flag(args, "--calc")).split(";");
+        if (calc.length == 5) {
+            AnalogCalculatorPanel calculator = new AnalogCalculatorPanel();
+            calculator.applyPreset(calc[0], calc[1], calc[2], calc[3], calc[4]);
+            showTable(AnalogCalculatorPanel.TITLE, calculator);
         }
         if ("configuracoes".equals(flag(args, "--menu"))) {
             MenuSelectionManager.defaultManager().setSelectedPath(new MenuElement[] {
