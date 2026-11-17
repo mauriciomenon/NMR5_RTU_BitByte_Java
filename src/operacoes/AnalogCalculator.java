@@ -29,6 +29,32 @@ public final class AnalogCalculator {
         }
     }
 
+    /** Transducer type of the spreadsheet (Transdutor). Bipolar (-20..+20 mA) exists only for 0-20 mA. */
+    public enum Transducer {
+        MA_0_20("0-20 mA", 0), MA_4_20("4-20 mA", 4);
+
+        public static final double LIM_SUP = 20;
+        private final String label;
+        private final double low;
+
+        Transducer(String label, double low) {
+            this.label = label;
+            this.low = low;
+        }
+
+        public double limInf(boolean bipolar) {
+            if (bipolar && this != MA_0_20) {
+                throw new IllegalArgumentException("Bipolar so existe para 0-20 mA");
+            }
+            return bipolar ? -LIM_SUP : low;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
     public static final class Result {
         public final double measured;
         public final double currentMa;
@@ -40,9 +66,12 @@ public final class AnalogCalculator {
         public final double rangePercent;
         public final double rawPercent;
         public final boolean outOfScale;
+        /** What the SCADA shows for rawInt16: BIAS + (SCALE - BIAS) * INT16 / 32767 (spreadsheet column I). */
+        public final double scadaEng;
 
         private Result(double measured, double currentMa, double bias, double scale, int rawInt16, String rawHex16,
-                double rangePercent, double rawPercent, boolean outOfScale) {
+                double rangePercent, double rawPercent, boolean outOfScale, double scadaEng) {
+            this.scadaEng = scadaEng;
             this.measured = measured;
             this.currentMa = currentMa;
             this.bias = bias;
@@ -78,6 +107,66 @@ public final class AnalogCalculator {
 
     public static Result calculate(double limInf, double limSup, double rangeInf, double rangeSup, double input,
             Mode mode) {
+        return calculate(limInf, limSup, rangeInf, rangeSup, input, mode, false);
+    }
+
+    /** Calculates from the text of the fields of the calculator window (transducer and range type chosen). */
+    public static Result calculate(Transducer transducer, boolean bipolar, String rangeInf, String rangeSup,
+            String value, Mode mode) {
+        return calculate(transducer, bipolar, parseField(rangeInf, "Range inf"), parseField(rangeSup, "Range sup"),
+            value, mode);
+    }
+
+    /** Same, with the range already known (from the fields or from BIAS/SCALE). */
+    public static Result calculate(Transducer transducer, boolean bipolar, double low, double high, String value,
+            Mode mode) {
+        double input;
+        if (mode == Mode.RAW_HEX16) {
+            input = parseHex16(value);
+        } else if (mode == Mode.RAW_INT16) {
+            input = parseInt16(value);
+        } else {
+            input = parseField(value, mode == Mode.MEASURED ? "Medido" : "mA");
+        }
+        return calculate(transducer.limInf(bipolar), Transducer.LIM_SUP, low, high, input, mode, bipolar);
+    }
+
+    /**
+     * Inverse path, unique and exact for the chosen transducer: BIAS and SCALE (as stored in the SCADA database)
+     * give {Range inf, Range sup}. SCALE is the value at Limite superior; Range inf is the SCADA value at the INT16
+     * of Limite inferior: 4-20 mA (4 x BIAS + SCALE) / 5, 0-20 mA BIAS, bipolar 2 x BIAS - SCALE.
+     */
+    public static double[] rangeFromBiasScale(Transducer transducer, boolean bipolar, String bias, String scale) {
+        double b = parseField(bias, "BIAS");
+        double s = parseField(scale, "SCALE");
+        if (Math.abs(s - b) <= NEAR_ZERO) {
+            throw new IllegalArgumentException("SCALE deve ser diferente do BIAS");
+        }
+        double low = b + (s - b) * transducer.limInf(bipolar) / Transducer.LIM_SUP;
+        requireFinite("Range inf", low);
+        return new double[] {low, s};
+    }
+
+    /**
+     * The five points of the spreadsheet table (0, 25, 50, 75 and 100% of the range). Bipolar with a symmetric
+     * range gives -max, -50%, BIAS, +50%, max as in the spreadsheet.
+     */
+    public static Result[] points(Transducer transducer, boolean bipolar, double rangeInf, double rangeSup) {
+        Result[] points = new Result[5];
+        for (int i = 0; i < points.length; i++) {
+            double measured = i == 4 ? rangeSup : rangeInf + (rangeSup - rangeInf) * i / 4;
+            points[i] = calculate(transducer.limInf(bipolar), Transducer.LIM_SUP, rangeInf, rangeSup, measured,
+                Mode.MEASURED, bipolar);
+        }
+        return points;
+    }
+
+    /**
+     * Bipolar (spreadsheet "Faixa Bipolar", -20..+20 mA): INT16 -32768..32767, a negative current counts on
+     * 32768 (ROUNDDOWN(mA / 20 x 32768)), a positive one on 32767 (INT(mA / 20 x 32767)).
+     */
+    public static Result calculate(double limInf, double limSup, double rangeInf, double rangeSup, double input,
+            Mode mode, boolean bipolar) {
         double rangeSpan = rangeSup - rangeInf;
         double currentSpan = limSup - limInf;
         if (Math.abs(rangeSpan) <= NEAR_ZERO) {
@@ -96,29 +185,35 @@ public final class AnalogCalculator {
             throw new IllegalArgumentException(INT16_MESSAGE);
         }
 
-        double currentMa;
-        double measured;
-        if (mode == Mode.MEASURED) {
-            measured = input;
-            currentMa = ((measured - rangeInf) * currentSpan / rangeSpan) + limInf;
-        } else {
-            currentMa = rawInput ? (input * limSup) / RAW_MAX : input;
-            measured = ((currentMa - limInf) * rangeSpan / currentSpan) + rangeInf;
-        }
-
         // NMR5 SCADA: eng = BIAS + (SCALE - BIAS) * INT16 / 32767. SCALE is the value at INT16 32767
         // (BIAS + slope, exactly Range sup since 32767 is Limite superior), not the slope.
         double slope = limSup * rangeSpan / currentSpan;
         double bias = rangeSup - slope;
         double scale = rangeSup;
-        double rawFloat = (currentMa / limSup) * RAW_MAX;
+
+        double currentMa;
+        double measured;
+        if (mode == Mode.MEASURED) {
+            measured = input;
+            currentMa = ((measured - rangeInf) * currentSpan / rangeSpan) + limInf;
+        } else if (rawInput) {
+            currentMa = input * limSup / counts(input, bipolar);
+            // A raw count shows what the SCADA shows (unique; eng -> INT16 truncates, so +-1 count).
+            measured = bias + (scale - bias) * input / RAW_MAX;
+        } else {
+            currentMa = input;
+            measured = ((currentMa - limInf) * rangeSpan / currentSpan) + rangeInf;
+        }
+
+        double rawFloat = (currentMa / limSup) * counts(currentMa, bipolar);
         requireFinite("Corrente (mA)", currentMa);
         requireFinite("Medido", measured);
         requireFinite("SCALE", scale);
         requireFinite("BIAS", bias);
         requireFinite("INT16", rawFloat);
 
-        // The typed raw is the result; the float round trip can truncate to raw-1.
+        // The typed raw is the result; the float round trip can truncate to raw-1. The cast truncates toward
+        // zero: INT() of the spreadsheet for a positive current, ROUNDDOWN() for a negative one.
         int rawInt16 = rawInput ? (int) input : (int) rawFloat;
         // Outside int16 a masked hex would look like a valid reading.
         String rawHex16 = rawInt16 >= RAW_MIN && rawInt16 <= RAW_MAX
@@ -129,9 +224,15 @@ public final class AnalogCalculator {
         boolean outOfSensorRange = currentMa < Math.min(limInf, limSup) - tolerance
             || currentMa > Math.max(limInf, limSup) + tolerance;
 
+        int rawLow = bipolar ? RAW_MIN : 0;
         return new Result(measured, currentMa, bias, scale, rawInt16, rawHex16,
-            ((measured - rangeInf) / rangeSpan) * 100, ((double) rawInt16 / RAW_MAX) * 100,
-            outOfSensorRange || rawInt16 < 0 || rawInt16 > RAW_MAX);
+            ((measured - rangeInf) / rangeSpan) * 100, ((double) rawInt16 / counts(rawInt16, bipolar)) * 100,
+            outOfSensorRange || rawInt16 < rawLow || rawInt16 > RAW_MAX, bias + (scale - bias) * rawInt16 / RAW_MAX);
+    }
+
+    // Full-scale count: 32768 for the negative half of a bipolar range, 32767 otherwise.
+    private static double counts(double sign, boolean bipolar) {
+        return bipolar && sign < 0 ? -(double) RAW_MIN : RAW_MAX;
     }
 
     private static void requireFinite(String name, double value) {
@@ -140,7 +241,7 @@ public final class AnalogCalculator {
         }
     }
 
-    private static double parseField(String text, String field) {
+    public static double parseField(String text, String field) {
         Double value = NumberInput.parseDecimal(text);
         if (value == null) {
             throw new IllegalArgumentException(field + ": valor numerico invalido.");

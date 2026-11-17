@@ -194,15 +194,20 @@ public class BuildConfigurationTest {
 
     @Test
     void windowTitleAndAboutShowNameVersionAndSource() {
-        assertEquals(AppInfo.DISPLAY_NAME + " " + AppInfo.version(), AppInfo.windowTitle());
+        // Short title, same form in the four apps; the installer and menu keep DISPLAY_NAME.
+        assertEquals("NMR5 RTU BitByte " + AppInfo.version() + " - Java", AppInfo.windowTitle());
         String[] about = AppInfo.aboutText().split("\n");
-        assertEquals(6, about.length);
+        assertEquals(7, about.length);
         assertEquals(AppInfo.DISPLAY_NAME, about[0]);
         assertEquals("Versao " + AppInfo.version() + " - build dev", about[1], "tests run from classes, not the jar");
         assertEquals("Conversao BitByte/PTNO, calculadora analogica, UTRs e cabos do SCADA NMR5.", about[2]);
         assertEquals("Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ") + Swing", about[3]);
         assertEquals("Autor: Mauricio Menon", about[4]);
-        assertEquals("Codigo: " + AppInfo.REPO_URL, about[5]);
+        assertEquals("GitHub: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java", about[5]);
+        assertEquals("GitLab: https://gitlab.com/mauricio.menon/nmr5_rtu_bitbyte_java", about[6]);
+        String html = AppInfo.aboutHtml();
+        assertTrue(html.contains("<a href='" + AppInfo.REPO_URL + "'>"), html);
+        assertTrue(html.contains("<a href='" + AppInfo.GITLAB_URL + "'>"), html);
         assertEquals("build 412 (2026-11-15)", AppInfo.build("412", "2026-11-15"));
         assertEquals("build dev", AppInfo.build(null, "2026-11-15"));
     }

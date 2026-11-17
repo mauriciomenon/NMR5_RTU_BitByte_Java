@@ -66,8 +66,37 @@ public class MyJFrame extends javax.swing.JFrame {
     }
 
     private void showAbout() {
-        JOptionPane.showMessageDialog(this, AppInfo.aboutText(), "Sobre " + AppInfo.DISPLAY_NAME,
-                JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, aboutPane(), "Sobre " + AppInfo.DISPLAY_NAME, JOptionPane.PLAIN_MESSAGE);
+    }
+
+    /** About text with clickable repository links, in the colours of the theme. */
+    static javax.swing.JEditorPane aboutPane() {
+        javax.swing.JEditorPane pane = new javax.swing.JEditorPane();
+        javax.swing.text.html.HTMLEditorKit kit = new javax.swing.text.html.HTMLEditorKit();
+        java.awt.Color link = Themes.palette().accent();
+        kit.getStyleSheet().addRule(String.format("a { color: #%06x; }", link.getRGB() & 0xFFFFFF));
+        pane.setEditorKit(kit);
+        pane.setText(AppInfo.aboutHtml());
+        pane.setEditable(false);
+        pane.setOpaque(false);
+        pane.setBackground(new java.awt.Color(0, 0, 0, 0));
+        javax.swing.JLabel label = new javax.swing.JLabel();
+        pane.putClientProperty(javax.swing.JEditorPane.HONOR_DISPLAY_PROPERTIES, true);
+        pane.setFont(label.getFont());
+        pane.setForeground(label.getForeground());
+        pane.addHyperlinkListener(event -> {
+            if (event.getEventType() == javax.swing.event.HyperlinkEvent.EventType.ACTIVATED
+                    && java.awt.Desktop.isDesktopSupported()
+                    && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) {
+                try {
+                    java.awt.Desktop.getDesktop().browse(event.getURL().toURI());
+                } catch (Exception cannotOpen) {
+                    // The link stays on screen as text to copy.
+                    java.util.logging.Logger.getLogger(MyJFrame.class.getName()).warning(cannotOpen.toString());
+                }
+            }
+        });
+        return pane;
     }
 
     // The NetBeans form paints its two sections light gray; with a theme they take the theme's section colour.
@@ -378,7 +407,7 @@ public class MyJFrame extends javax.swing.JFrame {
 
     // Test only, not a user feature: lets the release build be captured without mouse or keyboard.
     // --theme <Nome> (not saved) | --menu configuracoes | --about | --table utr|cabos|canais [--search <text>]
-    // [--show-copy-menu] | --calc "<lim inf>;<lim sup>;<range inf>;<range sup>;<medido>"
+    // [--show-copy-menu] | --calc "<0-20|4-20>;<Unipolar|Bipolar>;<range inf>;<range sup>;<medido>" [--chart]
     private void applyTestFlags(java.util.List<String> args) {
         if (flag(args, "--theme") != null) {
             applyTheme(flag(args, "--theme"), false);
@@ -386,8 +415,12 @@ public class MyJFrame extends javax.swing.JFrame {
         String[] calc = String.valueOf(flag(args, "--calc")).split(";");
         if (calc.length == 5) {
             AnalogCalculatorPanel calculator = new AnalogCalculatorPanel();
-            calculator.applyPreset(calc[0], calc[1], calc[2], calc[3], calc[4]);
+            calculator.setValues(calc[0].startsWith("0") ? operacoes.AnalogCalculator.Transducer.MA_0_20
+                : operacoes.AnalogCalculator.Transducer.MA_4_20, calc[1], calc[2], calc[3], calc[4]);
             showTable(AnalogCalculatorPanel.TITLE, calculator);
+            if (args.contains("--chart")) {
+                calculator.chart.doClick();
+            }
         }
         if ("configuracoes".equals(flag(args, "--menu"))) {
             MenuSelectionManager.defaultManager().setSelectedPath(new MenuElement[] {

@@ -4,6 +4,31 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 7.5.0 - 2026-11-17
+
+Calculadora analogica v2, no formato da planilha original "Escala de conversao entre a UTR e o SCADA".
+
+### Novo
+- Transdutor `0-20 mA` / `4-20 mA` e faixa `Unipolar` (comeca em 0) / `Bipolar` (-20 a +20 mA, so com 0-20 mA;
+  escolher um ajusta o outro). No bipolar o INT16 vai de -32768 a 32767: corrente negativa conta sobre 32768
+  (`ROUNDDOWN(mA / 20 x 32768)`), positiva sobre 32767 (`INT(mA / 20 x 32767)`), como na planilha.
+- Caminho inverso so onde e unico e exato: `BIAS` e `SCALE` (copiados do banco) dao a faixa para o transdutor
+  escolhido (4-20 mA: inf = (4 x BIAS + SCALE) / 5; 0-20 mA: inf = BIAS; bipolar: inf = 2 x BIAS - SCALE; sup =
+  SCALE). INT16/HEX16 -> engenharia mostra o valor do SCADA; engenharia -> INT16 trunca (ate 1 contagem de
+  diferenca na volta). BitByte -> PTNO continua sem inventar resposta onde ela nao e unica (pseudo 7000-8192 e
+  posicoes vazias seguem com aviso/erro).
+- Qualquer campo (faixa, BIAS, SCALE, medido, mA, INT16, HEX16) recalcula os outros enquanto se digita, sem apagar o
+  que foi digitado; entrada invalida so mostra o motivo e mantem os ultimos valores. Sai o botao `Calcular`, os campos
+  `Limite inferior/superior (mA)` e os botoes de preset (agora o transdutor).
+- Tabela de 5 pontos sempre visivel (0, 25, 50, 75, 100% da faixa; bipolar: -max, -50%, BIAS, +50%, max) com mA,
+  INT16, HEX16 e o valor que o SCADA mostra; menu `Editar` copia as linhas.
+- Botao `Grafico`: engenharia x INT16 (com mA), reta do SCADA desde o BIAS, os 5 pontos e o ponto atual, nas cores do
+  tema; acompanha a calculadora.
+- Titulo da janela curto, igual nos quatro apps: `NMR5 RTU BitByte 7.5.0 - Java` (menu Iniciar, instalador e pasta
+  continuam `NMR5 RTU BitByte (Java)`).
+- `Ajuda > Sobre` com visual novo e links clicaveis do codigo no GitHub e no GitLab.
+- Flag de teste `--calc "<0-20|4-20>;<Unipolar|Bipolar>;<range inf>;<range sup>;<medido>"` e `--chart` para capturas.
+
 ## 7.4.2 - 2026-11-16
 
 Correcao grave da calculadora analogica.

@@ -20,8 +20,11 @@ public final class AppInfo {
         return version != null ? version : "dev";
     }
 
+    public static final String GITLAB_URL = "https://gitlab.com/mauricio.menon/nmr5_rtu_bitbyte_java";
+
+    /** Short title, the same form in the four apps: "NMR5 RTU BitByte <versao> - <linguagem>". */
     public static String windowTitle() {
-        return DISPLAY_NAME + " " + version();
+        return "NMR5 RTU BitByte " + version() + " - Java";
     }
 
     /**
@@ -56,6 +59,21 @@ public final class AppInfo {
                 "Conversao BitByte/PTNO, calculadora analogica, UTRs e cabos do SCADA NMR5.",
                 "Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ") + Swing",
                 "Autor: Mauricio Menon",
-                "Codigo: " + REPO_URL);
+                "GitHub: " + REPO_URL,
+                "GitLab: " + GITLAB_URL);
+    }
+
+    /** The About text as HTML, with the repository links clickable. */
+    public static String aboutHtml() {
+        String[] lines = aboutText().split("\n");
+        return "<html><body style='font-family:sans-serif; padding:4px'>"
+            + "<div style='font-size:15pt; font-weight:bold'>" + lines[0] + "</div>"
+            + "<div style='margin-top:2px'>" + lines[1] + "</div>"
+            + "<p style='margin-top:10px'>" + lines[2] + "</p>"
+            + "<p style='margin-top:8px'>" + lines[4] + "<br>" + lines[3] + "</p>"
+            + "<p style='margin-top:8px'>Codigo:<br>"
+            + "GitHub: <a href='" + REPO_URL + "'>" + REPO_URL + "</a><br>"
+            + "GitLab: <a href='" + GITLAB_URL + "'>" + GITLAB_URL + "</a></p>"
+            + "</body></html>";
     }
 }

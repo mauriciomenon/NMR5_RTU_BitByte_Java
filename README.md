@@ -9,7 +9,7 @@ de consulta das UTRs (localizacao, canais e protocolos) e do codigo de cores dos
 Python e em C++ (`nmr5-rtu-bitbyte-python`, `nmr5-rtu-bitbyte-cpp`), com as mesmas funcoes; as tres podem ficar
 instaladas juntas.
 
-Versao atual: 7.4.2 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 7.5.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 Historico: [CHANGELOG.md](CHANGELOG.md).
 
 ## Como baixar e qual arquivo escolher
@@ -64,20 +64,31 @@ selecionado e copiado) e os avisos na linha de status, abaixo dos paineis.
 
 ### Ferramentas > Calculadora analogica
 
-Abre em janela propria. Campos: `Limite inferior (mA)` e `Limite superior (mA)` do sinal, `Range inf` e `Range sup`
-(faixa em unidade de engenharia), `Entrada` (o que vai em `Valor`: `Medido`, `mA`, `INT16` ou `HEX16`) e `Valor`.
-`Calcular` (ou Enter no campo `Valor`) mostra `Medido`, `mA`, `BIAS`, `SCALE`, `INT16` e `HEX16` (campos que podem ser
-selecionados e copiados, 6 algarismos significativos). Os botoes `0-20 mA` e `4-20 mA` preenchem valores tipicos.
+Abre em janela propria, no formato da planilha original ("Escala de conversao entre a UTR e o SCADA"):
 
-- Formulas (as do SCADA NMR5): `INT16 = mA / Limite superior x 32767` (truncado), `inclinacao = Limite superior x
-  (Range sup - Range inf) / (Limite superior - Limite inferior)`, `BIAS = Range sup - inclinacao`, `SCALE = BIAS +
-  inclinacao` (= valor de engenharia em INT16 32767, ou seja `Range sup`), `Medido = BIAS + (SCALE - BIAS) x INT16 /
-  32767`. Ex.: 4-20 mA, 0..100 -> BIAS -25, SCALE 100 (4-20 mA: BIAS = (5 x min - max) / 4; 0-20 mA: BIAS = min).
+- `Transdutor e faixa`: `Transdutor` (`0-20 mA` ou `4-20 mA`), `Faixa` (`Unipolar`: comeca em 0; `Bipolar`: -20 a
+  +20 mA, so com 0-20 mA; escolher um ajusta o outro), `Range inf (eng)`, `Range sup (eng)`, `BIAS` e `SCALE`.
+- `Ponto`: `Medido (eng)`, `mA`, `INT16` e `HEX16`.
+- Qualquer campo editado recalcula os outros na hora e o que foi digitado fica como esta (nada e apagado). Entrada
+  invalida so mostra o motivo na linha de status (ex.: `INT16 deve ser um inteiro entre -32768 e 32767.`); os outros
+  campos ficam com o ultimo valor valido.
+- `Range` -> `BIAS`/`SCALE`; `BIAS`/`SCALE` (copiados do banco) -> `Range`, sempre para o transdutor escolhido (caminho
+  unico e exato): 4-20 mA `inf = (4 x BIAS + SCALE) / 5`, 0-20 mA `inf = BIAS`, bipolar `inf = 2 x BIAS - SCALE`;
+  `sup = SCALE`. Trocar o transdutor depois de digitar BIAS/SCALE mostra a faixa que eles dao no outro tipo.
+- `INT16`/`HEX16` -> engenharia e unico (o valor que o SCADA mostra). Engenharia -> INT16 trunca, entao ida e volta
+  difere em ate 1 contagem (coluna `Eng (SCADA)` da tabela).
+- `Tabela de 5 pontos (como a planilha)`: 0, 25, 50, 75 e 100% da faixa (bipolar simetrico: -max, -50%, BIAS, +50%,
+  max), com mA, INT16, HEX16 e o valor que o SCADA mostra. Menu `Editar` copia linhas da tabela.
+- Botao `Grafico`: engenharia x INT16 (com o mA de cada ponto), a reta do SCADA desde o BIAS, os 5 pontos e o ponto
+  atual; acompanha as alteracoes da calculadora.
+- Formulas (as do SCADA NMR5): `eng = BIAS + (SCALE - BIAS) x INT16 / 32767`; `inclinacao = 20 x (Range sup - Range
+  inf) / (20 - Limite inferior em mA)`, `BIAS = Range sup - inclinacao`, `SCALE = BIAS + inclinacao = Range sup`.
+  `INT16 = mA / 20 x 32767` truncado; no bipolar, corrente negativa usa 32768 (`ROUNDDOWN` da planilha), INT16 de
+  -32768 a 32767. Ex.: 4-20 mA, 0..100 -> BIAS -25, SCALE 100; 4-20 mA, 0..80 -> 6553, 13106, 19660, 26213, 32767.
 - Ate a 7.4.1 o SCALE mostrado era a inclinacao, errado sempre que BIAS != 0 (todo 4-20 mA, ex. 125 em vez de 100);
   BIAS, mA, INT16 e HEX16 ja estavam certos.
 - Linha de status: corrente, % do range e % do raw. `FORA ESCALA` na frente quando a corrente sai dos limites ou o
-  INT16 sai de 0-32767 (INT16 e HEX16 mostram `--` quando nao cabem em 16 bits). Entrada invalida mostra o motivo
-  (ex.: `INT16 deve ser um inteiro entre -32768 e 32767.`).
+  INT16 sai da faixa (0-32767 unipolar, -32768-32767 bipolar); INT16 e HEX16 mostram `--` quando nao cabem em 16 bits.
 
 ### Ferramentas > Limpar filtros/calculos
 
@@ -130,8 +141,9 @@ Windows, chave `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\nmr5-rtu-bitbyte-java`
 
 ### Ajuda > Sobre
 
-Nome, versao, numero e data (UTC) do build (`build dev` fora do build oficial), funcao, versao do Java, autor e
-endereco do codigo.
+Nome, versao, numero e data (UTC) do build (`build dev` fora do build oficial), funcao, autor, versao do Java e os
+links do codigo no GitHub e no GitLab (clicaveis, abrem o navegador). O titulo da janela principal e curto:
+`NMR5 RTU BitByte <versao> - Java`; menu Iniciar, instalador e pasta continuam `NMR5 RTU BitByte (Java)`.
 
 ## Versoes testadas
 
@@ -162,7 +174,8 @@ endereco do codigo.
 
 ## Para quem mantem o codigo
 
-Nome de exibicao: `NMR5 RTU BitByte (Java)` (titulo da janela, tela Ajuda > Sobre, menu Iniciar, instalador, `.desktop`).
+Nome de exibicao: `NMR5 RTU BitByte (Java)` (tela Ajuda > Sobre, menu Iniciar, instalador, `.desktop`); titulo da
+janela: `NMR5 RTU BitByte <versao> - Java`.
 Slug: `nmr5-rtu-bitbyte-java` (arquivos de release, executavel, pacote `.deb`, comando no Linux).
 Build, produtos e limpeza em resumo: [README-BUILD.txt](README-BUILD.txt).
 
@@ -290,9 +303,10 @@ Ao alterar uma tabela, cite a fonte aqui e atualize o teste correspondente.
 
 ```
 NMR5_RTU_BitByte_Java/
-|-- src/                          # 19 arquivos .java
+|-- src/                          # 20 arquivos .java
 |   |-- bitbyte/MyJFrame.java      # UI principal (Swing)
 |   |-- bitbyte/AnalogCalculatorPanel.java  # Janela da calculadora analogica
+|   |-- bitbyte/AnalogChartPanel.java  # Grafico da calculadora (engenharia x INT16)
 |   |-- bitbyte/AppInfo.java       # Nome de exibicao, slug, versao e texto do Sobre
 |   |-- operacoes/Calculos.java    # Logica de conversao
 |   |-- operacoes/AnalogCalculator.java  # Calculo analogico (Raw Counts BIAS/SCALE)
@@ -407,7 +421,9 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.2.0 | Gradle Wrapper | 25 | Calculadora analogica, tabela de canais e protocolos, SEMD1/SEMD3, grupos de cabos que abrem, gramatica unica dos campos numericos |
 | v7.3.0 | Gradle Wrapper | 25 | Copiar valor, copiar linha (com ou sem cabecalho) e pesquisa em todas as tabelas |
 | v7.4.0 | Gradle Wrapper | 25 | Menu Configuracoes com 6 temas gravados, Sobre com build e data, menu Editar, avisos do conversor, CSV externo, colunas sem corte |
-| **v7.4.1** | **Gradle Wrapper** | **25** | **Linha selecionada legivel nos 6 temas; janela de tabela limitada a area util da tela; README para quem recebe o programa** |
+| v7.4.1 | Gradle Wrapper | 25 | Linha selecionada legivel nos 6 temas; janela de tabela limitada a area util da tela; README para quem recebe o programa |
+| v7.4.2 | Gradle Wrapper | 25 | SCALE da calculadora corrigido (valor em INT16 32767, como o SCADA) |
+| **v7.5.0** | **Gradle Wrapper** | **25** | **Calculadora no formato da planilha: transdutor, unipolar/bipolar, BIAS/SCALE -> faixa, campos que recalculam sem apagar, tabela de 5 pontos, grafico; titulo curto; Sobre com links** |
 
 ---
 
