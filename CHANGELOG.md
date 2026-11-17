@@ -17,6 +17,13 @@ Correcao do conversor digital (SOSTAT); mesma regra, mesmos textos e mesmos veto
   36086/5798, 36087/5799 (UTR509A e UTR618A), 25133/4869 e 25143/4887 (ECCANDE).
 - Nenhum numero que a versao anterior ja dava mudou (conferido de -5 a 70000 nos dois sentidos, teste
   `SostatRuleTest`); 888 entradas em cada sentido passaram de erro para numero.
+- Cabos: um `cable_rows.csv` externo sem as 9 linhas de cores no inicio (ex.: so uma linha de grupo) era aceito e a
+  pesquisa ou abrir o grupo dava erro (IndexOutOfBounds); um grupo com faixas que nao cobrem 4 pares e 9 fios (ex.:
+  17-18, 51-52) abria em linhas fora das faixas. Os dois arquivos agora sao recusados e o app usa a tabela embutida.
+- Cabos: abrir um grupo achado pela pesquisa (ex.: `55`) escondia a linha do grupo e com ela o controle de fechar;
+  a linha do grupo continua na tela acima dos condutores.
+- Calculadora: valor extremo (ex.: 4-20 mA, 0..10, medido 1e8) saturava a contagem em 2147483647 e dava `% raw` e
+  valor do SCADA errados; a contagem truncada agora guarda o tamanho real, como no app Python.
 
 ### Mudou
 - Nomes alinhados ao banco e ao SDRM: o antigo campo PTNO e o BITBYT; o antigo BitByte e o PNTNO.
@@ -29,9 +36,19 @@ Correcao do conversor digital (SOSTAT); mesma regra, mesmos textos e mesmos veto
   nao vale; o texto completo esta no README. Saiu o titulo "IEC-870-5 SDRM".
 - Tabela `Faixas aceitas pelo conversor` na janela principal (os quatro blocos inteiros; "LATCH" virou "LACH", o
   nome do SDRM e do banco).
+- Sem dicas de uso na tela (a explicacao esta no README): sairam "Qualquer campo recalcula os outros; BIAS/SCALE ->
+  faixa so com 0-20 ou 4-20 mA." (calculadora), "Grupos Laranja e Violeta: clique na linha..." (cabos) e a nota de
+  fonte e tipos de canal (canais e protocolos).
 - Licenca: GPL v2 ou posterior (antes: sem licenca). `LICENSE` na raiz, no JAR, nos zips, no exe unico, no
-  instalador e nos pacotes Debian (`/usr/share/doc/nmr5-rtu-bitbyte-java/copyright`); linha no Sobre.
-- Flags de teste `--bitbyt <n>`, `--pntno <n>` e `--scope-tip`, para capturas do executavel sem mouse ou teclado.
+  instalador e nos pacotes Debian (`/usr/share/doc/nmr5-rtu-bitbyte-java/copyright`, so a linha da licenca); linha
+  no Sobre. O campo "Copyright" das propriedades dos exe diz `GPL-2.0-or-later` (antes: `Copyright (C) 2026`).
+- `Ajuda > Guia NMR5`: o guia comum dos apps NMR5 (analogicos BIAS/SCALE, digitais SOSTAT e exemplos, com figuras)
+  em janela propria, nao modal; abrir de novo traz a mesma janela para frente.
+- Nota da tabela de UTRs: "Obs.: UTR506 e UTR506-1 utilizam o protocolo IEC 60870-5-104 (TCP); os valores de Link
+  mantidos sao os do enlace anterior." Calculadora: `eng` virou `ENG` (dica "Unidades de Engenharia").
+- Janela principal maximizada: o conteudo fica centralizado no alto, em vez de ir para o canto de baixo a direita.
+- Flags de teste `--bitbyt <n>`, `--pntno <n>`, `--scope-tip` e `--guide`, para capturas do executavel sem mouse
+  ou teclado.
 
 ## 7.5.0 - 2026-11-17
 

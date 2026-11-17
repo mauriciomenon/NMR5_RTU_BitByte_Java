@@ -80,9 +80,9 @@ Abre em janela propria, no formato da planilha original ("Escala de conversao en
 - `Transdutor e faixa`: `Transdutor` (`0-20 mA`, `4-20 mA` ou `outro`), `Faixa` (`Unipolar`: comeca em 0;
   `Bipolar`: sempre -20 a +20 mA num transdutor 0-20 mA; escolher Bipolar poe 0-20 mA, escolher 4-20 mA volta para
   Unipolar), `Limite inferior (mA)` e `Limite superior (mA)` (o transdutor preenche; digitar limites escolhe o
-  transdutor: 4 e 20 = 4-20 mA, 0 e 20 = 0-20 mA, outros = `outro`), `Range inf (eng)`, `Range sup (eng)`, `BIAS` e
+  transdutor: 4 e 20 = 4-20 mA, 0 e 20 = 0-20 mA, outros = `outro`), `Range inf (ENG)`, `Range sup (ENG)` (ENG = Unidades de Engenharia), `BIAS` e
   `SCALE`.
-- `Ponto`: `Medido (eng)`, `mA`, `INT16` e `HEX16`.
+- `Ponto`: `Medido (ENG)`, `mA`, `INT16` e `HEX16`.
 - Qualquer campo editado recalcula os outros na hora; o campo editado nunca e reescrito e nada e apagado. Entrada
   invalida so mostra o motivo na linha de status (ex.: `INT16 deve ser um inteiro entre -32768 e 32767.`) e nao
   muda nenhum outro campo. Mesma regra dos outros apps (referencia: app Web).
@@ -128,7 +128,9 @@ porta de cada UTR) abrem cada tabela em janela propria. Em todas:
   ou Espaco. A pesquisa acha um grupo fechado pelo texto de um condutor (ex.: `Ciano` ou o fio `55`). A copia leva
   o dado sem enfeite: a linha de grupo sai sem `9 condutores` e sem a seta (ex.: `17-20`), a linha de um fio sem o
   recuo.
-- A tabela de UTRs traz abaixo a observacao sobre UTR506 e UTR506-1 (IEC 60870-5-104); a de canais, a fonte dos dados.
+- A tabela de UTRs traz abaixo a observacao sobre UTR506 e UTR506-1 (IEC 60870-5-104). Canais e protocolos: fonte
+  base SCADA NMR5 de 2026-07-14 (RANGER_SORTU + RANGER_SOPCP); tipo do canal como na base (PCI = serial, TCP = rede);
+  baud so em canal serial, IP e porta so em canal TCP.
 
 ### Dados externos (CSV, opcional)
 
@@ -152,6 +154,13 @@ Gruvbox (padrao), Escuro, Claro, Cinza, Azul e Dracula, os mesmos nomes e cores 
 as janelas abertas. O tema escolhido fica gravado nas preferencias Java do usuario e volta na proxima execucao: no
 Windows, chave `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\nmr5-rtu-bitbyte-java` do registro; no Linux,
 `~/.java/.userPrefs/nmr5-rtu-bitbyte-java/`. E a unica coisa que o app grava; desinstalar nao apaga essa chave.
+
+### Ajuda > Guia NMR5
+
+Abre o guia comum dos apps NMR5 (pontos analogicos BIAS/SCALE, pontos digitais SOSTAT pela Secao 21 do SDRM,
+exemplos resolvidos e glossario, com figuras) em janela propria: nao bloqueia a janela principal, pode ser
+minimizada, e abrir de novo traz a mesma janela para frente. O conteudo (`resources/guia/`) e gerado fora deste
+repositorio, igual nos cinco apps; nao editar aqui.
 
 ### Ajuda > Sobre
 
@@ -462,7 +471,7 @@ Apos o primeiro build (que baixa dependencias JUnit):
 ## Licenca
 
 Licenca: GPL v2 ou posterior (SPDX `GPL-2.0-or-later`; texto em [LICENSE](LICENSE), que vai tambem no JAR, nos zips,
-no exe unico, no instalador e nos pacotes Debian). Copyright (C) 2026 Mauricio Menon. O Java embutido mantem a licenca
+no exe unico, no instalador e nos pacotes Debian). O Java embutido mantem a licenca
 dele (ver `runtimes/README.md`).
 
 ## Regras do Repositorio

@@ -64,7 +64,7 @@ sourceSets {
             setSrcDirs(['src'])
         }
         resources {
-            setSrcDirs([])
+            setSrcDirs(['resources'])
         }
     }
     test {

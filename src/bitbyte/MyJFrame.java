@@ -49,6 +49,7 @@ public class MyJFrame extends javax.swing.JFrame {
             theme.add(choice);
         }
         settings.add(theme);
+        help.add(item(GuideWindow.TITLE, () -> GuideWindow.show(this)));
         help.add(item("Sobre", this::showAbout));
         setJMenuBar(menuBar);
         themeSections();
@@ -217,9 +218,9 @@ public class MyJFrame extends javax.swing.JFrame {
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                     .addComponent(jLabel4)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
@@ -233,7 +234,7 @@ public class MyJFrame extends javax.swing.JFrame {
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addContainerGap()
                 .addComponent(jLabel7)
                 .addGap(8, 8, 8)
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -295,7 +296,7 @@ public class MyJFrame extends javax.swing.JFrame {
     // --theme <Nome> (not saved) | --menu configuracoes | --about | --table utr|cabos|canais [--search <text>]
     // [--show-copy-menu] | --calc "<0-20|4-20>;<Unipolar|Bipolar>;<range inf>;<range sup>;<medido>" [--chart]
     // | --bitbyt <n> or --pntno <n> (types n in the converter and presses BITBYT -> PNTNO or PNTNO -> BITBYT)
-    // | --scope-tip (shows the tooltip of the "?" of the converter)
+    // | --scope-tip (shows the tooltip of the "?" of the converter) | --guide (opens Ajuda > Guia NMR5)
     private void applyTestFlags(java.util.List<String> args) {
         if (flag(args, "--theme") != null) {
             applyTheme(flag(args, "--theme"), false);
@@ -324,6 +325,9 @@ public class MyJFrame extends javax.swing.JFrame {
         if ("configuracoes".equals(flag(args, "--menu"))) {
             MenuSelectionManager.defaultManager().setSelectedPath(new MenuElement[] {
                 menuBar, settings, settings.getPopupMenu(), theme, theme.getPopupMenu()});
+        }
+        if (args.contains("--guide")) {
+            GuideWindow.show(this);
         }
         if (args.contains("--about")) {
             java.awt.EventQueue.invokeLater(this::showAbout);

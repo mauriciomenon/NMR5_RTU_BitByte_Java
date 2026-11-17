@@ -8,3 +8,5 @@
 
 # GPL text copied byte for byte (CRLF as the source file): no end-of-line conversion
 LICENSE -text
+# Shared guide (generated elsewhere, copied as is): no end-of-line conversion
+resources/guia/** -text
