@@ -27,9 +27,8 @@ public class ConverterPanel extends JPanel {
     static final String TAB = "Conversor BITBYT/PNTNO";
     static final String TITLE = "Conversao de Pontos SCADA";
     static final String SCOPE_NOTE = "Regra do SDRM Secao 21, valida para as UTRs padrao.";
-    static final String SCOPE_TIP = "Nao vale para SEMD1, SEMD3, SEMD4, CAG60, UTRCLP e UTRs pseudo (CCR*, UTRRTC*,"
-        + " UTRDTS*, UTRCMD, UTRDUP, UTRIDB, UTRIBCAL, AGC*, STAUTR). CD01, ECCANDE, 765kV-P e 765kV-A: 4WAY com"
-        + " PNTNO = 4096 + 2 x (BITBYT - 25000).";
+    static final String SCOPE_TIP = "Excecoes: SEMD1, SEMD3, SEMD4, CAG60, UTRCLP e UTRs pseudo. 4WAY de CD01, ECCANDE e"
+        + " 765kV: numeracao propria.";
     static final String FIELD = "BITBYT (endereco IEC) ou PNTNO (ponto NM)";
     static final String TO_PNTNO = "BITBYT \u2192 PNTNO";
     static final String TO_PNTNO_TIP = "Numero digitado = BITBYT (endereco IEC). Atalho: Enter";

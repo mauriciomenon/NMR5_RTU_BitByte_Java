@@ -81,9 +81,8 @@ public class ConverterPanelTest {
         for (Component c : all(panel)) {
             assertTrue(c.getFont() == null || c.getFont().getSize() >= base, c + " font " + c.getFont());
         }
-        assertEquals("<html><div style='width:360px'>Nao vale para SEMD1, SEMD3, SEMD4, CAG60, UTRCLP e UTRs pseudo"
-            + " (CCR*, UTRRTC*, UTRDTS*, UTRCMD, UTRDUP, UTRIDB, UTRIBCAL, AGC*, STAUTR). CD01, ECCANDE, 765kV-P e"
-            + " 765kV-A: 4WAY com PNTNO = 4096 + 2 x (BITBYT - 25000).</div></html>", panel.hint.getToolTipText());
+        assertEquals("<html><div style='width:360px'>Excecoes: SEMD1, SEMD3, SEMD4, CAG60, UTRCLP e UTRs pseudo. 4WAY de"
+            + " CD01, ECCANDE e 765kV: numeracao propria.</div></html>", panel.hint.getToolTipText());
         assertEquals("", panel.input.getText(), "no placeholder");
 
         JTable table = panel.ranges;

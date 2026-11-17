@@ -33,7 +33,8 @@ Correcao do conversor digital (SOSTAT); mesma regra, mesmos textos e mesmos veto
   aqui."). Sairam "Valor fora das faixas conhecidas...", "Por favor, preencha o campo...", "SOSTAT", "2WAY sem
   timestamp" e "PseudoPoint retorna PTNO 0".
 - Nota de uma linha "Regra do SDRM Secao 21, valida para as UTRs padrao." com um `?` que mostra as UTRs onde a regra
-  nao vale; o texto completo esta no README. Saiu o titulo "IEC-870-5 SDRM".
+  nao vale ("Excecoes: SEMD1, SEMD3, SEMD4, CAG60, UTRCLP e UTRs pseudo. 4WAY de CD01, ECCANDE e 765kV: numeracao
+  propria."); o texto completo esta no README. Saiu o titulo "IEC-870-5 SDRM".
 - Tabela `Faixas aceitas pelo conversor` na janela principal (os quatro blocos inteiros; "LATCH" virou "LACH", o
   nome do SDRM e do banco).
 - Sem dicas de uso na tela (a explicacao esta no README): sairam "Qualquer campo recalcula os outros; BIAS/SCALE ->
