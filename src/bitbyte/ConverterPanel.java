@@ -147,13 +147,19 @@ public class ConverterPanel extends JPanel {
 
     /** Shows the exceptions tooltip of the "?" (click, or the test flag of the release captures). */
     void showScopeTip() {
-        // Swing shows a tooltip only for the mouse: tell the manager the pointer entered the "?" (no delay).
+        // Swing shows a tooltip only for the mouse: tell the manager the pointer entered the "?" and moved on it
+        // (the move carries the event the tooltip text is read from), with no delay.
         ToolTipManager tips = ToolTipManager.sharedInstance();
         int delay = tips.getInitialDelay();
         tips.setInitialDelay(0);
-        tips.mouseEntered(new MouseEvent(hint, MouseEvent.MOUSE_ENTERED, System.currentTimeMillis(), 0,
-            hint.getWidth() / 2, hint.getHeight() / 2, 0, false));
+        tips.mouseEntered(pointer(MouseEvent.MOUSE_ENTERED));
+        tips.mouseMoved(pointer(MouseEvent.MOUSE_MOVED));
         java.awt.EventQueue.invokeLater(() -> tips.setInitialDelay(delay));
+    }
+
+    private MouseEvent pointer(int id) {
+        return new MouseEvent(hint, id, System.currentTimeMillis(), 0, hint.getWidth() / 2, hint.getHeight() / 2, 0,
+            false);
     }
 
     // Erro and Aviso in the warning colour of the theme.
