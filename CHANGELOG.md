@@ -48,6 +48,7 @@ Correcao do conversor digital (SOSTAT); mesma regra, mesmos textos e mesmos veto
   mantidos sao os do enlace anterior." Calculadora: `eng` virou `ENG` (dica "Unidades de Engenharia").
 - Janela principal maior ou maximizada: os paineis crescem junto ate 1150 px de largura e o conteudo fica no centro
   (antes: coluna estreita encostada num canto). Rodape `Sugestoes/erros` na fonte normal do app (antes, menor).
+- O `?` da nota de alcance e um quadrado da altura da linha do texto, na fonte normal.
 - Os botoes `Localizacao das UTRs` e `Cores dos cabos` da janela principal sao a mesma acao dos itens do menu
   `Tabelas` (mesmo nome; o botao dos cabos chamava `Codigo e Cores dos Cabos de UTRs`).
 - O README traz a fonte e os tipos de canal da tabela `Canais e protocolos` (antes numa nota embaixo da tabela).

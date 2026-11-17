@@ -72,10 +72,12 @@ public class ConverterPanel extends JPanel {
         scope.setName("converterScopeNote");
         hint.setName("converterScopeHint");
         hint.getAccessibleContext().setAccessibleName("Excecoes");
-        // Nimbus takes the button padding from its own key, not from setMargin: a narrow "?".
+        // A square as tall as the scope line (base font): Nimbus takes the padding from its own key, not setMargin.
         javax.swing.UIDefaults narrow = new javax.swing.UIDefaults();
-        narrow.put("Button.contentMargins", new Insets(2, 7, 2, 7));
+        narrow.put("Button.contentMargins", new Insets(0, 0, 0, 0));
         hint.putClientProperty("Nimbus.Overrides", narrow);
+        int side = scope.getPreferredSize().height + 2;
+        hint.setPreferredSize(new java.awt.Dimension(side, side));
         // html wraps the long tooltip; the text itself is the shared one.
         hint.setToolTipText("<html><div style='width:360px'>" + SCOPE_TIP + "</div></html>");
         hint.addActionListener(evt -> showScopeTip());

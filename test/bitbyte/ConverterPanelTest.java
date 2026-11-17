@@ -107,6 +107,22 @@ public class ConverterPanelTest {
         }
     }
 
+    // Owner: the help icon in proportion to its text line.
+    @Test
+    void helpButtonIsASquareAsTallAsTheScopeLine() {
+        ConverterPanel panel = new ConverterPanel();
+        JLabel scope = null;
+        for (Component c : all(panel)) {
+            if ("converterScopeNote".equals(c.getName())) {
+                scope = (JLabel) c;
+            }
+        }
+        java.awt.Dimension size = panel.hint.getPreferredSize();
+        assertEquals(scope.getPreferredSize().height + 2, size.height);
+        assertEquals(size.height, size.width);
+        assertEquals(scope.getFont().getSize(), panel.hint.getFont().getSize());
+    }
+
     @Test
     void eachButtonOnce() {
         List<String> buttons = new ArrayList<>();
