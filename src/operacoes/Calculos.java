@@ -26,7 +26,7 @@ public class Calculos {
 
     public static final Message INVALID = new Message("Erro", "Entrada invalida ou fora das faixas do SDRM.");
     static final Message ANALOG = new Message("Resultado", "Faixa 0-2047: mesmo numero (analogico, SOANLG).");
-    static final Message TWO_WAY = new Message("Resultado", "Bloco 2WAY sem timestamp (Secao 21).");
+    static final Message TWO_WAY = new Message("Resultado", "Bloco 2WAY sem timestamp (Secao 21). Se for analogico (SOANLG): BITBYT = PNTNO.");
     static final Message PSEUDO = new Message("Aviso",
         "Faixa de pseudo ponto: BITBYT 0 nas UTRs padrao. SEMD1, SEMD3 e SEMD4 tem pontos reais aqui.");
     static final Message PLAIN = new Message("Resultado", "");

@@ -34,7 +34,9 @@ public class MeuListenerTest {
     @Test
     void pntnoToBitbyt() {
         assertEquals(java.util.List.of("36086", "BITBYT do PNTNO 5798", ""), java.util.List.of(press(TO_BITBYT, "5798")));
-        assertEquals(java.util.List.of("10005", "BITBYT do PNTNO 10", "Resultado: Bloco 2WAY sem timestamp (Secao 21)."),
+        assertEquals(java.util.List.of("10005", "BITBYT do PNTNO 10",
+            "Resultado: Bloco 2WAY sem timestamp (Secao 21). Se for analogico"
+            + " (SOANLG): BITBYT = PNTNO."),
             java.util.List.of(press(TO_BITBYT, "10")));
         assertEquals(java.util.List.of("0", "BITBYT do PNTNO 7000", "Aviso: Faixa de pseudo ponto: BITBYT 0 nas UTRs"
             + " padrao. SEMD1, SEMD3 e SEMD4 tem pontos reais aqui."), java.util.List.of(press(TO_BITBYT, "7000")));

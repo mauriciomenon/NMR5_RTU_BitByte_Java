@@ -70,7 +70,7 @@ public class ConverterPanelTest {
         ConverterPanel panel = new ConverterPanel();
         List<String> texts = visibleTexts(panel);
         for (String expected : new String[] {"Conversao de Pontos SCADA",
-                "Regra do SDRM Secao 21, valida para as UTRs padrao.", "Excecoes",
+                "Regra do SDRM Secao 21. Para um ponto especifico, o banco e a referencia.", "Excecoes",
                 "BITBYT (endereco IEC) ou PNTNO (ponto NM)", "BITBYT " + ARROW + " PNTNO", "PNTNO " + ARROW + " BITBYT",
                 "Numero digitado = BITBYT (endereco IEC). Atalho: Enter", "Numero digitado = PNTNO (ponto NM)",
                 "Limpar", "Resultado", "--", "Faixas aceitas pelo conversor"}) {
@@ -81,8 +81,9 @@ public class ConverterPanelTest {
         for (Component c : all(panel)) {
             assertTrue(c.getFont() == null || c.getFont().getSize() >= base, c + " font " + c.getFont());
         }
-        assertEquals("<html><div style='width:360px'>Excecoes: SEMD1, SEMD3, SEMD4, CAG60, UTRCLP e UTRs pseudo. 4WAY de"
-            + " CD01, ECCANDE e 765kV: numeracao propria.</div></html>", panel.hint.getToolTipText());
+        assertEquals("<html><div style='width:360px'>Excecoes: SEMD1, SEMD3, SEMD4, CAG60, UTRCLP, UTRs pseudo e 4WAY de"
+            + " CD01, ECCANDE e 765kV. Ha pontos divergentes tambem em UTRs padrao (ex.: UTR670-1).</div></html>",
+            panel.hint.getToolTipText());
         assertEquals("", panel.input.getText(), "no placeholder");
 
         JTable table = panel.ranges;
@@ -155,7 +156,7 @@ public class ConverterPanelTest {
     }
 
     // The two buttons of the main window repeat two Tabelas items: each pair is ONE Action (one name, one command);
-    // the footer uses the base font; the content grows with the window up to 1150 px and stays centered.
+    // the content grows with the window up to 1150 px and stays centered.
     @Test
     void tableButtonsShareTheMenuActionsAndTheLayoutScales() throws Exception {
         String frame = new String(Files.readAllBytes(Paths.get("src/bitbyte/MyJFrame.java")), StandardCharsets.UTF_8);
@@ -168,10 +169,13 @@ public class ConverterPanelTest {
         assertEquals(1, frame.split("new TableRTU\\(\\)\\)\\)", -1).length - 1, "one command opens the UTR table");
         assertFalse(frame.contains("item(\"Localizacao das UTRs\"") || frame.contains("item(\"Cores dos cabos\""));
         String generated = frame.substring(frame.indexOf("GEN-BEGIN:initComponents"), frame.indexOf("GEN-END:initComponents"));
-        assertFalse(generated.contains("jLabel4.setFont"), "footer in the base font");
         assertEquals(2, generated.split("javax.swing.GroupLayout.DEFAULT_SIZE, 1150\\)", -1).length - 1);
         String form = new String(Files.readAllBytes(Paths.get("src/bitbyte/MyJFrame.form")), StandardCharsets.UTF_8);
         assertFalse(form.contains("size=\"10\"") || form.contains("<Events>"));
+        // 7.7.0: no footer and no person's name on the main window (code and form).
+        for (String source : new String[] {frame, form}) {
+            assertFalse(source.contains("jLabel4") || source.contains("Sugest") || source.contains("Menon"));
+        }
         assertEquals(2, form.split("max=\"1150\"", -1).length - 1);
     }
 
@@ -207,6 +211,11 @@ public class ConverterPanelTest {
         panel.toBitbyt.doClick();
         assertEquals("36086", panel.result.getText());
         assertEquals("BITBYT do PNTNO 5798", panel.caption.getText());
+        panel.input.setText("2");
+        panel.toBitbyt.doClick();
+        assertEquals("10001", panel.result.getText());
+        assertEquals("Resultado: Bloco 2WAY sem timestamp (Secao 21). Se for analogico (SOANLG): BITBYT = PNTNO.",
+            panel.message.getText());
         panel.input.setText("7000");
         panel.toBitbyt.doClick();
         assertEquals("0", panel.result.getText());

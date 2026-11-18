@@ -103,7 +103,8 @@ public class SostatRuleTest {
 
     private static final String ERRO = "Erro|Entrada invalida ou fora das faixas do SDRM.";
     private static final String ANALOG = "Resultado|Faixa 0-2047: mesmo numero (analogico, SOANLG).";
-    private static final String TWO_WAY = "Resultado|Bloco 2WAY sem timestamp (Secao 21).";
+    private static final String TWO_WAY = "Resultado|Bloco 2WAY sem timestamp (Secao 21). Se for analogico (SOANLG):"
+        + " BITBYT = PNTNO.";
     private static final String PSEUDO = "Aviso|Faixa de pseudo ponto: BITBYT 0 nas UTRs padrao. SEMD1, SEMD3 e SEMD4"
         + " tem pontos reais aqui.";
     private static final String PLAIN = "Resultado|";
