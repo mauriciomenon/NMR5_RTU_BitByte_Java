@@ -4,6 +4,25 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 7.7.0 - 2026-11-18
+
+Rodada 3 dos cinco apps NMR5: mesmos textos, mesmo calculo e mesmos vetores de teste.
+
+### Corrigido
+- SCALE agora e o Range sup direto (corrige perda de precisao com faixas extremas). O Java ja calculava assim; teste
+  novo igual nos cinco apps: 4-20 mA, Range inf -10000000000000000, Range sup 0.1 -> SCALE 0.1 exato (tambem no
+  bipolar). 0..100 continua BIAS -25, SCALE 100.
+
+### Mudou
+- Textos do SOSTAT: nota "Regra do SDRM Secao 21. Para um ponto especifico, o banco e a referencia." (antes:
+  "Regra do SDRM Secao 21, valida para as UTRs padrao."); `?` com "Excecoes: SEMD1, SEMD3, SEMD4, CAG60, UTRCLP,
+  UTRs pseudo e 4WAY de CD01, ECCANDE e 765kV. Ha pontos divergentes tambem em UTRs padrao (ex.: UTR670-1).";
+  PNTNO 0-2047 (`PNTNO -> BITBYT`): "Resultado: Bloco 2WAY sem timestamp (Secao 21). Se for analogico (SOANLG):
+  BITBYT = PNTNO."
+- Saiu o rodape "Sugestoes/erros: Menon" da janela principal: nenhum nome na tela principal.
+- Guia NMR5 revisado (texto formal) e figuras novas, com as versoes @2x.
+- Grafico da calculadora: titulo "ENG x INT16", eixo Y com o nome `ENG`, janela menor (640 x 420, antes 720 x 460).
+
 ## 7.6.0 - 2026-11-17
 
 Correcao do conversor digital (SOSTAT); mesma regra, mesmos textos e mesmos vetores de teste nos cinco apps NMR5

@@ -9,7 +9,7 @@ de consulta das UTRs (localizacao, canais e protocolos) e do codigo de cores dos
 Python e em C++ (`nmr5-rtu-bitbyte-python`, `nmr5-rtu-bitbyte-cpp`), com as mesmas funcoes; as tres podem ficar
 instaladas juntas.
 
-Versao atual: 7.6.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 7.7.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 Historico: [CHANGELOG.md](CHANGELOG.md).
 
 ## Como baixar e qual arquivo escolher
@@ -46,7 +46,8 @@ Um campo, `BITBYT (endereco IEC) ou PNTNO (ponto NM)`: os nomes sao os das colun
 SDRM. Digitar o numero e clicar `BITBYT -> PNTNO` (ou Enter) ou `PNTNO -> BITBYT`; `Limpar` volta ao inicio. O
 resultado aparece com o rotulo (ex.: `PNTNO do BITBYT 36086` = `5798`; pode ser selecionado e copiado) e, quando ha,
 a mensagem embaixo: `Erro: Entrada invalida ou fora das faixas do SDRM.`, `Resultado: Faixa 0-2047: mesmo numero
-(analogico, SOANLG).`, `Resultado: Bloco 2WAY sem timestamp (Secao 21).` ou `Aviso: Faixa de pseudo ponto: BITBYT 0
+(analogico, SOANLG).`, `Resultado: Bloco 2WAY sem timestamp (Secao 21). Se for analogico (SOANLG): BITBYT = PNTNO.`
+(PNTNO 0-2047 no sentido `PNTNO -> BITBYT`) ou `Aviso: Faixa de pseudo ponto: BITBYT 0
 nas UTRs padrao. SEMD1, SEMD3 e SEMD4 tem pontos reais aqui.` A tabela `Faixas aceitas pelo conversor` fica na
 propria janela:
 
@@ -64,8 +65,9 @@ propria janela:
 - Fora dessas faixas aparece o erro, inclusive PNTNO impar em 0-4095, PNTNO 6144-6999 e, nos blocos de 2 bits, os
   pontos 8 a 15 de cada grupo de 16 (so os 8 primeiros tem endereco). Com/sem timestamp e o nome do bloco no SDRM; o
   SOETYP do ponto esta no banco.
-- Alcance (o `?` da nota da tela mostra o resumo): Regra da Secao 21 do SDRM (IEC-870-5 nao balanceado). Vale para
-  as UTRs padrao. Nao vale para SEMD1, SEMD3, SEMD4, CAG60 e UTRCLP (numeracao propria: consultar o banco), nem para
+- Alcance (nota da tela: `Regra do SDRM Secao 21. Para um ponto especifico, o banco e a referencia.`; o `?` mostra
+  o resumo das excecoes): Regra da Secao 21 do SDRM (IEC-870-5 nao balanceado). Vale para as UTRs padrao, mas ha
+  pontos divergentes tambem nelas (ex.: UTR670-1): para um ponto especifico, consultar o banco. Nao vale para SEMD1, SEMD3, SEMD4, CAG60 e UTRCLP (numeracao propria: consultar o banco), nem para
   UTRs pseudo (CCR*, UTRRTC*, UTRDTS*, UTRCMD, UTRDUP, UTRIDB, UTRIBCAL, AGC*, STAUTR: BITBYT = 0). Nas UTRs CD01,
   ECCANDE (em parte), 765kV-P e 765kV-A os pontos 4WAY usam PNTNO = 4096 + 2 x (BITBYT - 25000). Na faixa de pseudo
   ponto, SEMD1, SEMD3 e SEMD4 tem pontos reais com BITBYT preenchido: so o banco responde.
@@ -93,11 +95,12 @@ Abre em janela propria, no formato da planilha original ("Escala de conversao en
   32768). Engenharia -> INT16 trunca, entao ida e volta difere em ate 1 contagem (coluna `SCADA` da tabela).
 - `Tabela de 5 pontos (como a planilha)`: 0, 25, 50, 75 e 100% da faixa (bipolar simetrico: -max, -50%, BIAS, +50%,
   max), com mA, INT16, HEX16 e o valor que o SCADA mostra. Menu `Editar` copia linhas da tabela.
-- Botao `Grafico`: engenharia x INT16 (com o mA de cada ponto), a reta do SCADA desde o BIAS, os 5 pontos e o ponto
+- Botao `Grafico`: ENG x INT16 (eixo Y `ENG`, eixo X `INT16 (mA)`, com o mA de cada ponto), a reta do SCADA desde o BIAS, os 5 pontos e o ponto
   atual; acompanha as alteracoes da calculadora.
 - Formulas (as do SCADA NMR5): `eng = BIAS + (SCALE - BIAS) x INT16 / 32767`; `inclinacao = Limite superior x
   (Range sup - Range inf) / (Limite superior - Limite inferior)`, `BIAS = Range sup - inclinacao`, `SCALE = BIAS +
-  inclinacao = Range sup`. `INT16 = mA / Limite superior x 32767` truncado; no bipolar, corrente negativa usa 32768 (`ROUNDDOWN` da planilha), INT16 de
+  inclinacao = Range sup` (o app usa o Range sup direto: somar BIAS + inclinacao perde precisao em faixas extremas,
+  ex.: 4-20 mA, -1e16..0.1 -> SCALE 0.1). `INT16 = mA / Limite superior x 32767` truncado; no bipolar, corrente negativa usa 32768 (`ROUNDDOWN` da planilha), INT16 de
   -32768 a 32767. Ex.: 4-20 mA, 0..100 -> BIAS -25, SCALE 100; 4-20 mA, 0..80 -> 6553, 13106, 19660, 26213, 32767.
 - Ate a 7.4.1 o SCALE mostrado era a inclinacao, errado sempre que BIAS != 0 (todo 4-20 mA, ex. 125 em vez de 100);
   BIAS, mA, INT16 e HEX16 ja estavam certos.
@@ -448,7 +451,8 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.4.1 | Gradle Wrapper | 25 | Linha selecionada legivel nos 6 temas; janela de tabela limitada a area util da tela; README para quem recebe o programa |
 | v7.4.2 | Gradle Wrapper | 25 | SCALE da calculadora corrigido (valor em INT16 32767, como o SCADA) |
 | v7.5.0 | Gradle Wrapper | 25 | Calculadora no formato da planilha: transdutor, unipolar/bipolar, BIAS/SCALE -> faixa, campos que recalculam sem apagar, tabela de 5 pontos, grafico; titulo curto; Sobre com links |
-| **v7.6.0** | **Gradle Wrapper** | **25** | **Conversor digital: quatro blocos de 2 bits inteiros da Secao 21 do SDRM (36086 dava erro), nomes BITBYT/PNTNO do banco, tabela de faixas na tela; licenca GPL v2 ou posterior** |
+| v7.6.0 | Gradle Wrapper | 25 | Conversor digital: quatro blocos de 2 bits inteiros da Secao 21 do SDRM (36086 dava erro), nomes BITBYT/PNTNO do banco, tabela de faixas na tela; licenca GPL v2 ou posterior |
+| **v7.7.0** | **Gradle Wrapper** | **25** | **SCALE = Range sup direto (teste da faixa extrema), textos novos do alcance do SOSTAT, sem rodape com nome, Guia NMR5 revisado, grafico com eixo ENG** |
 
 ---
 
