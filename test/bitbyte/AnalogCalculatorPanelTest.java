@@ -205,6 +205,25 @@ public class AnalogCalculatorPanelTest {
         assertEquals("5 12 19660 0x4ccc", point(panel));
     }
 
+    // Nothing cut: every column of the 5-point table asks for the width of its longest value (4-20 mA, 0..100 gives
+    // SCADA -0.00152593 on the first row).
+    @Test
+    void tableColumnsFitTheirValues() {
+        Themes.apply("Gruvbox");
+        AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
+        panel.setValues(Transducer.MA_4_20, AnalogCalculatorPanel.UNIPOLAR, "0", "100", "50");
+        javax.swing.JTable table = panel.table;
+        for (int column = 0; column < table.getColumnCount(); column++) {
+            for (int row = 0; row < table.getRowCount(); row++) {
+                int needed = table.prepareRenderer(table.getCellRenderer(row, column), row, column)
+                    .getPreferredSize().width;
+                assertTrue(needed + table.getIntercellSpacing().width
+                        <= table.getColumnModel().getColumn(column).getPreferredWidth(),
+                    table.getValueAt(row, column) + " in column " + column);
+            }
+        }
+    }
+
     @Test
     void chartPaintsTheTableAndThePoint() {
         AnalogCalculatorPanel panel = new AnalogCalculatorPanel();

@@ -268,6 +268,8 @@ public class AnalogCalculatorPanel extends JPanel {
                 tableModel.setValueAt(cells[column], row, column);
             }
         }
+        // Columns as wide as their values (a SCADA value like -0.00152593 was cut with "...").
+        rtu_location.ColumnAutoSizer.sizeColumnsToFit(table);
         chartPanel.setData(points, result, transducer.getSelectedItem() + " " + (bipolar ? BIPOLAR : UNIPOLAR));
         String text = String.format(Locale.ROOT, "%s mA | %.1f%% range | %.1f%% raw",
             significant(result.currentMa, 4), result.rangePercent, result.rawPercent);

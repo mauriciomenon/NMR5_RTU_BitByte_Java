@@ -12,6 +12,8 @@ Rodada 3 dos cinco apps NMR5: mesmos textos, mesmo calculo e mesmos vetores de t
 - SCALE agora e o Range sup direto (corrige perda de precisao com faixas extremas). O Java ja calculava assim; teste
   novo igual nos cinco apps: 4-20 mA, Range inf -10000000000000000, Range sup 0.1 -> SCALE 0.1 exato (tambem no
   bipolar). 0..100 continua BIAS -25, SCALE 100.
+- Calculadora: a coluna SCADA da tabela de 5 pontos cortava valores longos (4-20 mA, 0..100: `-0.001525...`); as
+  colunas agora tem a largura dos valores.
 
 ### Mudou
 - Textos do SOSTAT: nota "Regra do SDRM Secao 21. Para um ponto especifico, o banco e a referencia." (antes:
