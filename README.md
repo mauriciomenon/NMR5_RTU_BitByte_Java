@@ -38,6 +38,32 @@ Pagina de download: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/relea
 Requisitos: Windows 11 x64 (sem Java, sem administrador, exceto o instalador) ou Debian 13 amd64 com area de
 trabalho grafica. Para o JAR, Java 25 ou mais novo. Tela de 1366x768 ou maior.
 
+## Linux: X11 e Wayland
+
+O Java (Swing) desenha so por X11; numa sessao Wayland ele usa o XWayland. Sem X11, o app nao abre janela: escreve
+no terminal o que falta e o comando da distribuicao, e sai com codigo 2. Exemplo (Debian sem XWayland):
+
+```
+X11 indisponivel.
+Servidor X nao definido (DISPLAY)
+Debian GNU/Linux 13 (trixie): sudo apt install xwayland
+Ajuda: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java#linux-x11-e-wayland
+```
+
+Pacotes (bibliotecas do sistema que o Java usa; a fonte `freetype` vai junto com o app):
+
+| Falta | Debian / Ubuntu (`apt install`) | Fedora / RHEL (`dnf install`) | Arch (`pacman -S`) | openSUSE (`zypper install`) |
+|---|---|---|---|---|
+| Servidor X numa sessao Wayland | `xwayland` | `xorg-x11-server-Xwayland` | `xorg-xwayland` | `xwayland` |
+| `libX11.so.6` | `libx11-6` | `libX11` | `libx11` | `libX11-6` |
+| `libXext.so.6` | `libxext6` | `libXext` | `libxext` | `libXext6` |
+| `libXi.so.6` | `libxi6` | `libXi` | `libxi` | `libXi6` |
+| `libXrender.so.1` | `libxrender1` | `libXrender` | `libxrender` | `libXrender1` |
+| `libXtst.so.6` | `libxtst6` | `libXtst` | `libxtst` | `libXtst6` |
+
+Sem sessao grafica (ex.: SSH sem `-X`) nao ha comando: abrir o app numa area de trabalho. Outras distribuicoes:
+a mensagem nomeia a biblioteca que falta.
+
 ## Como usar
 
 ### Janela principal: Conversor BITBYT/PNTNO

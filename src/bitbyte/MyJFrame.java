@@ -269,6 +269,12 @@ public class MyJFrame extends javax.swing.JFrame {
     }
 
     public static void main(String args[]) {
+        // Linux without a working X11: a short message instead of a Java stack trace.
+        String noDisplay = LinuxDisplay.check();
+        if (noDisplay != null) {
+            System.err.println(noDisplay);
+            System.exit(LinuxDisplay.EXIT_CODE);
+        }
         java.awt.EventQueue.invokeLater(() -> {
             // Nimbus with the theme of the last run (Gruvbox the first time).
             Themes.apply(Themes.saved());
