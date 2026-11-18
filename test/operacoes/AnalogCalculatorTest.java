@@ -63,6 +63,15 @@ public class AnalogCalculatorTest {
         assertEquals(60.0, result.rawPercent, 0.01);
     }
 
+    // Round 3 vector of the five NMR5 apps: SCALE is Range sup itself, not BIAS + slope (that sum lost 0.1 to
+    // rounding against 1e16 and gave SCALE 0 in the Web app). Bipolar too.
+    @Test
+    void scaleIsRangeSupEvenWithAnExtremeRange() {
+        assertEquals(0.1, measured(4, 20, -10000000000000000.0, 0.1, 0.1).scale);
+        assertEquals(0.1, AnalogCalculator.calculate(-20, 20, -10000000000000000.0, 0.1, 0.1, Mode.MEASURED, true).scale);
+        assertEquals(0.1, AnalogCalculator.calculate("4", "20", "-10000000000000000", "0.1", "0.1", Mode.MEASURED).scale);
+    }
+
     // External audit 2026-11-17, item 17: an extreme value (4-20 mA, 0..10, measured 1e8) saturated the raw count at
     // Integer.MAX_VALUE and gave a wrong % raw; like Python, the truncated count keeps its real size.
     @Test
