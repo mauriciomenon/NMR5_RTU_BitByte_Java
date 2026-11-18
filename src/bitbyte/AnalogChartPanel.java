@@ -29,7 +29,7 @@ public class AnalogChartPanel extends JPanel {
     private String subtitle = "";
 
     public AnalogChartPanel() {
-        setPreferredSize(new Dimension(720, 460));
+        setPreferredSize(new Dimension(640, 420));
     }
 
     void setData(Result[] points, Result current, String subtitle) {
@@ -54,7 +54,7 @@ public class AnalogChartPanel extends JPanel {
         Font base = getFont();
         g.setFont(base.deriveFont(Font.BOLD, base.getSize2D() + 2));
         g.setColor(p.text());
-        g.drawString("Engenharia x INT16 (" + subtitle + ")", LEFT, 22);
+        g.drawString("ENG x INT16 (" + subtitle + ")", LEFT, 22);
         g.setFont(base);
         g.setColor(p.muted());
         g.drawString("BIAS " + AnalogCalculatorPanel.significant(points[0].bias, 6) + "   SCALE "
@@ -105,6 +105,8 @@ public class AnalogChartPanel extends JPanel {
         g.setColor(p.muted());
         g.drawRect(LEFT, TOP, w, h);
         g.drawString("INT16 (mA)", LEFT + w / 2 - fm.stringWidth("INT16 (mA)") / 2, TOP + h + 54);
+        // Y axis name above its labels.
+        g.drawString("ENG", LEFT - 8 - fm.stringWidth("ENG"), TOP - 6);
 
         // The line the SCADA uses and the table points.
         Path2D line = new Path2D.Double();
