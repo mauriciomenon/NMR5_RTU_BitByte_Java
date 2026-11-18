@@ -101,6 +101,9 @@ public class ConverterPanel extends JPanel {
         ranges.setFocusable(false);
         ranges.setRowSelectionAllowed(false);
         ranges.getTableHeader().setReorderingAllowed(false);
+        // Text to the left, the ranges centered (owner rule 2026-11-18).
+        rtu_location.TablePanelSupport.align(ranges, javax.swing.SwingConstants.LEFT, javax.swing.SwingConstants.CENTER,
+            javax.swing.SwingConstants.CENTER, javax.swing.SwingConstants.LEFT);
         JPanel table = new JPanel(new BorderLayout());
         table.setOpaque(false);
         table.add(ranges.getTableHeader(), BorderLayout.NORTH);

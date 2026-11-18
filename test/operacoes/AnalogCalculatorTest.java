@@ -475,7 +475,7 @@ public class AnalogCalculatorTest {
             assertEquals(Double.parseDouble((String) c[2]), r.bias, 1e-12);
             assertEquals(Double.parseDouble((String) c[3]), r.scale, 1e-12);
         }
-        assertEquals("BIAS/SCALE -> Range so com transdutor 4-20 ou 0-20 mA escolhido.",
+        assertEquals("BIAS/SCALE \u2192 Range so com transdutor 4-20 ou 0-20 mA escolhido.",
             error(() -> AnalogCalculator.rangeFromBiasScale(Transducer.OTHER, false, "-25", "100")));
         assertEquals("BIAS: valor numerico invalido.",
             error(() -> AnalogCalculator.rangeFromBiasScale(Transducer.MA_4_20, false, "x", "100")));

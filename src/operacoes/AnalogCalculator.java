@@ -148,7 +148,7 @@ public final class AnalogCalculator {
         } else if (transducer == Transducer.MA_0_20) {
             low = b;
         } else {
-            throw new IllegalArgumentException("BIAS/SCALE -> Range so com transdutor 4-20 ou 0-20 mA escolhido.");
+            throw new IllegalArgumentException("BIAS/SCALE \u2192 Range so com transdutor 4-20 ou 0-20 mA escolhido.");
         }
         requireFinite("Range inf", low);
         return new double[] {low, s};

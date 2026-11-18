@@ -90,6 +90,7 @@ public final class TablePanelSupport {
             }
         }
         table.setRowSorter(sorter);
+        alignByContent(table);
         ColumnAutoSizer.sizeColumnsToFit(table);
         // The window opens wide enough for every column.
         table.setPreferredScrollableViewportSize(new Dimension(
@@ -344,6 +345,64 @@ public final class TablePanelSupport {
             }
         }
         return null;
+    }
+
+    // Ranges and short codes are centered: 0-2047, 37-40, 0x4ccc.
+    private static final Pattern RANGE_OR_CODE = Pattern.compile("\\d+-\\d+|0x[0-9a-fA-F]+");
+
+    /**
+     * Owner rule 2026-11-18: numeric columns to the right (header too), ranges and short codes centered, text to the
+     * left; chosen from the values of each column (blank cells and "-" or "--", no value, do not count).
+     */
+    public static void alignByContent(JTable table) {
+        TableModel model = table.getModel();
+        int[] alignments = new int[model.getColumnCount()];
+        for (int column = 0; column < alignments.length; column++) {
+            boolean numeric = true;
+            boolean code = true;
+            boolean any = false;
+            for (int row = 0; row < model.getRowCount(); row++) {
+                String value = text(model.getValueAt(row, column));
+                if (!value.isEmpty() && !value.equals("-") && !value.equals("--")) {
+                    any = true;
+                    boolean isNumber = number(value) != null;
+                    numeric &= isNumber;
+                    code &= isNumber || RANGE_OR_CODE.matcher(value).matches();
+                }
+            }
+            alignments[column] = !any ? javax.swing.SwingConstants.LEFT : numeric ? javax.swing.SwingConstants.RIGHT
+                : code ? javax.swing.SwingConstants.CENTER : javax.swing.SwingConstants.LEFT;
+        }
+        align(table, alignments);
+    }
+
+    /**
+     * Each column (cells and header) with its alignment (SwingConstants LEFT, CENTER or RIGHT). Wraps the renderers
+     * of the current look and feel, read at paint time, so a theme switch keeps both; right and centered values are
+     * shown without the padding spaces of the data.
+     */
+    public static void align(JTable table, int... alignments) {
+        for (int column = 0; column < alignments.length; column++) {
+            int alignment = alignments[column];
+            boolean trim = alignment != javax.swing.SwingConstants.LEFT;
+            table.getColumnModel().getColumn(column).setCellRenderer((t, value, selected, focus, row, col) -> aligned(
+                t.getDefaultRenderer(Object.class).getTableCellRendererComponent(t, shown(value, trim), selected, focus,
+                    row, col), alignment));
+            table.getColumnModel().getColumn(column).setHeaderRenderer((t, value, selected, focus, row, col) -> aligned(
+                t.getTableHeader().getDefaultRenderer().getTableCellRendererComponent(t, shown(value, trim), selected,
+                    focus, row, col), alignment));
+        }
+    }
+
+    private static Object shown(Object value, boolean trim) {
+        return trim && value instanceof String text ? text.strip() : value;
+    }
+
+    private static java.awt.Component aligned(java.awt.Component component, int alignment) {
+        if (component instanceof javax.swing.JLabel label) {
+            label.setHorizontalAlignment(alignment);
+        }
+        return component;
     }
 
     private static boolean hasNumber(TableModel model, int column) {

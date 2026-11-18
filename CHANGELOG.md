@@ -24,6 +24,12 @@ Rodada 3 dos cinco apps NMR5: mesmos textos, mesmo calculo e mesmos vetores de t
 - Saiu o rodape "Sugestoes/erros: Menon" da janela principal: nenhum nome na tela principal.
 - Guia NMR5 revisado (texto formal) e figuras novas, com as versoes @2x.
 - Grafico da calculadora: titulo "ENG x INT16", eixo Y com o nome `ENG`, janela menor (640 x 420, antes 720 x 460).
+- Linux sem X11 (sem DISPLAY, servidor X que nao responde ou biblioteca X11 faltando): em vez do erro do Java, o
+  app escreve no terminal "X11 indisponivel.", o que falta, o comando de instalacao da distribuicao (apt, dnf,
+  pacman ou zypper; XWayland numa sessao Wayland) e o link da secao "Linux: X11 e Wayland" do README; sai com
+  codigo 2. O Java (Swing) nao tem Wayland: nao ha modo de reserva.
+- Tabelas: numeros alinhados a direita (cabecalho tambem), faixas e codigos (0-2047, 0x4ccc) no centro, texto a
+  esquerda. Seta da mensagem da calculadora: "BIAS/SCALE &#8594; Range" usa a seta Unicode (antes "->").
 
 ## 7.6.0 - 2026-11-17
 

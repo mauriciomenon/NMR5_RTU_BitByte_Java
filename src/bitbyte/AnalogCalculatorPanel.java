@@ -103,6 +103,9 @@ public class AnalogCalculatorPanel extends JPanel {
 
         JPanel tablePanel = new JPanel(new BorderLayout(0, 4));
         table.setName("analogTable");
+        // Numbers to the right, HEX16 centered (owner rule 2026-11-18).
+        rtu_location.TablePanelSupport.align(table, javax.swing.SwingConstants.RIGHT, javax.swing.SwingConstants.RIGHT,
+            javax.swing.SwingConstants.RIGHT, javax.swing.SwingConstants.CENTER, javax.swing.SwingConstants.RIGHT);
         tablePanel.add(table.getTableHeader(), BorderLayout.NORTH);
         tablePanel.add(table, BorderLayout.CENTER);
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));

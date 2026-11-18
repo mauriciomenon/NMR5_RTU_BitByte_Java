@@ -98,6 +98,8 @@ public class ConverterPanelTest {
             {"LACH com timestamp", "36000-36255", "5632-6135", "d = BITBYT - 36000; PNTNO = int(d/8) x 16 + d mod 8 + 5632"},
             {"Pseudo ponto", "-", "7000-8192", "PNTNO " + ARROW + " BITBYT da 0"}};
         assertEquals(expected.length - 1, table.getRowCount());
+        rtu_location.TableAlignmentTest.assertAligned(table, javax.swing.SwingConstants.LEFT,
+            javax.swing.SwingConstants.CENTER, javax.swing.SwingConstants.CENTER, javax.swing.SwingConstants.LEFT);
         for (int col = 0; col < 4; col++) {
             assertEquals(expected[0][col], table.getColumnName(col));
             for (int row = 1; row < expected.length; row++) {

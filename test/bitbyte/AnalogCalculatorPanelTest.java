@@ -106,7 +106,7 @@ public class AnalogCalculatorPanelTest {
         assertEquals("outro Unipolar 2 20 0 80 -8.88889 80", config(custom));
         String before = all(custom);
         custom.bias.setText("-5");
-        assertEquals("BIAS/SCALE -> Range so com transdutor 4-20 ou 0-20 mA escolhido.", custom.status.getText());
+        assertEquals("BIAS/SCALE \u2192 Range so com transdutor 4-20 ou 0-20 mA escolhido.", custom.status.getText());
         assertEquals(before.replace(" -8.88889 ", " -5 "), all(custom));
 
         custom.limInf.setText("4");
@@ -213,6 +213,8 @@ public class AnalogCalculatorPanelTest {
         AnalogCalculatorPanel panel = new AnalogCalculatorPanel();
         panel.setValues(Transducer.MA_4_20, AnalogCalculatorPanel.UNIPOLAR, "0", "100", "50");
         javax.swing.JTable table = panel.table;
+        int right = javax.swing.SwingConstants.RIGHT;
+        rtu_location.TableAlignmentTest.assertAligned(table, right, right, right, javax.swing.SwingConstants.CENTER, right);
         for (int column = 0; column < table.getColumnCount(); column++) {
             for (int row = 0; row < table.getRowCount(); row++) {
                 int needed = table.prepareRenderer(table.getCellRenderer(row, column), row, column)
