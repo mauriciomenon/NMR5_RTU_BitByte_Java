@@ -6,7 +6,8 @@
 Ferramenta de mesa (Java/Swing) para quem trabalha com o SCADA NMR5 (IEC 60870-5-101/104): converte o endereco de
 pontos digitais entre BITBYT (endereco IEC) e PNTNO (ponto NM), calcula pontos analogicos (Raw Counts BIAS/SCALE) e mostra tabelas
 de consulta das UTRs (localizacao, canais e protocolos) e do codigo de cores dos cabos. A mesma ferramenta existe em
-Python e em C++ (`nmr5-rtu-bitbyte-python`, `nmr5-rtu-bitbyte-cpp`), com as mesmas funcoes; as tres podem ficar
+Python, C++, Rust e Web (`nmr5-rtu-bitbyte-python`, `nmr5-rtu-bitbyte-cpp`, `nmr5-rtu-bitbyte-rust`,
+`nmr5-rtu-bitbyte-web`), com as mesmas funcoes: sao cinco apps NMR5. As versoes Java, Python e C++ podem ficar
 instaladas juntas.
 
 Versao atual: 7.7.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
@@ -19,14 +20,14 @@ Pagina de download: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/relea
 
 | Para quem | Arquivo | Como usar |
 |-----------|---------|-----------|
-| Windows 11 x64, sem instalar (recomendado) | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` (~33 MB) | Duplo clique. Nao pede administrador. Na primeira vez extrai o app (~50 MB) para `%LOCALAPPDATA%\NMR5_RTU_cache` e demora alguns segundos; depois abre direto |
-| Windows 11 x64, se o "minimo" nao abrir | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-completo.exe` (~46 MB) | Igual, com o Java completo (~120 MB no cache) |
+| Windows 11 x64, sem instalar (recomendado) | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` (~36 MB) | Duplo clique. Nao pede administrador. Na primeira vez extrai o app (~50 MB) para `%LOCALAPPDATA%\NMR5_RTU_cache` e demora alguns segundos; depois abre direto |
+| Windows 11 x64, se o "minimo" nao abrir | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-completo.exe` (~50 MB) | Igual, com o Java completo (~120 MB no cache) |
 | Windows 11 x64, pasta portatil | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.zip` (ou `-runtime-completo.zip`) | Extrair em qualquer pasta (pode ter espaco e acento) e abrir `nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe`. Nao pede administrador |
-| Windows 11 x64, instalado | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` (~30 MB) | Pede administrador. Instala em `C:\Program Files\NMR5 RTU BitByte (Java)`, cria o atalho no menu Iniciar e a entrada em Configuracoes > Apps (desinstalar por la). Instalar uma versao nova por cima atualiza a anterior; remove sozinho o "BitByte" 7.0.x |
-| Debian 13 amd64, sem instalar | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` (~37 MB) | `chmod +x` no arquivo e executar. Extrai para `~/.cache/nmr5_rtu` na primeira vez |
-| Debian 13 amd64, pacote | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb` (~33 MB) | `sudo apt install ./nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb`; abrir pelo menu "NMR5 RTU BitByte (Java)" ou pelo comando `nmr5-rtu-bitbyte-java`. Substitui os pacotes antigos `bibyte` e `bitbyte` |
-| Debian 13 amd64, pasta | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.zip` (~37 MB) | Extrair e executar `nmr5-rtu-bitbyte-java/bin/nmr5-rtu-bitbyte-java` |
-| Qualquer sistema com Java 25+ | `nmr5-rtu-bitbyte-java-<versao>.jar` (~75 KB) | `java -jar nmr5-rtu-bitbyte-java-<versao>.jar` (Java: ver [Runtimes](#runtimes)) |
+| Windows 11 x64, instalado | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` (~33 MB) | Pede administrador. Instala em `C:\Program Files\NMR5 RTU BitByte (Java)`, cria o atalho no menu Iniciar e a entrada em Configuracoes > Apps (desinstalar por la). Instalar uma versao nova por cima atualiza a anterior; remove sozinho o "BitByte" 7.0.x |
+| Debian 13 amd64, sem instalar | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` (~40 MB) | `chmod +x` no arquivo e executar. Extrai para `~/.cache/nmr5_rtu` na primeira vez |
+| Debian 13 amd64, pacote | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb` (~36 MB) | `sudo apt install ./nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb`; abrir pelo menu "NMR5 RTU BitByte (Java)" ou pelo comando `nmr5-rtu-bitbyte-java`. Substitui os pacotes antigos `bibyte` e `bitbyte` |
+| Debian 13 amd64, pasta | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.zip` (~40 MB) | Extrair e executar `nmr5-rtu-bitbyte-java/bin/nmr5-rtu-bitbyte-java` |
+| Qualquer sistema com Java 25+ | `nmr5-rtu-bitbyte-java-<versao>.jar` (~1,7 MB) | `java -jar nmr5-rtu-bitbyte-java-<versao>.jar` (Java: ver [Runtimes](#runtimes)) |
 
 - Os releases trazem Windows 11 x64, Debian 13 amd64 e o JAR. Windows arm64, Debian arm64 e macOS tem atalho de
   build (ver "Build rapido"), mas so entram no release quando gerados num host daquele sistema.
@@ -292,7 +293,7 @@ Requisitos a partir de um clone limpo (nenhum JDK ou Gradle instalado no sistema
 - Debian: `sudo apt install git curl zip fakeroot binutils` (o atalho confere e imprime esta linha se faltar algo; o JDK vai para `.tools/`).
 - macOS: nada a instalar (o JDK vai para `.tools/`; `ditto` e `hdiutil` sao do sistema). Roda no bash 3.2 do sistema.
 - Apagar `.tools/` so forca um novo download; o atalho nunca apaga essa pasta.
-- Debian via WSL (a partir do Windows): `wsl -d Debian -- bash -lc 'cd ~/NMR5_RTU_BitByte_Java && ./build_debian_amd64.sh'`
+- Debian via WSL (a partir do Windows): `wsl -d Debian -- bash -lc 'cd ~/src/NMR5_RTU_BitByte_Java && ./build_debian_amd64.sh'`
   (clonar no disco do Linux; na pasta do Windows, `/mnt/c/...` ou por link, o atalho e o `packageDebianDist` recusam
   com codigo 2: misturaria `.tools`, `.gradle`, `build` e `dist` com o build Windows e o `dpkg-deb` rejeita as
   permissoes 777 do disco do Windows).
@@ -356,7 +357,7 @@ Ao alterar uma tabela, cite a fonte aqui e atualize o teste correspondente.
 
 ```
 NMR5_RTU_BitByte_Java/
-|-- src/                          # 20 arquivos .java
+|-- src/                          # 23 arquivos .java
 |   |-- bitbyte/MyJFrame.java      # UI principal (Swing)
 |   |-- bitbyte/AnalogCalculatorPanel.java  # Janela da calculadora analogica
 |   |-- bitbyte/AnalogChartPanel.java  # Grafico da calculadora (engenharia x INT16)
@@ -393,7 +394,7 @@ Cada release no GitHub inclui (texto do release = `RELEASE-NOTES-v<versao>.md`):
 
 | Artefato | Descricao |
 |----------|-----------|
-| `nmr5-rtu-bitbyte-java-<versao>.jar` | JAR universal (multiplataforma, ~75 KB) |
+| `nmr5-rtu-bitbyte-java-<versao>.jar` | JAR universal (multiplataforma, ~1,7 MB) |
 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` / `-runtime-completo.exe` | Windows, arquivo unico (gerados por `build_w11_amd64.ps1`) |
 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Windows, pasta do app zipada |
 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` | Windows, instalador NSIS (runtime minimo) |
@@ -444,6 +445,8 @@ Regra do repositorio: builds e pacotes sao gerados localmente (atalhos da raiz).
 leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou arm.
 
 - **`ci.yml`**: Build + testes em push/PR para `main` (Linux, sem empacotar).
+- **`publication_check.yml`**: Em push/PR para `main` e disparo manual (Linux, sem build): autoria noreply do dono,
+  commits sem credito de IA, nenhum `.env`/chave versionado, nenhum caminho com nome de usuario nem termo pessoal.
 - **`release-build.yml`**: So disparo manual (`-f tags=v<versao>`); nao dispara em tag nem em release publicado.
   Caminho so-Linux (JAR + DEB) para uma tag existente.
   - Tags legadas (v1.0.x, v1.1.x): build via Ant + Java 8.

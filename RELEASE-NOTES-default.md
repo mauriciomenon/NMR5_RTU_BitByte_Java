@@ -2,7 +2,7 @@
 
 ## Highlights
 
-- Conversoes BitByte/PTNO estaveis.
+- Conversoes BITBYT/PNTNO estaveis.
 - Empacotamento: JAR universal, executaveis de arquivo unico (Windows `.exe`, Debian `.run`), instalador Windows,
   zips, DEB e macOS (`.dmg` / `.zip`).
 
@@ -12,7 +12,6 @@
 gerados em um host daquele sistema (atalho `build_<os>_<arch>`) e anexados ao release.
 
 - JAR: `nmr5-rtu-bitbyte-java-{{VERSION}}.jar` (universal, requer Java 25+).
-- Latest alias: `nmr5-rtu-bitbyte-java-latest.jar`.
 - Checksums: `SHA256SUMS.txt`.
 - Windows 11, arquivo unico: `nmr5-rtu-bitbyte-java-{{VERSION}}-w11-<arch>-runtime-minimo.exe` ou `-runtime-completo.exe`.
 - Windows 11, zip: `nmr5-rtu-bitbyte-java-{{VERSION}}-w11-<arch>-runtime-minimo.zip` ou `-runtime-completo.zip`.

@@ -45,7 +45,7 @@
 
 ## Windows Build
 - From WSL, call Windows tools via cmd.exe
-- Single-file EXE: tools/sfx launcher + jpackage app-image zip (runtime minimo ~33MB, completo ~46MB), no Java needed
+- Single-file EXE: tools/sfx launcher + jpackage app-image zip (runtime minimo ~36MB, completo ~50MB), no Java needed
 - Launch4j (legacy, optional): wraps JAR, ~345KB, needs JDK 25+ installed
 - WiX not installed -- do NOT attempt packageWinExe/packageWinMsi
 
