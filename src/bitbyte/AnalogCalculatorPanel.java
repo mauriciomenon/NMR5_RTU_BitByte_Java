@@ -315,6 +315,7 @@ public class AnalogCalculatorPanel extends JPanel {
         if (chartFrame == null || !chartFrame.isDisplayable()) {
             chartFrame = new JFrame("Grafico - " + TITLE);
             chartFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            chartFrame.setIconImages(MyJFrame.ICONS);
             chartFrame.setContentPane(chartPanel);
             chartFrame.pack();
             chartFrame.setLocationRelativeTo(this);

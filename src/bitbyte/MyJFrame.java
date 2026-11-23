@@ -22,8 +22,25 @@ public class MyJFrame extends javax.swing.JFrame {
 
     final ConverterPanel converter = new ConverterPanel();
 
+    /** App icon (resources/icon) for every window: the system picks the size for title bar, taskbar and Alt+Tab. */
+    static final java.util.List<java.awt.Image> ICONS = icons();
+
+    private static java.util.List<java.awt.Image> icons() {
+        java.util.List<java.awt.Image> icons = new java.util.ArrayList<>();
+        for (int size : new int[] {16, 20, 24, 32, 40, 48, 64, 96, 128, 256}) {
+            try {
+                icons.add(javax.imageio.ImageIO.read(MyJFrame.class.getResource("/icon/nmr5_" + size + ".png")));
+            } catch (java.io.IOException | IllegalArgumentException missing) {
+                // A missing size only costs that size (Java's default icon if all are missing), never the app.
+                java.util.logging.Logger.getLogger(MyJFrame.class.getName()).warning("icon " + size + ": " + missing);
+            }
+        }
+        return java.util.List.copyOf(icons);
+    }
+
     public MyJFrame() {
         initComponents();
+        setIconImages(ICONS);
         // Built in code, not in the NetBeans form (as the menu): jPanel1 is the frame of the converter.
         converter.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 12, 10));
         jPanel1.add(converter, java.awt.BorderLayout.CENTER);
@@ -253,6 +270,7 @@ public class MyJFrame extends javax.swing.JFrame {
     private void showTable(String title, JPanel contentPane) {
         JFrame frame = new JFrame(title);
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.setIconImages(ICONS);
         contentPane.setOpaque(true);
         frame.setContentPane(contentPane);
         JMenu edit = TablePanelSupport.editMenu(contentPane);
@@ -278,6 +296,11 @@ public class MyJFrame extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(() -> {
             // Nimbus with the theme of the last run (Gruvbox the first time).
             Themes.apply(Themes.saved());
+            // macOS dock; Windows and Linux have no ICON_IMAGE and show the window icons instead.
+            if (!ICONS.isEmpty() && java.awt.Taskbar.isTaskbarSupported()
+                    && java.awt.Taskbar.getTaskbar().isSupported(java.awt.Taskbar.Feature.ICON_IMAGE)) {
+                java.awt.Taskbar.getTaskbar().setIconImage(ICONS.get(ICONS.size() - 1));
+            }
             MyJFrame frame = new MyJFrame();
             frame.setVisible(true);
             frame.applyTestFlags(java.util.Arrays.asList(args));

@@ -4,6 +4,9 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+- Icone novo ("SCADA" sobre "NMR5"; em 16-24 px so "NMR5") no exe, no exe unico, no instalador, no menu do Linux,
+  no .app do macOS e nas janelas (antes as janelas mostravam o icone padrao do Java).
+
 ## 7.7.0 - 2026-11-18
 
 Rodada 3 dos cinco apps NMR5: mesmos textos, mesmo calculo e mesmos vetores de teste.
