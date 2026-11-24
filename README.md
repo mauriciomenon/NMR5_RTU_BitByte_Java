@@ -13,6 +13,22 @@ instaladas juntas.
 Versao atual: 7.7.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 Historico: [CHANGELOG.md](CHANGELOG.md).
 
+## Build rapido
+
+Na raiz do repo, com tudo commitado. Um comando por sistema: compila, roda os testes, gera os pacotes e so no
+fim troca a pasta de produtos.
+
+| Sistema | Comando | Produtos | Ultima conferencia |
+|---|---|---|---|
+| Windows 11 amd64 | `pwsh -NoProfile -File .\build_w11_amd64.ps1` | `dist\w11\amd64\`: `.jar`, `.exe` e `.zip` (runtime minimo e completo), instalador | 2026-11-24, 1 min 34 s |
+| Windows 11 arm64 | `pwsh -NoProfile -File .\build_w11_arm64.ps1` | `dist\w11\arm64\` | so em maquina arm64 |
+| Debian 13 amd64 (do Windows, via WSL) | `pwsh -NoProfile -File .\build_debian_amd64_wsl.ps1` | `dist\debian\amd64\` | nao rodado nesta versao |
+| Debian 13 amd64 / arm64 | `./build_debian_amd64.sh` / `./build_debian_arm64.sh` | `dist/debian/<arch>/` | nao rodado nesta versao |
+| macOS arm64 / amd64 | `./build_macos_arm64.sh` / `./build_macos_amd64.sh` | `dist/macos/<arch>/` | nao testado (sem Mac) |
+
+Windows: nada instalado (o comando baixa o JDK e o NSIS para `.tools\`). Limpar: `pwsh -NoProfile -File
+.\clean.ps1`. Detalhes: `README-BUILD.txt`.
+
 ## Como baixar e qual arquivo escolher
 
 Pagina de download: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest (secao "Assets").
