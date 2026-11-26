@@ -274,7 +274,7 @@ Gradle Wrapper divergirem do manifesto).
 | Launcher SFX | Pre-compilado, `/MT` | `.exe` de arquivo unico | `tools/sfx/bin/nmr5_sfx_launcher-<arch>.exe` | `tools/sfx/build_launcher.ps1 -Arch amd64` e `-Arch arm64` |
 | WiX Toolset | Nao usado por padrao | So para `packageWinExe` / `packageWinMsi` (opcionais) | -- | -- |
 | Launch4j | Nao usado por padrao | So para `packageWinSlimAll` (opcional, `LAUNCH4J_EXE`) | `scripts/launch4j-win.ps1` | -- |
-| Ant | Legado | Tags antigas (<= v1.9.0) | `build.xml`, `scripts/get-build-config.sh` | Nao atualizar |
+| Ant | Legado | Tags antigas (<= v1.9.0) | `legado_java8/build.xml`, `scripts/get-build-config.sh` | Nao atualizar |
 | CI: imagem | `ubuntu-26.04` | GitHub Actions | `.github/workflows/*.yml` | Editar `runs-on` |
 | CI: Java | Temurin 25 (ultima 25.x do `setup-java`) | GitHub Actions | `.github/workflows/*.yml`, `scripts/get-build-config.sh:23` | Editar `java-version` |
 | CI: actions/checkout | v7.0.1 `3d3c42e5aac5ba805825da76410c181273ba90b1` | Checkout | `.github/workflows/*.yml` | Trocar SHA + comentario da tag |
@@ -397,8 +397,7 @@ NMR5_RTU_BitByte_Java/
 |-- gradlew / gradlew.bat          # Gradle Wrapper (sem Gradle global necessario)
 |-- clean.ps1 / clean.sh           # Limpeza (ver README-BUILD.txt)
 |-- scripts/variants/              # Launchers do JAR para desenvolvimento (bitbyte.sh / bitbyte.ps1)
-|-- Bitbyte/                       # [!] e um snapshot legado fora do build ativo. NAO usar como fonte
-|-- build.xml                      # Build legado Ant (preservado)
+|-- legado_java8/                  # Java 8 legado fora do build (Bitbyte/, build.xml Ant, nbproject/, jars JDK 8, XMLs Launch4j)
 `-- .github/workflows/             # CI/CD
 ```
 
@@ -442,7 +441,7 @@ O `SHA256SUMS.txt` do release e gerado a mao com todos os arquivos anexados (pas
 
 ## Builds Legados (JDK 8)
 
-A pasta `release/compilacao/` contem builds compilados com JDK 8 para
+A pasta `legado_java8/release/compilacao/` contem builds compilados com JDK 8 para
 garantia de compatibilidade com instalacoes antigas de Java.
 
 | Arquivo | Build | Uso |
@@ -513,8 +512,8 @@ Apos o primeiro build (que baixa dependencias JUnit):
 ## Observacoes
 
 - O JAR e multiplataforma -- roda em qualquer SO/arquitetura com JVM 25+.
-- `Bitbyte/` e um snapshot legado fora do build ativo. NAO usar como fonte.
-- NetBeans (`nbproject/`) e opcional e mantido apenas para compatibilidade historica.
+- `legado_java8/` guarda o Java 8 antigo (snapshot `Bitbyte/`, build Ant `build.xml`, NetBeans `nbproject/`, jars
+  JDK 8 e XMLs do Launch4j), fora do build ativo. NAO usar como fonte.
 - Empacotamento nativo (`jpackage`) requer JDK completo; os atalhos usam o JDK de `.tools/` (nao depende do PATH nem de `JAVA_HOME`).
 
 ## Licenca

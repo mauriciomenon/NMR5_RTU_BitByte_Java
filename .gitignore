@@ -17,11 +17,11 @@
 *.tar.gz
 *.rar
 
-# JARs (allow gradle-wrapper.jar and release/compilacao backups)
+# JARs (allow gradle-wrapper.jar and legado_java8/release/compilacao backups)
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
 !gradle-wrapper.jar
-!release/compilacao/*.jar
+!legado_java8/release/compilacao/*.jar
 
 # ZIPs (allow gradle-wrapper distributions)
 *.zip
@@ -58,7 +58,7 @@ out/
 .ci-touch
 
 # Legacy build artifacts (JARs above are already un-ignored)
-release/compilacao/
+legado_java8/release/compilacao/
 
 # Runtime installers shipped for end users (see runtimes/README.md)
 !runtimes/**/*.tar.gz

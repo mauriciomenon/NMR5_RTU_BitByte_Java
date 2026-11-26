@@ -19,7 +19,7 @@ public class BuildConfigurationTest {
 
     @Test
     void antBuildTargetsJava8() throws IOException {
-        String buildXml = readProjectFile("build.xml");
+        String buildXml = readProjectFile("legado_java8/build.xml");
 
         assertTrue(buildXml.contains("source=\"1.8\""));
         assertTrue(buildXml.contains("target=\"1.8\""));
@@ -29,7 +29,7 @@ public class BuildConfigurationTest {
 
     @Test
     void netBeansProjectTargetsJava8() throws IOException {
-        String properties = readProjectFile("nbproject/project.properties");
+        String properties = readProjectFile("legado_java8/nbproject/project.properties");
 
         assertTrue(properties.contains("javac.source=1.8"));
         assertTrue(properties.contains("javac.target=1.8"));
@@ -92,9 +92,9 @@ public class BuildConfigurationTest {
     void legacyTreeIsDocumentedAsInactiveSnapshot() throws IOException {
         String readme = readProjectFile("README.md");
         String gradleBuild = readProjectFile("build.gradle");
-        String antBuild = readProjectFile("build.xml");
+        String antBuild = readProjectFile("legado_java8/build.xml");
 
-        assertTrue(readme.contains("`Bitbyte/` e um snapshot legado fora do build ativo. NAO usar como fonte."));
+        assertTrue(readme.contains("fora do build ativo. NAO usar como fonte."));
         assertFalse(gradleBuild.contains("Bitbyte/src"));
         assertTrue(antBuild.contains("<property name=\"src.dir\" value=\"src\"/>"));
     }

@@ -29,7 +29,7 @@
 - ASCII only in ALL tracked files (no accents, cedillas, special chars)
 - Exceptions: gradlew license text (never modify); docs/nmr5_db4_*/ NMR5 database extracts keep the original
   Unicode (UTF-8, e.g. degree sign and m3 superscript in units), owner decision 2026-11-13
-- XML files with Latin-1 encoding in Bitbyte/ snapshot: do NOT touch
+- XML files with Latin-1 encoding in legado_java8/: do NOT touch
 
 ## Repo Rules
 - Shortcut products land in dist/<os>/<arch>/; Gradle prepareRelease products in build/release/<version>/; both are UPLOADED to the GitHub release
@@ -61,10 +61,9 @@
 - scripts/variants/bitbyte.ps1: Windows PowerShell launcher of the built jar (dev only)
 
 ## Do NOT Touch
-- Bitbyte/ snapshot (legacy NetBeans tree, inactive, name has cedilla in filesystem)
+- legado_java8/: the Java 8 app (Bitbyte/ snapshot, build.xml Ant, nbproject/ NetBeans, release/compilacao/*.jar
+  JDK 8 builds, Launch4j XMLs; one file name has a cedilla), moved there byte for byte, inactive
 - gradlew (Gradle Wrapper binary -- original license)
-- release/compilacao/*.jar (guaranteed JDK 8 builds for legacy compat)
-- nbproject/ (legacy NetBeans config)
 
 ## CI
 - Owner rule (2026-11-14): builds and packages are generated LOCALLY with the root shortcuts; GitHub Actions only
