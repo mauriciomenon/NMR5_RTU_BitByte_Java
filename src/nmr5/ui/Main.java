@@ -183,13 +183,10 @@ public final class Main {
             tabs.requestFocusInWindow();
         });
         tabs.setFocusable(true);
-        // The theme square at the right of the tabs: a click shows the next theme.
-        // The tabbed pane stretches its trailing component over the room the tabs leave: the square at its right end.
-        JPanel trailing = new JPanel(new java.awt.BorderLayout());
-        trailing.setOpaque(false);
-        trailing.add(new ThemeSquare(this), java.awt.BorderLayout.EAST);
-        tabs.putClientProperty("JTabbedPane.trailingComponent", trailing);
         JPanel content = new JPanel(new Ui.Centered(Ui.MAX_W, Ui.MARGIN));
+        // The theme square at the right end of the tabs (added first: painted over the tab strip); a click shows the
+        // next theme.
+        content.add(new ThemeSquare(this));
         content.add(tabs);
         frame.setContentPane(content);
         buildMenus();
@@ -226,6 +223,8 @@ public final class Main {
                 } else if (item.command() == null) {
                     // Configuracoes > Tema: the 7 themes, the one on screen checked.
                     JMenu themes = new JMenu(THEME_MENU);
+                    // A row of the open menu (30 px), not a title of the bar.
+                    themes.setMargin(new java.awt.Insets(5, 8, 5, 12));
                     ButtonGroup group = new ButtonGroup();
                     for (int i = 0; i < Theme.THEMES.size(); i++) {
                         int index = i;
@@ -244,13 +243,10 @@ public final class Main {
                 }
             }
             menuBar.add(m);
-            // Each title 80 px wide, or what a longer name needs (Rust menu bar); measured once in the bar, where
-            // FlatLaf gives a title the MenuBar.itemMargins instead of the margins of a menu entry.
+            // Each title 80 px wide, or what a longer name needs, and 28 px high (Rust menu bar).
             Dimension size = m.getPreferredSize();
-            m.setPreferredSize(new Dimension(Math.max(80, size.width), size.height));
+            m.setPreferredSize(new Dimension(Math.max(80, size.width), 28));
         }
-        // The first title 8 px from the window edge, the bar line of the look and feel kept.
-        menuBar.setBorder(javax.swing.BorderFactory.createCompoundBorder(menuBar.getBorder(), Ui.pad(0, 8, 0, 0)));
         checkTheme();
     }
 
@@ -288,7 +284,7 @@ public final class Main {
         if (save) {
             Theme.save(index);
         }
-        Ui.applyTheme();
+        Look.apply();
         checkTheme();
         changed();
     }
@@ -481,7 +477,7 @@ public final class Main {
         return error instanceof OutOfMemoryError || error instanceof AssertionError || !windowShown;
     }
 
-    /** Warnings of Swing, AWT and FlatLaf (java.util.logging) also go to the log: the exe has no console. */
+    /** Warnings of Swing and AWT (java.util.logging) also go to the log: the exe has no console. */
     private static void logWarnings() {
         Handler handler = new Handler() {
             @Override
@@ -644,10 +640,6 @@ public final class Main {
             App.log("---- aviso" + System.lineSeparator() + noDisplay);
             System.exit(Display.EXIT_CODE);
         }
-        // FlatLaf without its native window library (no DLL extracted to the temp folder) and at the size of the app
-        // font only (no extra scale from the 14 px font).
-        System.setProperty("flatlaf.useNativeLibrary", "false");
-        System.setProperty("flatlaf.uiScale", "1x");
         List<String> args = List.of(argv);
         // The theme of the last run; "--theme KEY" (capture scripts) shows another one for this run only.
         Theme.set(Theme.load());
@@ -656,7 +648,7 @@ public final class Main {
             Theme.set(flagTheme);
         }
         EventQueue.invokeLater(() -> {
-            Ui.applyTheme();
+            Look.apply();
             if (!ICONS.isEmpty() && Taskbar.isTaskbarSupported()
                     && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) {
                 Taskbar.getTaskbar().setIconImage(ICONS.get(ICONS.size() - 1));

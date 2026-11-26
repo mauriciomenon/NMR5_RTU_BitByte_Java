@@ -55,9 +55,9 @@ final class About extends JDialog {
         });
         Ui.fixHeight(code, 1 + 8 + Ui.LINE_14);
         JButton ok = Ui.button("OK", true);
-        // 20 px on each side of OK (Rust px_5): the size is measured again with that margin.
+        // The line and 20 px on each side of OK (Rust px_5): the size is measured again with that margin.
         ok.setPreferredSize(null);
-        ok.setMargin(new java.awt.Insets(4, 20, 4, 20));
+        ok.setMargin(new java.awt.Insets(5, 21, 5, 21));
         Ui.fixHeight(ok, Ui.CONTROL_H);
         ok.addActionListener(e -> dispose());
         JPanel okRow = Ui.box(BoxLayout.X_AXIS, Box.createHorizontalGlue(), ok);
@@ -83,7 +83,6 @@ final class About extends JDialog {
                 dispose();
             }
         });
-        // Not the root pane's default button: FlatLaf would paint it in its own default colors, not the primary ones.
         getRootPane().setPreferredSize(new Dimension(600, 412));
         pack();
         setLocationRelativeTo(owner);

@@ -1,8 +1,5 @@
 package nmr5.ui;
 
-import com.formdev.flatlaf.FlatDarkLaf;
-import com.formdev.flatlaf.FlatLaf;
-import com.formdev.flatlaf.FlatLightLaf;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -96,136 +93,6 @@ final class Ui {
     /** The semibold face of the app font (Rust FontWeight::SEMIBOLD). */
     static Font semibold(int px) {
         return new Font(FONT + " Semibold", Font.PLAIN, px);
-    }
-
-    private static String hex(int rgb) {
-        return String.format("#%06x", rgb);
-    }
-
-    /**
-     * Shows Theme.palette() in every window: FlatLaf (light or dark base) with the roles of the palette in its keys,
-     * the app font, the radius of the Rust controls (rounded_sm, 2 px).
-     */
-    static void applyTheme() {
-        Theme.Palette p = Theme.palette();
-        Map<String, String> d = new HashMap<>();
-        d.put("@background", hex(p.bg()));
-        d.put("@foreground", hex(p.text()));
-        d.put("@componentBackground", hex(p.field()));
-        d.put("@buttonBackground", hex(p.button()));
-        d.put("@menuBackground", hex(p.menu()));
-        d.put("@selectionBackground", hex(p.selected()));
-        d.put("@selectionForeground", hex(p.selectedText()));
-        d.put("@selectionInactiveBackground", hex(p.selected()));
-        d.put("@selectionInactiveForeground", hex(p.selectedText()));
-        d.put("@menuSelectionBackground", hex(p.hover()));
-        d.put("@menuHoverBackground", hex(p.hover()));
-        d.put("@menuAcceleratorForeground", hex(p.muted()));
-        d.put("@menuAcceleratorSelectionForeground", hex(p.muted()));
-        d.put("@disabledForeground", hex(p.muted()));
-        d.put("@accentColor", hex(p.primary()));
-        d.put("Panel.background", hex(p.bg()));
-        d.put("Label.foreground", hex(p.text()));
-        d.put("Component.arc", "4");
-        d.put("Button.arc", "4");
-        d.put("TextComponent.arc", "4");
-        d.put("Component.focusWidth", "0");
-        d.put("Component.innerFocusWidth", "0");
-        d.put("Button.innerFocusWidth", "0");
-        d.put("Component.borderColor", hex(p.fieldBorder()));
-        d.put("Component.focusedBorderColor", hex(p.focus()));
-        d.put("Component.focusColor", hex(p.focus()));
-        d.put("TextField.background", hex(p.field()));
-        d.put("TextField.inactiveBackground", hex(p.fieldRo()));
-        d.put("TextField.foreground", hex(p.text()));
-        d.put("TextField.inactiveForeground", hex(p.text()));
-        d.put("TextField.selectionBackground", hex(p.selected()));
-        d.put("TextField.selectionForeground", hex(p.text()));
-        d.put("TextField.placeholderForeground", hex(p.muted()));
-        // A field reached by Tab shows its text selected, as in Qt and the Rust app: typing replaces it.
-        d.put("TextComponent.selectAllOnFocusPolicy", "always");
-        // A text line plus 4 px above and below inside the 1 px border: 33 px, as the Rust fields.
-        d.put("TextField.margin", "4,7,4,7");
-        d.put("Button.background", hex(p.button()));
-        d.put("Button.foreground", hex(p.text()));
-        d.put("Button.borderColor", hex(p.buttonBorder()));
-        d.put("Button.hoverBackground", hex(p.hover()));
-        d.put("Button.hoverBorderColor", hex(p.buttonBorder()));
-        d.put("Button.focusedBackground", hex(p.button()));
-        d.put("Button.focusedBorderColor", hex(p.buttonBorder()));
-        d.put("Button.pressedBackground", hex(p.hover()));
-        d.put("Button.margin", "4,12,4,12");
-        d.put("Button.minimumWidth", "0");
-        d.put("ToggleButton.selectedBackground", hex(p.primary()));
-        d.put("ToggleButton.selectedForeground", hex(p.onPrimary()));
-        // Chosen option, Converter and OK: filled with the primary color (Rust button(.., primary)).
-        String primary = "background: " + hex(p.primary()) + "; foreground: " + hex(p.onPrimary()) + "; borderColor: "
-            + hex(p.primary()) + "; hoverBackground: " + hex(p.primary()) + "; pressedBackground: " + hex(p.primary())
-            + "; focusedBackground: " + hex(p.primary()) + "; hoverBorderColor: " + hex(p.primary())
-            + "; focusedBorderColor: " + hex(p.primary());
-        d.put("[style]Button.primary", primary);
-        d.put("ToggleButton.selectedBorderColor", hex(p.primary()));
-        d.put("[style]ToggleButton.segment", "selectedBackground: " + hex(p.primary()) + "; selectedForeground: "
-            + hex(p.onPrimary()) + "; hoverBackground: " + hex(p.hover()) + "; pressedBackground: " + hex(p.hover()));
-        d.put("MenuBar.background", hex(p.menu()));
-        d.put("MenuBar.borderColor", hex(p.line()));
-        d.put("MenuBar.hoverBackground", hex(p.hover()));
-        d.put("MenuBar.selectionBackground", hex(p.selected()));
-        d.put("MenuBar.selectionForeground", hex(p.text()));
-        // 28 px titles over the 1 px line, 12 px of text padding (Rust menu bar).
-        d.put("MenuBar.itemMargins", "4,12,4,12");
-        d.put("PopupMenu.background", hex(p.menu()));
-        d.put("PopupMenu.borderColor", hex(p.line()));
-        d.put("PopupMenu.borderCornerRadius", "0");
-        d.put("Popup.borderCornerRadius", "0");
-        d.put("MenuItem.selectionBackground", hex(p.hover()));
-        d.put("MenuItem.selectionForeground", hex(p.text()));
-        d.put("Menu.selectionBackground", hex(p.hover()));
-        d.put("Menu.selectionForeground", hex(p.text()));
-        d.put("RadioButtonMenuItem.selectionBackground", hex(p.hover()));
-        d.put("RadioButtonMenuItem.selectionForeground", hex(p.text()));
-        // 12 px left of the names and 24 px right of the shortcuts, as the Rust menus.
-        d.put("MenuItem.margin", "5,12,5,24");
-        d.put("Menu.margin", "5,12,5,24");
-        d.put("RadioButtonMenuItem.margin", "5,12,5,24");
-        // No empty icon column before the names (the Rust menus have none); the theme on screen gets a check mark.
-        d.put("MenuItem.minimumIconSize", "0,0");
-        d.put("RadioButtonMenuItem.checkIcon", "com.formdev.flatlaf.icons.FlatCheckBoxMenuItemIcon");
-        d.put("MenuItem.acceleratorForeground", hex(p.muted()));
-        d.put("MenuItem.acceleratorSelectionForeground", hex(p.muted()));
-        d.put("Separator.foreground", hex(p.line()));
-        d.put("PopupMenuSeparator.height", "9");
-        d.put("ToolTip.background", hex(p.menu()));
-        d.put("ToolTip.foreground", hex(p.text()));
-        d.put("ToolTip.border", "4,8,4,8," + hex(p.line()));
-        d.put("TabbedPane.background", hex(p.bg()));
-        d.put("TabbedPane.foreground", hex(p.text()));
-        d.put("TabbedPane.underlineColor", hex(p.primary()));
-        d.put("TabbedPane.inactiveUnderlineColor", hex(p.primary()));
-        d.put("TabbedPane.contentAreaColor", hex(p.line()));
-        d.put("TabbedPane.hoverColor", hex(p.bg()));
-        d.put("TabbedPane.focusColor", hex(p.bg()));
-        d.put("TabbedPane.selectedBackground", hex(p.bg()));
-        d.put("TabbedPane.tabHeight", "33");
-        d.put("TabbedPane.tabSelectionHeight", "2");
-        // 12 px around each name and 4 px between the tabs (the underline leaves the 4 px out).
-        d.put("TabbedPane.tabInsets", "4,12,4,16");
-        d.put("TabbedPane.tabSelectionInsets", "0,0,0,4");
-        d.put("Table.background", hex(p.table()));
-        d.put("Table.foreground", hex(p.text()));
-        d.put("Table.gridColor", hex(p.line()));
-        d.put("TableHeader.background", hex(p.header()));
-        d.put("TableHeader.foreground", hex(p.headerText()));
-        d.put("TableHeader.separatorColor", hex(p.line()));
-        d.put("TableHeader.bottomSeparatorColor", hex(p.line()));
-        d.put("ScrollPane.background", hex(p.table()));
-        d.put("Viewport.background", hex(p.table()));
-        d.put("EditorPane.background", "#ffffff");
-        FlatLaf.setGlobalExtraDefaults(d);
-        // The app font, 14 px (FlatLaf takes it from here; flatlaf.uiScale=1x keeps it from scaling the rest).
-        UIManager.put("defaultFont", new FontUIResource(FONT, Font.PLAIN, FONT_PX));
-        FlatLaf.setup(p.dark() ? new FlatDarkLaf() : new FlatLightLaf());
-        FlatLaf.updateUI();
     }
 
     /** A label whose text color is a role of the palette, read when it paints (null: the window text). */
@@ -358,17 +225,14 @@ final class Ui {
     /** A button 33 px high; `primary`: filled with the primary color (Converter, OK). */
     static JButton button(String label, boolean primary) {
         JButton button = new JButton(label);
-        if (primary) {
-            button.putClientProperty("FlatLaf.styleClass", "primary");
-        }
+        button.putClientProperty(Look.PRIMARY, primary);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return fixHeight(button, CONTROL_H);
     }
 
-    /** An option of the calculator, filled while chosen. */
+    /** An option of the calculator, filled while chosen (Look.Button fills a selected toggle). */
     static JToggleButton segment(String label) {
         JToggleButton button = new JToggleButton(label);
-        button.putClientProperty("FlatLaf.styleClass", "segment");
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return fixHeight(button, CONTROL_H);
     }
@@ -418,10 +282,28 @@ final class Ui {
 
     /** A text field 33 px high; `strong`: result box, border twice as thick. */
     static JTextField field(boolean strong) {
-        JTextField field = new JTextField();
-        if (strong) {
-            field.putClientProperty("FlatLaf.style", "borderWidth: 2; margin: 3,6,3,6");
-        }
+        return field(new JTextField(), strong);
+    }
+
+    static <T extends JTextField> T field(T field, boolean strong) {
+        field.putClientProperty(Look.STRONG, strong);
+        field.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                // A field reached by Tab shows its text selected, as in Qt and the Rust app: typing replaces it.
+                if (e.getCause() == java.awt.event.FocusEvent.Cause.TRAVERSAL_FORWARD
+                        || e.getCause() == java.awt.event.FocusEvent.Cause.TRAVERSAL_BACKWARD) {
+                    field.selectAll();
+                }
+                field.repaint();
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                // The border takes the focus color only while focused.
+                field.repaint();
+            }
+        });
         // Ctrl+C goes to Editar > Copiar, which copies the selection or, without one, the whole text.
         field.getInputMap().put(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_C,
             java.awt.event.InputEvent.CTRL_DOWN_MASK), "none");
@@ -492,7 +374,10 @@ final class Ui {
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
-    /** Lays out one child centered, at most `max` px wide, with `pad` px around it (Rust max_w + p_4). */
+    /**
+     * Lays out the content centered, at most `max` px wide, with `pad` px around it (Rust max_w + p_4): the last child
+     * fills that area; an earlier one (painted over it, the theme square) sits at its top right at its own size.
+     */
     static final class Centered implements LayoutManager {
         private final int max;
         private final int pad;
@@ -504,12 +389,17 @@ final class Ui {
 
         @Override
         public void layoutContainer(Container parent) {
-            if (parent.getComponentCount() == 0) {
+            int n = parent.getComponentCount();
+            if (n == 0) {
                 return;
             }
             int w = Math.min(parent.getWidth(), max) - 2 * pad;
             int x = (parent.getWidth() - w) / 2;
-            parent.getComponent(0).setBounds(x, pad, w, parent.getHeight() - 2 * pad);
+            parent.getComponent(n - 1).setBounds(x, pad, w, parent.getHeight() - 2 * pad);
+            for (int i = 0; i < n - 1; i++) {
+                Dimension size = parent.getComponent(i).getPreferredSize();
+                parent.getComponent(i).setBounds(x + w - size.width, pad, size.width, size.height);
+            }
         }
 
         @Override

@@ -270,6 +270,10 @@ final class DataTable extends JScrollPane {
             ((AbstractTableModel) table.getModel()).fireTableStructureChanged();
         }
         table.getTableHeader().setPreferredSize(new Dimension(0, rowHeight));
+        // The lines between rows and the room under the last row, in the theme on screen.
+        table.setGridColor(Ui.role(Theme.Palette::line));
+        table.setBackground(Ui.role(Theme.Palette::table));
+        getViewport().setBackground(Ui.role(Theme.Palette::table));
         if (getVerticalScrollBarPolicy() == ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER) {
             Ui.fixHeight(this, rowHeight * (drawn.size() + 1) + 2);
         }

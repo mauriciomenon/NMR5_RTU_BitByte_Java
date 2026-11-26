@@ -44,12 +44,9 @@ final class GuideWindow extends JFrame {
         super(App.subWindowTitle(NAME));
         setIconImages(Main.ICONS);
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        Theme.Palette light = Theme.THEMES.get(Theme.DEFAULT).palette();
         JButton browser = Ui.button("Abrir no navegador", false);
         // The guide is a light page in every theme: its button too.
-        browser.putClientProperty("FlatLaf.style", "background: #" + String.format("%06x", light.button())
-            + "; foreground: #" + String.format("%06x", light.text()) + "; borderColor: #"
-            + String.format("%06x", light.buttonBorder()) + "; hoverBackground: #" + String.format("%06x", light.hover()));
+        browser.putClientProperty(Look.LIGHT, true);
         browser.addActionListener(e -> openInBrowser());
         JPanel bar = Ui.box(BoxLayout.X_AXIS, javax.swing.Box.createHorizontalGlue(), browser);
         bar.setOpaque(true);
