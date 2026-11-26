@@ -19,6 +19,9 @@ repositories {
 }
 
 dependencies {
+    // Look and feel of the screen (Apache 2.0; the package with it goes out as GPLv3, see README and LICENSE).
+    // nmr5.App.FLATLAF_VERSION names the same version in Sobre (a test compares).
+    implementation 'com.formdev:flatlaf:3.8'
     testImplementation platform('org.junit:junit-bom:6.1.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -41,27 +44,41 @@ jar {
     manifest {
         attributes(
             'Main-Class': appMainClass,
-            // bitbyte.AppInfo reads the version from here (window title and About).
+            // nmr5.App reads the version from here (window title and Sobre).
             'Implementation-Version': project.version,
-            'Bundle-License': 'GPL-2.0-or-later'
+            'Bundle-License': 'GPL-2.0-or-later',
+            // FlatLaf ships Java 9+ classes under META-INF/versions (it is a multi-release jar).
+            'Multi-Release': 'true'
         )
-        // Only the official shortcuts (scripts/build-dist.*) pass these; About shows "build dev" without them.
-        def buildNumber = findProperty('buildNumber')
+        // Only the official shortcuts (scripts/build-dist.*) pass these; Sobre shows "dev" without them.
+        def buildCommit = findProperty('buildCommit')
         def buildDate = findProperty('buildDate')
-        if (buildNumber && buildDate) {
-            attributes('Build-Number': buildNumber, 'Build-Date': buildDate)
+        if (buildCommit && buildDate) {
+            attributes('Build-Commit': buildCommit, 'Build-Date': buildDate)
         }
     }
     // The universal jar carries the license text too.
     from('LICENSE') { into 'META-INF' }
+    // FlatLaf inside the one jar (java -jar and jpackage take it alone). Its native window code stays out
+    // (flatlaf.useNativeLibrary=false in nmr5.ui.Main); its Apache 2.0 text goes in as META-INF/LICENSE-flatlaf.
+    from({ configurations.runtimeClasspath.collect { zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF', '**/module-info.class', 'com/formdev/flatlaf/natives/**'
+        rename('^LICENSE$', 'LICENSE-flatlaf')
+    }
+    duplicatesStrategy = DuplicatesStrategy.FAIL
 }
 
 apply from: 'distribution.gradle'
+
+// The 7.x screen (packages bitbyte, operacoes, rtu_location, utils) and its tests stay in the tree, out of the
+// build, until the owner approves their removal; the app is nmr5 (logic) and nmr5.ui (screen).
+def oldScreen = ['bitbyte/**', 'operacoes/**', 'rtu_location/**', 'utils/**']
 
 sourceSets {
     main {
         java {
             setSrcDirs(['src'])
+            exclude oldScreen
         }
         resources {
             setSrcDirs(['resources'])
@@ -70,6 +87,7 @@ sourceSets {
     test {
         java {
             setSrcDirs(['test'])
+            exclude oldScreen
         }
         resources {
             setSrcDirs([])

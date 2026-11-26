@@ -1,4 +1,4 @@
-package bitbyte;
+package nmr5;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -14,10 +14,10 @@ import java.util.regex.Pattern;
  * AWT cannot start, main prints a short message (what is missing, the install command of the distribution, the
  * README section) to stderr and exits with 2, instead of a Java stack trace. Owner rule REGRA_X11, 2026-11-18.
  */
-final class LinuxDisplay {
+public final class Display {
 
-    static final String HELP = AppInfo.REPO_URL + "#linux-x11-e-wayland";
-    static final int EXIT_CODE = 2;
+    static final String HELP = App.GITHUB_URL + "#linux-x11-e-wayland";
+    public static final int EXIT_CODE = 2;
     // Install command and package names per family: apt (Debian/Ubuntu), dnf (Fedora/RHEL), pacman (Arch),
     // zypper (openSUSE). The libraries are the system ones libawt_xawt.so links (ldd); freetype ships in the runtime.
     private static final String[] INSTALL = {"sudo apt install ", "sudo dnf install ", "sudo pacman -S ",
@@ -31,11 +31,11 @@ final class LinuxDisplay {
         "libXtst.so.6", new String[] {"libxtst6", "libXtst", "libxtst", "libXtst6"});
     private static final Pattern MISSING = Pattern.compile("(lib[\\w+-]+\\.so[.\\d]*): cannot open shared object file");
 
-    private LinuxDisplay() {
+    private Display() {
     }
 
     /** null when the display works (or the system is not Linux); otherwise the message for stderr. */
-    static String check() {
+    public static String check() {
         if (!System.getProperty("os.name", "").toLowerCase().contains("linux")) {
             return null;
         }

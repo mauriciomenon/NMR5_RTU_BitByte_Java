@@ -1,8 +1,7 @@
-# Extrato da base SCADA NMR5 (2026-07-14 DB4.accdb)
+# Extrato do banco do SCADA NMR5
 
-Tabelas exportadas sem alteracao (CSV UTF-8, separador virgula) da base `2026-07-14 DB4.accdb` do SCADA NMR5,
-lida em modo somente leitura pelo provedor `Microsoft.ACE.OLEDB.16.0` em 2026-11-13. A base completa (287 tabelas,
-115 MB) nao esta no repositorio.
+Tabelas exportadas sem alteracao (CSV UTF-8, separador virgula) do banco do SCADA NMR5, lido em modo somente
+leitura pelo provedor `Microsoft.ACE.OLEDB.16.0`. O banco completo (287 tabelas, 115 MB) nao esta no repositorio.
 
 | Arquivo | Linhas | Conteudo |
 |---|---|---|
@@ -20,6 +19,6 @@ lida em modo somente leitura pelo provedor `Microsoft.ACE.OLEDB.16.0` em 2026-11
 - Coluna `Logic` = `RANGER_SORTU.RTUNUM` (66 de 66 linhas conferem, com SEMD1 e SEMD3 incluidas em 2026-11-15).
 - Coluna `Link` = `RANGER_SORTU.PHYADD`, o endereco fisico da UTR no seu canal (65 de 66 conferem em 2026-11-15;
   a divergencia e a UTR506-1).
-- Tabela "Canais e protocolos das UTRs" (`data/rtu_channel_rows.csv`): `RANGER_SORTU` unida a `RANGER_SOPCP` por
+- Tabela "Canais e protocolos das UTRs" (`resources/data/rtu_channel_rows.csv`): `RANGER_SORTU` unida a `RANGER_SOPCP` por
   `CHANUM`, gerada por `tools/gen_rtu_channel_table.py`.
 - Os campos de localizacao (painel, local, unidade, cota, eixo) nao existem na base.

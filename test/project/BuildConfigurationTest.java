@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import bitbyte.AppInfo;
+import nmr5.App;
 import java.io.IOException;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
@@ -46,27 +46,6 @@ public class BuildConfigurationTest {
         assertFalse(gradleBuild.contains("Bitbyte/src"));
     }
 
-    // 7.6.0: the converter is bitbyte.ConverterPanel (one field), added to jPanel1 in code; the NetBeans form and
-    // its generated code keep only the frame of it, so neither holds the old two-field converter.
-    @Test
-    void swingFormHoldsOnlyTheConverterFrame() throws IOException {
-        String form = readProjectFile("src/bitbyte/MyJFrame.form");
-        String frame = readProjectFile("src/bitbyte/MyJFrame.java");
-        String generated = frame.substring(frame.indexOf("GEN-BEGIN:initComponents"), frame.indexOf("GEN-END:variables"));
-        for (String old : new String[] {"bitByteInput", "ptnoInput", "ptnoOutput", "bitByteOutput", "btPTNO",
-                "btBitByte", "btLimparTudo", "errorLabel", "jLabel8", "PTNO", "BitByte"}) {
-            assertFalse(form.contains(old), "form: " + old);
-            assertFalse(generated.contains(old), "generated code: " + old);
-        }
-        assertTrue(form.contains("name=\"jPanel1\"") && form.contains("DesignBorderLayout"));
-        assertTrue(generated.contains("jPanel1.setLayout(new java.awt.BorderLayout());"));
-        assertTrue(form.contains("value=\"Conversor BITBYT/PNTNO\"")
-            && generated.contains("jLabel7.setText(\"Conversor BITBYT/PNTNO\");"));
-        assertTrue(frame.contains("jPanel1.add(converter, java.awt.BorderLayout.CENTER);"));
-        assertTrue(frame.contains("private void clearAllFields() {\n        converter.reset();")
-            || frame.contains("private void clearAllFields() {\r\n        converter.reset();"));
-    }
-
     // Owner 2026-11-17: GPL v2 or later in the repo, the build metadata, the products and About.
     @Test
     void licenseIsGpl2OrLater() throws IOException {
@@ -84,7 +63,7 @@ public class BuildConfigurationTest {
         assertTrue(deb.contains("'Licenca: GPL-2.0-or-later. Texto completo em /usr/share/common-licenses/GPL-2.'")
             && deb.contains("\"$pkg_root/opt/$APP_NAME/LICENSE\"")
             && deb.contains("\"$work_dir/app/$APP_NAME/LICENSE\""));
-        assertEquals("Licenca: GPL v2 ou posterior", AppInfo.LICENSE_LINE);
+        assertEquals("Licen\u00e7a: GPL v2 ou posterior", App.LICENSE_LINE);
         assertTrue(readProjectFile("README.md").contains("Licenca: GPL v2 ou posterior"));
     }
 
@@ -114,47 +93,6 @@ public class BuildConfigurationTest {
         assertTrue(validator.contains("Icon not found:"));
     }
 
-    @Test
-    void secondaryTableWindowsDisposeOnClose() throws IOException {
-        String frame = readProjectFile("src/bitbyte/MyJFrame.java");
-
-        assertTrue(frame.contains("frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);"));
-    }
-
-    @Test
-    void tableModelsUseSharedDataModelAndDedicatedLauncher() throws IOException {
-        String sharedModel = readProjectFile("src/rtu_location/StaticTableModel.java");
-        String tablePanelSupport = readProjectFile("src/rtu_location/TablePanelSupport.java");
-        String tableData = readProjectFile("src/rtu_location/TableData.java");
-        String tableRtu = readProjectFile("src/rtu_location/TableRTU.java");
-        String tableCableColor = readProjectFile("src/rtu_location/TableCableColor.java");
-        String cableColorLauncher = readProjectFile("src/rtu_location/TableCableColorLauncher.java");
-
-        assertTrue(sharedModel.contains("public Class<?> getColumnClass"));
-        assertTrue(tablePanelSupport.contains("static JScrollPane createScrollPane"));
-        assertTrue(tableData.contains("RTU_DATA"));
-        assertTrue(tableData.contains("CABLE_COLOR_DATA"));
-        assertTrue(tableRtu.contains("TablePanelSupport.createScrollPane"));
-        assertTrue(tableCableColor.contains("TablePanelSupport.createScrollPane"));
-        assertFalse(tableRtu.contains("new JTable"));
-        assertFalse(tableCableColor.contains("new JTable"));
-        assertTrue(tableRtu.contains("TableData.RTU_COLUMN_NAMES"));
-        assertTrue(tableRtu.contains("TableData.rtuRows()"));
-        assertTrue(tableCableColor.contains("TableData.CABLE_COLOR_COLUMN_NAMES"));
-        assertTrue(tableCableColor.contains("TableData.cableRows()"));
-        assertFalse(tableRtu.contains("extends AbstractTableModel"));
-        assertFalse(tableCableColor.contains("extends AbstractTableModel"));
-        assertFalse(tableRtu.contains("Object[][]"));
-        assertFalse(tableCableColor.contains("Object[][]"));
-        assertFalse(tableRtu.contains("public Class getColumnClass"));
-        assertFalse(tableCableColor.contains("public Class getColumnClass"));
-        assertFalse(tableCableColor.contains("public static void main"));
-        assertFalse(tableCableColor.contains("new JFrame"));
-        assertTrue(cableColorLauncher.contains("public static void main"));
-        assertTrue(cableColorLauncher.contains("new JFrame(\"Codigo e Cores dos Cabos de UTRs\")"));
-        assertTrue(cableColorLauncher.contains("frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);"));
-    }
-
     // gradle.properties projVersion is the single source of truth for the version.
     @Test
     void docsMentionOnlyTheGradleVersion() throws IOException {
@@ -163,7 +101,7 @@ public class BuildConfigurationTest {
         String version = source.group(1);
 
         // Current-version mentions only: artifact names and the README "Versao atual" line (not the history table).
-        Pattern mention = Pattern.compile("(?:" + AppInfo.SLUG + "-|Versao atual: )(\\d+\\.\\d+\\.\\d+)");
+        Pattern mention = Pattern.compile("(?:" + App.SLUG + "-|Versao atual: )(\\d+\\.\\d+\\.\\d+)");
         for (String doc : new String[] {"README.md", "RELEASE-NOTES-default.md", "RELEASE-DISTRIBUTION.md", "runtimes/README.md", "tools/sfx/README.md"}) {
             Matcher found = mention.matcher(readProjectFile(doc));
             while (found.find()) {
@@ -178,18 +116,18 @@ public class BuildConfigurationTest {
         assertTrue(readProjectFile("build.gradle").contains("'Implementation-Version': project.version"));
     }
 
-    // Display name and slug: bitbyte.AppInfo (app) and distribution.gradle (packages) must agree, and no
+    // Display name and slug: nmr5.App (app) and distribution.gradle (packages) must agree, and no
     // packaging file may bring back a name of its own.
     @Test
     void displayNameAndSlugAgreeEverywhere() throws IOException {
-        assertEquals("NMR5 RTU BitByte (Java)", AppInfo.DISPLAY_NAME);
-        assertEquals("nmr5-rtu-bitbyte-java", AppInfo.SLUG);
-        assertEquals("https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java", AppInfo.REPO_URL);
+        assertEquals("NMR5 RTU BitByte (Java)", App.DISPLAY_NAME);
+        assertEquals("nmr5-rtu-bitbyte-java", App.SLUG);
+        assertEquals("https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java", App.GITHUB_URL);
 
         String distribution = readProjectFile("distribution.gradle");
-        assertTrue(distribution.contains("def appName = '" + AppInfo.SLUG + "'"));
-        assertTrue(distribution.contains("def appDisplayName = '" + AppInfo.DISPLAY_NAME + "'"));
-        assertTrue(readProjectFile("settings.gradle").contains("rootProject.name = '" + AppInfo.SLUG + "'"), "jar base name");
+        assertTrue(distribution.contains("def appName = '" + App.SLUG + "'"));
+        assertTrue(distribution.contains("def appDisplayName = '" + App.DISPLAY_NAME + "'"));
+        assertTrue(readProjectFile("settings.gradle").contains("rootProject.name = '" + App.SLUG + "'"), "jar base name");
 
         // Installer and .deb take both names from Gradle; only the old names they replace are written out.
         String installer = readProjectFile("tools/nsis/installer.nsi");
@@ -202,40 +140,18 @@ public class BuildConfigurationTest {
         assertTrue(deb.contains("\"Name=$APP_DISPLAY_NAME\""));
 
         String readme = readProjectFile("README.md");
-        assertTrue(readme.startsWith("# " + AppInfo.DISPLAY_NAME));
-        assertTrue(readme.contains(AppInfo.REPO_URL + "/releases/latest"));
+        assertTrue(readme.startsWith("# " + App.DISPLAY_NAME));
+        assertTrue(readme.contains(App.GITHUB_URL + "/releases/latest"));
         assertFalse(readme.contains("mauriciomenon/BiByte_java"), "old repo URL in README");
     }
 
+    // Commit and date reach the jar manifest only from the official shortcuts (Windows and Unix).
     @Test
-    void windowTitleAndAboutShowNameVersionAndSource() {
-        // Short title, same form in the four apps; the installer and menu keep DISPLAY_NAME.
-        assertEquals("NMR5 RTU BitByte " + AppInfo.version() + " - Java", AppInfo.windowTitle());
-        String[] about = AppInfo.aboutText().split("\n");
-        assertEquals(8, about.length);
-        assertEquals(AppInfo.DISPLAY_NAME, about[0]);
-        assertEquals("Versao " + AppInfo.version() + " - build dev", about[1], "tests run from classes, not the jar");
-        assertEquals("Conversao BITBYT/PNTNO, calculadora analogica, UTRs e cabos do SCADA NMR5.", about[2]);
-        assertEquals("Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ") + Swing", about[3]);
-        assertEquals("Autor: Mauricio Menon", about[4]);
-        assertEquals("Licenca: GPL v2 ou posterior", about[5]);
-        assertEquals("GitHub: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java", about[6]);
-        assertEquals("GitLab: https://gitlab.com/mauricio.menon/nmr5_rtu_bitbyte_java", about[7]);
-        String html = AppInfo.aboutHtml();
-        assertTrue(html.contains("Licenca: GPL v2 ou posterior"), html);
-        assertTrue(html.contains("<a href='" + AppInfo.REPO_URL + "'>"), html);
-        assertTrue(html.contains("<a href='" + AppInfo.GITLAB_URL + "'>"), html);
-        assertEquals("build 412 (2026-11-15)", AppInfo.build("412", "2026-11-15"));
-        assertEquals("build dev", AppInfo.build(null, "2026-11-15"));
-    }
-
-    // Build number and date reach the jar manifest only from the official shortcuts (Windows and Unix).
-    @Test
-    void officialBuildStampsNumberAndDate() throws IOException {
+    void officialBuildStampsCommitAndDate() throws IOException {
         String gradle = readProjectFile("build.gradle");
-        assertTrue(gradle.contains("'Build-Number'") && gradle.contains("'Build-Date'"));
-        assertTrue(readProjectFile("scripts/build-dist.ps1").contains("rev-list --count HEAD"));
-        assertTrue(readProjectFile("scripts/build-dist.sh").contains("rev-list --count HEAD"));
+        assertTrue(gradle.contains("'Build-Commit'") && gradle.contains("'Build-Date'"));
+        assertTrue(readProjectFile("scripts/build-dist.ps1").contains("-PbuildCommit="));
+        assertTrue(readProjectFile("scripts/build-dist.sh").contains("-PbuildCommit="));
     }
 
     // tools/versions.env is the single source of truth for tool versions, URLs and checksums.
