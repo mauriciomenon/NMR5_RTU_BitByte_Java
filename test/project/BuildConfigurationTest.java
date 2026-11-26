@@ -50,19 +50,12 @@ public class BuildConfigurationTest {
     @Test
     void licenseIsGpl2OrLater() throws IOException {
         String license = readProjectFile("LICENSE");
-        // A short note on the package (owner 26/11: with FlatLaf, Apache 2.0, it goes out as GPLv3), then the GPL v2
-        // text, CRLF as the source file.
-        assertTrue(license.startsWith("NMR5 RTU BitByte (Java): o codigo deste repositorio e GPL versao 2 ou posterior"));
-        assertTrue(license.contains("GPL versao 3 (texto em LICENSE-GPL-3.0).\r\n\r\n"
-            + "                    GNU GENERAL PUBLIC LICENSE\r\n                       Version 2,"));
-        assertTrue(readProjectFile("LICENSE-GPL-3.0").startsWith("                    GNU GENERAL PUBLIC LICENSE\n"
-            + "                       Version 3, 29 June 2007"));
-        assertTrue(readProjectFile("build.gradle").contains("from('LICENSE-GPL-3.0') { into 'META-INF' }"));
-        assertTrue(readProjectFile("tools/nsis/installer.nsi").contains("Delete \"$INSTDIR\\LICENSE-GPL-3.0\""));
+        assertTrue(license.startsWith("                    GNU GENERAL PUBLIC LICENSE\r\n                       Version 2,"),
+            "LICENSE = GPL v2 text, CRLF as the source file");
         assertTrue(readProjectFile(".gitattributes").contains("LICENSE -text"));
         assertTrue(readProjectFile("build.gradle").contains("'Bundle-License': 'GPL-2.0-or-later'"));
         assertTrue(readProjectFile("build.gradle").contains("from('LICENSE') { into 'META-INF' }"));
-        assertTrue(readProjectFile("scripts/package-win-dist.ps1").contains("foreach ($license in 'LICENSE', 'LICENSE-GPL-3.0')"));
+        assertTrue(readProjectFile("scripts/package-win-dist.ps1").contains("Join-Path $repo 'LICENSE'"));
         assertTrue(readProjectFile("tools/nsis/installer.nsi").contains("Delete \"$INSTDIR\\LICENSE\""));
         String deb = readProjectFile("scripts/package-debian-dist.sh");
         assertTrue(readProjectFile("scripts/package-win-dist.ps1").contains("'--copyright', 'GPL-2.0-or-later'"));

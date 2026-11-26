@@ -1,7 +1,3 @@
-NMR5 RTU BitByte (Java): o codigo deste repositorio e GPL versao 2 ou posterior (texto abaixo). O pacote
-distribuido (jar, exe, zip, instalador) inclui o FlatLaf (Apache License 2.0, META-INF/LICENSE-flatlaf no jar),
-que so combina com a GPL versao 3: por isso o pacote e distribuido sob a GPL versao 3 (texto em LICENSE-GPL-3.0).
-
                     GNU GENERAL PUBLIC LICENSE
                        Version 2, June 1991
 

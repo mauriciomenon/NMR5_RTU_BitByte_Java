@@ -183,7 +183,7 @@ app segue; fecha so por falta de memoria, invariante quebrada ou falha antes de 
   com o app Rust 2.0.0 no tema Rust.
 - 2026-11-15 (7.4.x): exe unico (minimo e completo) e zip abertos de uma pasta com espaco e acento; instalador 7.4.0
   (com administrador) por cima do 7.3.0; a desinstalacao remove pasta, atalho e entrada do registro. O instalador
-  da 8.0.0 usa o mesmo script (mais o LICENSE-GPL-3.0) e nao foi instalado nesta rodada.
+  da 8.0.0 usa o mesmo script e nao foi instalado nesta rodada.
 - Java embutido: Eclipse Temurin 25.0.5+8. JAR: Temurin 25.0.5+8.
 - Debian 13 amd64 (WSL): build oficial e testes automaticos; as telas nao foram exercitadas no Linux nesta rodada.
 
@@ -477,10 +477,8 @@ Apos o primeiro build (que baixa dependencias JUnit):
 ## Licenca
 
 Licenca: GPL v2 ou posterior (SPDX `GPL-2.0-or-later`; texto em [LICENSE](LICENSE), que vai tambem no JAR, nos zips,
-no exe unico, no instalador e nos pacotes Debian). O pacote distribuido (jar, exe, zip, instalador, .deb) inclui o
-FlatLaf (Apache License 2.0, `META-INF/LICENSE-flatlaf` no jar), que so combina com a GPL versao 3: por isso o
-pacote e distribuido sob a GPL versao 3 (texto em [LICENSE-GPL-3.0](LICENSE-GPL-3.0), que vai junto). O Java
-embutido mantem a licenca dele (ver `runtimes/README.md`).
+no exe unico, no instalador e nos pacotes Debian). O Java embutido mantem a licenca
+dele (ver `runtimes/README.md`).
 
 ## Regras do Repositorio
 

@@ -52,9 +52,8 @@ jar {
             attributes('Build-Commit': buildCommit, 'Build-Date': buildDate)
         }
     }
-    // The universal jar carries the license texts too (GPLv3: the jar holds FlatLaf, see LICENSE).
+    // The universal jar carries the license text too.
     from('LICENSE') { into 'META-INF' }
-    from('LICENSE-GPL-3.0') { into 'META-INF' }
 }
 
 apply from: 'distribution.gradle'
