@@ -75,9 +75,10 @@ class ThemeAppTest {
         assertEquals("dev", App.buildLabel(null, "2026-11-26"));
         assertEquals("Licen\u00e7a: GPL v2 ou posterior", App.LICENSE_LINE);
         assertEquals("Convers\u00e3o BITBYTE/PNTNO, calculadora anal\u00f3gica, UTRs e cabos do SCADA NMR5.", App.APP_FUNCTION);
+        // Owner 26/11: the package stays GPL v2 only, so the app takes no runtime library (Swing alone).
         String gradle = Files.readString(Path.of("build.gradle"), StandardCharsets.UTF_8);
-        assertTrue(gradle.contains("'com.formdev:flatlaf:" + App.FLATLAF_VERSION + "'"), "build.gradle must pin FlatLaf "
-            + App.FLATLAF_VERSION);
+        assertTrue(!gradle.contains("implementation ") && !gradle.contains("runtimeOnly "), "runtime dependency");
+        assertTrue(App.runtimeLine().startsWith("Java ") && App.runtimeLine().endsWith(", Swing"));
     }
 
     @Test

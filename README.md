@@ -3,7 +3,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/mauriciomenon/NMR5_RTU_BitByte_Java?display_name=release)](https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest)
 ![Builds](https://img.shields.io/badge/builds-local%20%2B%20on-demand-blue)
 
-Ferramenta de mesa (Java/Swing com FlatLaf) para quem trabalha com o SCADA NMR5 (IEC 60870-5-101/104): converte o
+Ferramenta de mesa (Java/Swing) para quem trabalha com o SCADA NMR5 (IEC 60870-5-101/104): converte o
 endereco de pontos digitais entre BITBYTE (endereco IEC, coluna BITBYT do banco) e PNTNO (ponto NM), calcula pontos
 analogicos (Raw Counts BIAS/SCALE) e mostra tabelas de consulta das UTRs (localizacao, canais e protocolos) e do
 codigo de cores dos cabos. A mesma ferramenta existe em
@@ -44,7 +44,7 @@ Pagina de download: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/relea
 | Debian 13 amd64, sem instalar | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` (~40 MB) | `chmod +x` no arquivo e executar. Extrai para `~/.cache/nmr5_rtu` na primeira vez |
 | Debian 13 amd64, pacote | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb` (~36 MB) | `sudo apt install ./nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb`; abrir pelo menu "NMR5 RTU BitByte (Java)" ou pelo comando `nmr5-rtu-bitbyte-java`. Substitui os pacotes antigos `bibyte` e `bitbyte` |
 | Debian 13 amd64, pasta | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.zip` (~40 MB) | Extrair e executar `nmr5-rtu-bitbyte-java/bin/nmr5-rtu-bitbyte-java` |
-| Qualquer sistema com Java 25+ | `nmr5-rtu-bitbyte-java-<versao>.jar` (~2,9 MB, com o FlatLaf) | `java -jar nmr5-rtu-bitbyte-java-<versao>.jar` (Java: ver [Runtimes](#runtimes)) |
+| Qualquer sistema com Java 25+ | `nmr5-rtu-bitbyte-java-<versao>.jar` (~1,9 MB) | `java -jar nmr5-rtu-bitbyte-java-<versao>.jar` (Java: ver [Runtimes](#runtimes)) |
 
 - Os releases trazem Windows 11 x64, Debian 13 amd64 e o JAR. Windows arm64, Debian arm64 e macOS tem atalho de
   build (ver "Build rapido"), mas so entram no release quando gerados num host daquele sistema.
@@ -166,12 +166,12 @@ conteudo (`resources/guia/`) e gerado fora deste repositorio, igual nos cinco ap
 ### Ajuda > Sobre
 
 Janela propria (600 x 412; OK, Enter ou Esc fecham): nome, "Versao <versao> - commit <hash> - <data>" (so `dev` fora
-do build oficial), funcao, versoes do Java e do FlatLaf, autor, licenca e os links do codigo no GitHub e no GitLab.
+do build oficial), funcao, versao do Java, autor, licenca e os links do codigo no GitHub e no GitLab.
 Titulo da janela principal: `NMR5 RTU BitByte <versao> - Java`; das outras: `<nome> - NMR5 RTU BitByte`.
 
 ### Registro de erro
 
-O exe nao tem console: um erro interno (hora, versao, thread e pilha) e os avisos do Swing/FlatLaf vao para
+O exe nao tem console: um erro interno (hora, versao, thread e pilha) e os avisos do Swing vao para
 `%LOCALAPPDATA%\NMR5\nmr5-rtu-bitbyte-java-erro.log` (Linux: `$XDG_STATE_HOME/nmr5/` ou `~/.local/state/nmr5/`). O
 app segue; fecha so por falta de memoria, invariante quebrada ou falha antes de abrir a janela.
 
@@ -227,7 +227,6 @@ Gradle Wrapper divergirem do manifesto).
 | NSIS | 3.12 (zip portatil, x86) | Instalador `-installer.exe` do Windows | `tools/versions.env` (`NSIS_*`); baixado pelo atalho para `.tools/nsis-<versao>/`; script em `tools/nsis/installer.nsi` | Trocar `NSIS_VERSION`, `NSIS_URL` e `NSIS_SHA256` (calcular do zip do SourceForge) |
 | jlink / jpackage | Os do JDK acima | Runtime minimo / app-image e `.deb` | `scripts/jlink-win.ps1:45`, `scripts/jlink-unix.sh:42` (modulos) | Rodar `jdeps --print-module-deps build/libs/nmr5-rtu-bitbyte-java-<versao>.jar` e ajustar a lista |
 | Gradle Wrapper | 9.9.1 | Build (nunca Gradle global) | `tools/versions.env` (`GRADLE_*`) e `gradle/wrapper/gradle-wrapper.properties` (`distributionUrl`, `distributionSha256Sum`) | `./gradlew wrapper --gradle-version <nova> --gradle-distribution-sha256-sum <sha de services.gradle.org/distributions/gradle-<nova>-bin.zip.sha256>` e repetir no manifesto |
-| FlatLaf | 3.8 (Maven Central, 2026-11-04; jar SHA-256 `8d8489dee6b9512a669be7670fd2d010f6a7dcfb23b622329ce3c61f8529e76b`) | Look and feel da tela (Apache 2.0), dentro do jar, sem a biblioteca nativa | `build.gradle` (`implementation`) e `nmr5.App.FLATLAF_VERSION` (um teste compara) | Trocar a versao nos dois lugares, rodar os testes e capturar os 7 temas |
 | JUnit | 6.1.3 (BOM) | Testes | `build.gradle` (`junit-bom`) | Trocar a versao do `junit-bom` |
 | zip, fakeroot, dpkg-deb, binutils | 3.0 / 1.37 / 1.22 / 2.44 (Debian 13) | `.zip` e `.deb` no Debian; `objcopy` para o `jlink --strip-debug` | Pacotes apt (o atalho confere e imprime a linha `sudo apt install`) | `sudo apt upgrade` |
 | curl (ou wget) | Do sistema | Baixar o JDK no Debian (no Windows: `Invoke-WebRequest`) | -- | -- |
@@ -337,7 +336,7 @@ NMR5_RTU_BitByte_Java/
 |-- src/nmr5/                     # Logica sem Swing, modulos do app Rust (App, Analog, Bitbyte, Data, Search,
 |                                 #   Layout, Theme, Display)
 |-- src/nmr5/ui/                  # Tela Swing: Main (janela, menus, abas), AnalogTab, DigitalTab, TableTab,
-|                                 #   DataTable, Chart, About, GuideWindow, Ui (medidas e FlatLaf)
+|                                 #   DataTable, Chart, About, GuideWindow, Ui (medidas), Look (visual sobre o Metal)
 |-- src/bitbyte, operacoes, rtu_location, utils  # Tela 7.x, fora do build (aguarda aprovacao para remover)
 |-- resources/data/*.csv          # UTRs, canais e cabos (os mesmos CSV dos apps Rust e Python)
 |-- resources/guia/               # Guia NMR5 (guia.html + img; web/ = copia para o navegador)
@@ -455,7 +454,7 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.5.0 | Gradle Wrapper | 25 | Calculadora no formato da planilha: transdutor, unipolar/bipolar, BIAS/SCALE -> faixa, campos que recalculam sem apagar, tabela de 5 pontos, grafico; titulo curto; Sobre com links |
 | v7.6.0 | Gradle Wrapper | 25 | Conversor digital: quatro blocos de 2 bits inteiros da Secao 21 do SDRM (36086 dava erro), nomes BITBYT/PNTNO do banco, tabela de faixas na tela; licenca GPL v2 ou posterior |
 | v7.7.0 | Gradle Wrapper | 25 | SCALE = Range sup direto (teste da faixa extrema), textos novos do alcance do SOSTAT, sem rodape com nome, Guia NMR5 revisado, grafico com eixo ENG |
-| **v8.0.0** | **Gradle Wrapper** | **25** | **Interface e estrutura do app Rust 2.0.0: cinco abas, FlatLaf, 7 temas, textos com acentos, dados num CSV embutido, registro de erro; Java 8 em legado_java8/** |
+| **v8.0.0** | **Gradle Wrapper** | **25** | **Interface e estrutura do app Rust 2.0.0: cinco abas, visual proprio sobre o Swing, 7 temas, textos com acentos, dados num CSV embutido, registro de erro; Java 8 em legado_java8/** |
 
 ---
 

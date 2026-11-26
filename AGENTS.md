@@ -7,7 +7,7 @@
 - "BitByte" alone is the SCADA address format the app converts (NOT BiByte -- historical typo, corrected)
 - Old names kept on purpose only for upgrades: .deb Conflicts/Replaces/Provides bibyte, bitbyte; installer removes
   the old uninstall key BitByte
-- Java packages: nmr5 (logic, no Swing, the modules of the Rust app) and nmr5.ui (Swing screen, FlatLaf)
+- Java packages: nmr5 (logic, no Swing, the modules of the Rust app) and nmr5.ui (Swing screen; Look.java draws the Rust look on Metal, no runtime dependency: the package stays GPL v2)
 - Main class: nmr5.ui.Main
 - The 7.x screen (src/bitbyte, operacoes, rtu_location, utils and their tests) stays out of the build
   (build.gradle exclude) until the owner approves its removal

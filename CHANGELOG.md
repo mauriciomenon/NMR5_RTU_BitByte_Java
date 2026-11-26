@@ -14,9 +14,9 @@ referencia dos cinco apps NMR5.
   (antes conversor na janela principal e calculadora, tabelas e grafico em janelas separadas). Menus Arquivo,
   Editar, Exibir, Configuracoes e Ajuda com os atalhos do Rust (Ctrl+1 a Ctrl+5, Ctrl+G, F1, Ctrl+C,
   Ctrl+Shift+C, Ctrl+A, Ctrl+Q); separador antes de "Grafico da escala" e de "Copiar IP e porta".
-- Visual FlatLaf 3.8 (antes Nimbus): fonte Segoe UI 14 px, medidas do Rust (linhas de tabela de 32 px, botoes e
-  campos de 33 px, conteudo de no maximo 1240 px centralizado). O pacote com o FlatLaf (Apache 2.0) e distribuido
-  como GPLv3 (texto em LICENSE-GPL-3.0); o codigo do app continua GPL v2 ou posterior.
+- Visual do Rust com o proprio Swing (antes Nimbus), sem biblioteca nova: Metal sem gradientes nem bordas 3D, com
+  botoes, abas, menus e bordas de campo desenhados no app; fonte Segoe UI 14 px, medidas do Rust (linhas de tabela de
+  32 px, botoes e campos de 33 px, conteudo de no maximo 1240 px centralizado).
 - Pontos Analogicos: transdutor 0-20/4-20 mA, Unipolar/Bipolar, oito campos (Valor de ENG minimo/maximo, BIAS,
   SCALE, Valor de ENG, Corrente, INT16, HEX16), "Dentro da escala"/"Fora da escala (...)", grafico pequeno ao lado
   dos campos e tabela de 5 pontos com a linha "Atual". Sairam o transdutor "outro", os limites em mA e o "Medido".
@@ -35,7 +35,7 @@ referencia dos cinco apps NMR5.
   web em `%LOCALAPPDATA%\NMR5\guia` e abre no navegador.
 - Dados num CSV embutido no jar (`resources/data/*.csv`, os mesmos do Rust e do Python); saiu a leitura de CSV
   externo. `docs/nmr5_db4_2026-07-14` passou a `docs/banco_scada`.
-- Erros sem console: excecoes nao tratadas e avisos do Swing/FlatLaf vao para
+- Erros sem console: excecoes nao tratadas e avisos do Swing vao para
   `%LOCALAPPDATA%\NMR5\nmr5-rtu-bitbyte-java-erro.log`; o app segue, salvo falta de memoria, invariante quebrada ou
   falha antes da janela principal.
 - O Java 8 (Bitbyte/, build.xml, nbproject/, jars JDK 8 e XMLs do Launch4j) foi para `legado_java8/`, sem mudanca.

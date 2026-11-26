@@ -24,10 +24,8 @@ public final class App {
     public static final String APP_FUNCTION =
         "Convers\u00e3o BITBYTE/PNTNO, calculadora anal\u00f3gica, UTRs e cabos do SCADA NMR5.";
     public static final String APP_AUTHOR = "Mauricio Menon";
-    /** SPDX GPL-2.0-or-later (build.gradle manifest, LICENSE); the package with FlatLaf goes out as GPLv3. */
+    /** SPDX GPL-2.0-or-later (build.gradle manifest, LICENSE). */
     public static final String LICENSE_LINE = "Licen\u00e7a: GPL v2 ou posterior";
-    /** Look and feel of the screen, pinned in build.gradle (a test compares). */
-    public static final String FLATLAF_VERSION = "3.8";
     // Repositories (same names as the other NMR5 RTU BitByte versions).
     public static final String GITHUB_URL = "https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java";
     public static final String GITLAB_URL = "https://gitlab.com/mauricio.menon/nmr5_rtu_bitbyte_java";
@@ -62,7 +60,7 @@ public final class App {
 
     /** Runtime line of Sobre, as the Rust "Rust <versao>, GPUI <versao>". */
     public static String runtimeLine() {
-        return "Java " + System.getProperty("java.version") + ", FlatLaf " + FLATLAF_VERSION;
+        return "Java " + System.getProperty("java.version") + ", Swing";
     }
 
     // Reads the manifest of the jar holding this class (not the first one on the class path).
