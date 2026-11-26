@@ -39,7 +39,7 @@ mkdir -p "$(dirname "$DEST")"
 
 # Module set reported by jdeps for the app jar. No --module-path: jlink uses $JAVA_HOME/jmods when
 # present, otherwise links from the run-time image.
-MODULES="java.base,java.desktop,java.logging"
+MODULES="java.base,java.desktop,java.logging,java.prefs"
 
 "$JLINK" \
   --add-modules "$MODULES" \

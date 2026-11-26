@@ -57,8 +57,9 @@ jar {
             attributes('Build-Commit': buildCommit, 'Build-Date': buildDate)
         }
     }
-    // The universal jar carries the license text too.
+    // The universal jar carries the license texts too (GPLv3: the jar holds FlatLaf, see LICENSE).
     from('LICENSE') { into 'META-INF' }
+    from('LICENSE-GPL-3.0') { into 'META-INF' }
     // FlatLaf inside the one jar (java -jar and jpackage take it alone). Its native window code stays out
     // (flatlaf.useNativeLibrary=false in nmr5.ui.Main); its Apache 2.0 text goes in as META-INF/LICENSE-flatlaf.
     from({ configurations.runtimeClasspath.collect { zipTree(it) } }) {

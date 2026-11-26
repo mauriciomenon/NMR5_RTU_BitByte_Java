@@ -57,8 +57,9 @@ common=(
   --icon "$icon_abs"
 )
 "$jpackage" --type app-image "${common[@]}" --dest "$work_dir/app"
-# The app folder (zip, .run) carries the license.
+# The app folder (zip, .run) carries the licenses (GPLv3: the package holds FlatLaf, see LICENSE).
 install -m 0644 "$repo/LICENSE" "$work_dir/app/$APP_NAME/LICENSE"
+install -m 0644 "$repo/LICENSE-GPL-3.0" "$work_dir/app/$APP_NAME/LICENSE-GPL-3.0"
 # jpackage builds the deb (it computes Depends) with the app in /opt/<package>/. No --linux-shortcut: the
 # .desktop file is added below in the standard place instead of jpackage's xdg-desktop-menu postinst.
 "$jpackage" --type deb "${common[@]}" --linux-package-name "$APP_NAME" \
@@ -87,6 +88,7 @@ chmod 0644 "$pkg_root/usr/share/applications/$APP_NAME.desktop"
 # License: the full text next to the app; both copyright files (Debian's and jpackage's) in plain text, license
 # line only (owner: no copyright name or year).
 install -m 0644 "$repo/LICENSE" "$pkg_root/opt/$APP_NAME/LICENSE"
+install -m 0644 "$repo/LICENSE-GPL-3.0" "$pkg_root/opt/$APP_NAME/LICENSE-GPL-3.0"
 mkdir -p "$pkg_root/usr/share/doc/$APP_NAME"
 for copyright in "$pkg_root/usr/share/doc/$APP_NAME/copyright" "$pkg_root/opt/$APP_NAME/share/doc/copyright"; do
   printf '%s\n' 'Licenca: GPL-2.0-or-later. Texto completo em /usr/share/common-licenses/GPL-2.' > "$copyright"
