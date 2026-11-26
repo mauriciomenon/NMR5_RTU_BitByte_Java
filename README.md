@@ -21,7 +21,7 @@ fim troca a pasta de produtos.
 
 | Sistema | Comando | Produtos | Ultima conferencia |
 |---|---|---|---|
-| Windows 11 amd64 | `pwsh -NoProfile -File .\build_w11_amd64.ps1` | `dist\w11\amd64\`: `.jar`, `.exe` e `.zip` (runtime minimo e completo), instalador | 2026-11-26, 1 min 20 s |
+| Windows 11 amd64 | `pwsh -NoProfile -File .\build_w11_amd64.ps1` | `dist\w11\amd64\`: `.jar`, `.exe` e `.zip` (runtime minimo e completo), instalador | 2026-11-26, 1 min 52 s |
 | Windows 11 arm64 | `pwsh -NoProfile -File .\build_w11_arm64.ps1` | `dist\w11\arm64\` | so em maquina arm64 |
 | Debian 13 amd64 (do Windows, via WSL) | `pwsh -NoProfile -File .\build_debian_amd64_wsl.ps1` | `dist\debian\amd64\` | nao rodado nesta versao |
 | Debian 13 amd64 / arm64 | `./build_debian_amd64.sh` / `./build_debian_arm64.sh` | `dist/debian/<arch>/` | nao rodado nesta versao |
@@ -37,14 +37,14 @@ Pagina de download: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/relea
 
 | Para quem | Arquivo | Como usar |
 |-----------|---------|-----------|
-| Windows 11 x64, sem instalar (recomendado) | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` (~37 MB) | Duplo clique. Nao pede administrador. Na primeira vez extrai o app (~50 MB) para `%LOCALAPPDATA%\NMR5_RTU_cache` e demora alguns segundos; depois abre direto |
-| Windows 11 x64, se o "minimo" nao abrir | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-completo.exe` (~51 MB) | Igual, com o Java completo (~120 MB no cache) |
+| Windows 11 x64, sem instalar (recomendado) | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` (~36 MB) | Duplo clique. Nao pede administrador. Na primeira vez extrai o app (~50 MB) para `%LOCALAPPDATA%\NMR5_RTU_cache` e demora alguns segundos; depois abre direto |
+| Windows 11 x64, se o "minimo" nao abrir | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-completo.exe` (~50 MB) | Igual, com o Java completo (~120 MB no cache) |
 | Windows 11 x64, pasta portatil | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.zip` (ou `-runtime-completo.zip`) | Extrair em qualquer pasta (pode ter espaco e acento) e abrir `nmr5-rtu-bitbyte-java\nmr5-rtu-bitbyte-java.exe`. Nao pede administrador |
-| Windows 11 x64, instalado | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` (~34 MB) | Pede administrador. Instala em `C:\Program Files\NMR5 RTU BitByte (Java)`, cria o atalho no menu Iniciar e a entrada em Configuracoes > Apps (desinstalar por la). Instalar uma versao nova por cima atualiza a anterior; remove sozinho o "BitByte" 7.0.x |
+| Windows 11 x64, instalado | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` (~33 MB) | Pede administrador. Instala em `C:\Program Files\NMR5 RTU BitByte (Java)`, cria o atalho no menu Iniciar e a entrada em Configuracoes > Apps (desinstalar por la). Instalar uma versao nova por cima atualiza a anterior; remove sozinho o "BitByte" 7.0.x |
 | Debian 13 amd64, sem instalar | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.run` (~40 MB) | `chmod +x` no arquivo e executar. Extrai para `~/.cache/nmr5_rtu` na primeira vez |
 | Debian 13 amd64, pacote | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb` (~36 MB) | `sudo apt install ./nmr5-rtu-bitbyte-java-<versao>-debian-amd64.deb`; abrir pelo menu "NMR5 RTU BitByte (Java)" ou pelo comando `nmr5-rtu-bitbyte-java`. Substitui os pacotes antigos `bibyte` e `bitbyte` |
 | Debian 13 amd64, pasta | `nmr5-rtu-bitbyte-java-<versao>-debian-amd64.zip` (~40 MB) | Extrair e executar `nmr5-rtu-bitbyte-java/bin/nmr5-rtu-bitbyte-java` |
-| Qualquer sistema com Java 25+ | `nmr5-rtu-bitbyte-java-<versao>.jar` (~1,9 MB) | `java -jar nmr5-rtu-bitbyte-java-<versao>.jar` (Java: ver [Runtimes](#runtimes)) |
+| Qualquer sistema com Java 25+ | `nmr5-rtu-bitbyte-java-<versao>.jar` (~2,0 MB) | `java -jar nmr5-rtu-bitbyte-java-<versao>.jar` (Java: ver [Runtimes](#runtimes)) |
 
 - Os releases trazem Windows 11 x64, Debian 13 amd64 e o JAR. Windows arm64, Debian arm64 e macOS tem atalho de
   build (ver "Build rapido"), mas so entram no release quando gerados num host daquele sistema.
@@ -178,9 +178,9 @@ app segue; fecha so por falta de memoria, invariante quebrada ou falha antes de 
 ## Versoes testadas
 
 - Windows 11 Pro x64 (build 26300), tela 1920x1200 a 100%, 2026-11-26 (8.0.0): build oficial, testes, varredura
-  de dados pessoais dos produtos e capturas nativas do app do zip (runtime minimo) nos 7 temas (cinco abas, menus
-  Editar e Configuracoes > Tema, clique direito, Sobre, Grafico, Guia, troca de tema com o app aberto), lado a lado
-  com o app Rust 2.0.0 no tema Rust.
+  de dados pessoais dos produtos e capturas nativas do app do zip (runtime minimo) nos temas Rust e Gruvbox (cinco
+  abas, menus Editar, Exibir e Configuracoes > Tema, clique direito, Sobre, Grafico, Guia, troca de tema com o app
+  aberto), lado a lado com o app Rust 2.0.0 nos mesmos temas.
 - 2026-11-15 (7.4.x): exe unico (minimo e completo) e zip abertos de uma pasta com espaco e acento; instalador 7.4.0
   (com administrador) por cima do 7.3.0; a desinstalacao remove pasta, atalho e entrada do registro. O instalador
   da 8.0.0 usa o mesmo script e nao foi instalado nesta rodada.
@@ -366,7 +366,7 @@ Cada release no GitHub inclui (texto do release = `RELEASE-NOTES-v<versao>.md`):
 
 | Artefato | Descricao |
 |----------|-----------|
-| `nmr5-rtu-bitbyte-java-<versao>.jar` | JAR universal (multiplataforma, ~2,9 MB) |
+| `nmr5-rtu-bitbyte-java-<versao>.jar` | JAR universal (multiplataforma, ~2,0 MB) |
 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.exe` / `-runtime-completo.exe` | Windows, arquivo unico (gerados por `build_w11_amd64.ps1`) |
 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-runtime-minimo.zip` / `-runtime-completo.zip` | Windows, pasta do app zipada |
 | `nmr5-rtu-bitbyte-java-<versao>-w11-amd64-installer.exe` | Windows, instalador NSIS (runtime minimo) |
