@@ -3,14 +3,15 @@
 [![Latest Release](https://img.shields.io/github/v/release/mauriciomenon/NMR5_RTU_BitByte_Java?display_name=release)](https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/releases/latest)
 ![Builds](https://img.shields.io/badge/builds-local%20%2B%20on-demand-blue)
 
-Ferramenta de mesa (Java/Swing) para quem trabalha com o SCADA NMR5 (IEC 60870-5-101/104): converte o endereco de
-pontos digitais entre BITBYT (endereco IEC) e PNTNO (ponto NM), calcula pontos analogicos (Raw Counts BIAS/SCALE) e mostra tabelas
-de consulta das UTRs (localizacao, canais e protocolos) e do codigo de cores dos cabos. A mesma ferramenta existe em
+Ferramenta de mesa (Java/Swing com FlatLaf) para quem trabalha com o SCADA NMR5 (IEC 60870-5-101/104): converte o
+endereco de pontos digitais entre BITBYTE (endereco IEC, coluna BITBYT do banco) e PNTNO (ponto NM), calcula pontos
+analogicos (Raw Counts BIAS/SCALE) e mostra tabelas de consulta das UTRs (localizacao, canais e protocolos) e do
+codigo de cores dos cabos. A mesma ferramenta existe em
 Python, C++, Rust e Web (`nmr5-rtu-bitbyte-python`, `nmr5-rtu-bitbyte-cpp`, `nmr5-rtu-bitbyte-rust`,
 `nmr5-rtu-bitbyte-web`), com as mesmas funcoes: sao cinco apps NMR5. As versoes Java, Python e C++ podem ficar
 instaladas juntas.
 
-Versao atual: 7.7.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 8.0.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 Historico: [CHANGELOG.md](CHANGELOG.md).
 
 ## Build rapido
@@ -83,136 +84,96 @@ a mensagem nomeia a biblioteca que falta.
 
 ## Como usar
 
-### Janela principal: Conversor BITBYT/PNTNO
+Uma janela com cinco abas (tambem em Exibir, Ctrl+1 a Ctrl+5), com a tela, os textos e as regras do app Rust 2.0.0.
+Menus: Arquivo (Limpar filtros/calculos, Sair Ctrl+Q), Editar (Copiar Ctrl+C, Copiar tabela Ctrl+Shift+C,
+Selecionar tudo Ctrl+A), Exibir (as abas e Grafico da escala Ctrl+G), Configuracoes (Tema) e Ajuda (Guia NMR5 F1,
+Guia no navegador, Sobre).
 
-Um campo, `BITBYT (endereco IEC) ou PNTNO (ponto NM)`: os nomes sao os das colunas da tabela SOSTAT do banco e do
-SDRM. Digitar o numero e clicar `BITBYT -> PNTNO` (ou Enter) ou `PNTNO -> BITBYT`; `Limpar` volta ao inicio. O
-resultado aparece com o rotulo (ex.: `PNTNO do BITBYT 36086` = `5798`; pode ser selecionado e copiado) e, quando ha,
-a mensagem embaixo: `Erro: Entrada invalida ou fora das faixas do SDRM.`, `Resultado: Faixa 0-2047: mesmo numero
-(analogico, SOANLG).`, `Resultado: Bloco 2WAY sem timestamp (Secao 21). Se for analogico (SOANLG): BITBYT = PNTNO.`
-(PNTNO 0-2047 no sentido `PNTNO -> BITBYT`) ou `Aviso: Faixa de pseudo ponto: BITBYT 0
-nas UTRs padrao. SEMD1, SEMD3 e SEMD4 tem pontos reais aqui.` A tabela `Faixas aceitas pelo conversor` fica na
-propria janela:
+### Pontos Analogicos (calculadora)
 
-| Tipo | BITBYT (endereco IEC) | PNTNO (ponto NM) | Regra |
-|---|---|---|---|
-| Analogico | 0-2047 | 0-2047 | PNTNO = BITBYT (so BITBYT -> PNTNO) |
-| 2WAY sem timestamp | 10000-11023 | 0-2046 | PNTNO = (BITBYT - 10000) x 2 |
-| 2WAY com timestamp | 15000-16023 | 2048-4094 | PNTNO = (BITBYT - 15000) x 2 + 2048 |
-| 4WAY sem timestamp | 20000-20255 | 4096-4599 | d = BITBYT - 20000; PNTNO = int(d/8) x 16 + d mod 8 + 4096 |
-| 4WAY com timestamp | 25000-25255 | 4608-5111 | d = BITBYT - 25000; PNTNO = int(d/8) x 16 + d mod 8 + 4608 |
-| LACH sem timestamp | 33000-33255 | 5120-5623 | d = BITBYT - 33000; PNTNO = int(d/8) x 16 + d mod 8 + 5120 |
-| LACH com timestamp | 36000-36255 | 5632-6135 | d = BITBYT - 36000; PNTNO = int(d/8) x 16 + d mod 8 + 5632 |
-| Pseudo ponto | - | 7000-8192 | PNTNO -> BITBYT da 0 |
+Transdutor `0-20 mA` / `4-20 mA` e faixa `Unipolar` / `Bipolar`; secao Escala com `Valor de ENG minimo`, `Valor de
+ENG maximo`, `BIAS` e `SCALE` (os dois ultimos com borda de resultado); secao Valor com `Valor de ENG`, `Corrente
+(mA)`, `INT16` e `HEX16`. ENG = Unidades de Engenharia (dica sobre cada rotulo). Qualquer campo recalcula os outros;
+o campo digitado nunca e reescrito e um valor invalido so mostra o erro. Status: "Dentro da escala" (verde) ou "Fora
+da escala (4-20 mA Unipolar)" (vermelho); erros curtos ("Valor de ENG invalido.", "INT16 fora de -32768 a 32767.",
+"HEX16 fora de 0x0000 a 0xffff.", "Minimo igual ao maximo.", "BIAS igual a SCALE.", "Resultado fora da faixa
+numerica."). Na tela os textos tem acentos.
 
-- Fora dessas faixas aparece o erro, inclusive PNTNO impar em 0-4095, PNTNO 6144-6999 e, nos blocos de 2 bits, os
-  pontos 8 a 15 de cada grupo de 16 (so os 8 primeiros tem endereco). Com/sem timestamp e o nome do bloco no SDRM; o
-  SOETYP do ponto esta no banco.
-- Alcance (nota da tela: `Regra do SDRM Secao 21. Para um ponto especifico, o banco e a referencia.`; o `?` mostra
-  o resumo das excecoes): Regra da Secao 21 do SDRM (IEC-870-5 nao balanceado). Vale para as UTRs padrao, mas ha
-  pontos divergentes tambem nelas (ex.: UTR670-1): para um ponto especifico, consultar o banco. Nao vale para SEMD1, SEMD3, SEMD4, CAG60 e UTRCLP (numeracao propria: consultar o banco), nem para
-  UTRs pseudo (CCR*, UTRRTC*, UTRDTS*, UTRCMD, UTRDUP, UTRIDB, UTRIBCAL, AGC*, STAUTR: BITBYT = 0). Nas UTRs CD01,
-  ECCANDE (em parte), 765kV-P e 765kV-A os pontos 4WAY usam PNTNO = 4096 + 2 x (BITBYT - 25000). Na faixa de pseudo
-  ponto, SEMD1, SEMD3 e SEMD4 tem pontos reais com BITBYT preenchido: so o banco responde.
-- Ate a 7.5.0 a tela chamava o BITBYT de "PTNO" e o PNTNO de "BitByte"; os numeros sao os mesmos.
-- Campos numericos aceitam espacos em volta (de qualquer tipo Unicode), sinal `+` ou `-` opcional e so digitos ASCII
-  `0-9` (na calculadora, tambem `.` ou `,` decimal, e digitos hexadecimais no modo HEX16).
+Regra do SCADA NMR5 (planilha "Escala de conversao entre a UTR e o SCADA" e banco RANGER_SOANLG):
 
-### Ferramentas > Calculadora analogica
+    eng = BIAS + (SCALE - BIAS) * INT16 / 32767        SCALE = valor de engenharia no INT16 32767
+    4-20 mA: BIAS = (5*min - max)/4, SCALE = max       0-20 mA: BIAS = min, SCALE = max
 
-Abre em janela propria, no formato da planilha original ("Escala de conversao entre a UTR e o SCADA"):
+- Bipolar: sempre -20..+20 mA (tipo 0-20), INT16 -32768..32767; minimo = valor em -20 mA, BIAS = valor em 0 mA.
+  Escolher Bipolar seleciona 0-20 mA; escolher 4-20 mA volta para Unipolar.
+- INT16 como a planilha: positivo INT(mA/20*32767); negativo no Bipolar ROUNDDOWN(mA/20*32768). Por isso
+  eng -> INT16 -> eng pode diferir em 1 contagem. Digitar BIAS e SCALE (do banco) da minimo e maximo.
+- Exemplo do banco: 4-20 mA, 0..100 -> BIAS -25, SCALE 100 (abre assim).
+- Grafico pequeno a direita dos campos (acompanha a calculadora) com "BIAS: b   SCALE: s   (INT16, Valor de ENG)"
+  embaixo. Tabela: pontos 0% a 100% da faixa e a linha "Atual" na ordem do INT16, no maximo 4 casas decimais.
+- Numeros como os outros apps (Python "%.6g"); HEX16 em minusculas; virgula ou ponto decimal; HEX16 com ou sem 0x.
 
-- `Transdutor e faixa`: `Transdutor` (`0-20 mA`, `4-20 mA` ou `outro`), `Faixa` (`Unipolar`: comeca em 0;
-  `Bipolar`: sempre -20 a +20 mA num transdutor 0-20 mA; escolher Bipolar poe 0-20 mA, escolher 4-20 mA volta para
-  Unipolar), `Limite inferior (mA)` e `Limite superior (mA)` (o transdutor preenche; digitar limites escolhe o
-  transdutor: 4 e 20 = 4-20 mA, 0 e 20 = 0-20 mA, outros = `outro`), `Range inf (ENG)`, `Range sup (ENG)` (ENG = Unidades de Engenharia), `BIAS` e
-  `SCALE`.
-- `Ponto`: `Medido (ENG)`, `mA`, `INT16` e `HEX16`.
-- Qualquer campo editado recalcula os outros na hora; o campo editado nunca e reescrito e nada e apagado. Entrada
-  invalida so mostra o motivo na linha de status (ex.: `INT16 deve ser um inteiro entre -32768 e 32767.`) e nao
-  muda nenhum outro campo. Mesma regra dos outros apps (referencia: app Web).
-- `Range` -> `BIAS`/`SCALE`. Editar `BIAS` ou `SCALE` (copiados do banco) -> `Range`, so onde e unico e exato:
-  4-20 mA `inf = (4 x BIAS + SCALE) / 5`, 0-20 mA `inf = BIAS`, bipolar `inf = 2 x BIAS - SCALE` (BIAS = valor em
-  0 mA); `sup = SCALE`. Com transdutor `outro` nao ha resposta unica: aparece o aviso e a faixa nao muda.
-- `INT16`/`HEX16` -> engenharia e unico (o valor que o SCADA mostra; no bipolar, INT16 negativo volta como x 20 /
-  32768). Engenharia -> INT16 trunca, entao ida e volta difere em ate 1 contagem (coluna `SCADA` da tabela).
-- `Tabela de 5 pontos (como a planilha)`: 0, 25, 50, 75 e 100% da faixa (bipolar simetrico: -max, -50%, BIAS, +50%,
-  max), com mA, INT16, HEX16 e o valor que o SCADA mostra. Menu `Editar` copia linhas da tabela.
-- Botao `Grafico`: ENG x INT16 (eixo Y `ENG`, eixo X `INT16 (mA)`, com o mA de cada ponto), a reta do SCADA desde o BIAS, os 5 pontos e o ponto
-  atual; acompanha as alteracoes da calculadora.
-- Formulas (as do SCADA NMR5): `eng = BIAS + (SCALE - BIAS) x INT16 / 32767`; `inclinacao = Limite superior x
-  (Range sup - Range inf) / (Limite superior - Limite inferior)`, `BIAS = Range sup - inclinacao`, `SCALE = BIAS +
-  inclinacao = Range sup` (o app usa o Range sup direto: somar BIAS + inclinacao perde precisao em faixas extremas,
-  ex.: 4-20 mA, -1e16..0.1 -> SCALE 0.1). `INT16 = mA / Limite superior x 32767` truncado; no bipolar, corrente negativa usa 32768 (`ROUNDDOWN` da planilha), INT16 de
-  -32768 a 32767. Ex.: 4-20 mA, 0..100 -> BIAS -25, SCALE 100; 4-20 mA, 0..80 -> 6553, 13106, 19660, 26213, 32767.
-- Ate a 7.4.1 o SCALE mostrado era a inclinacao, errado sempre que BIAS != 0 (todo 4-20 mA, ex. 125 em vez de 100);
-  BIAS, mA, INT16 e HEX16 ja estavam certos.
-- Linha de status: corrente, % do range e % do raw. `FORA ESCALA` na frente quando a corrente sai dos limites ou o
-  INT16 sai da faixa (0-32767 unipolar, -32768-32767 bipolar); INT16 e HEX16 mostram `--` quando nao cabem em 16 bits.
+### Grafico da escala
 
-### Ferramentas > Limpar filtros/calculos
+Exibir > Grafico da escala (Ctrl+G) ou o botao Grafico abre a janela do grafico: valor no SCADA x INT16 (com a
+corrente em mA embaixo), a reta da regra, os 5 pontos e, em vermelho, o valor atual; embaixo a faixa, min/max,
+BIAS/SCALE e o "Valor Calculado". Acompanha a aba; o ponto vermelho se arrasta com o botao esquerdo, contagem a
+contagem, e atualiza os campos.
 
-Limpa o conversor, apaga a pesquisa das tabelas abertas e volta a calculadora aberta aos valores iniciais.
+### Pontos Digitais (conversor BITBYTE/PNTNO)
+
+Uma linha por sentido, "BITBYTE -> PNTNO" e "PNTNO -> BITBYTE" (setas na tela): campo, Converter (ou Enter) e o
+resultado num campo so leitura. A unica mensagem e "Entrada invalida.", a direita do resultado. Abaixo, a tabela
+"Faixas definidas" (Tipo, S_F, BITBYTE, PNTNO, Equacao; d = BITBYTE - S_F) e o bloco Referencia. Regra da Secao 21
+do SDRM (IEC-870-5 nao balanceado); nao vale para SEMD1, SEMD3, SEMD4, CAG60, UTRCLP, UTRs pseudo, CD-01 (4WAY),
+ECCANDE e 765kV: para elas e para pontos especificos, o banco e a referencia. Exemplos: 36086 <-> 5798,
+25133 <-> 4869. PNTNO impar em 0-4095 e os restos 8 a 15 de cada grupo de 16 dos blocos de 2 bits dao erro; PNTNO
+7000-8192 (pseudoponto) da 0.
 
 ### Tabelas
 
-`Tabelas > Localizacao das UTRs` e `Tabelas > Cores dos cabos` (tambem pelos dois botoes da janela principal) e
-`Tabelas > Canais e protocolos` (canal, canal alternativo, endereco no canal, protocolo, tipo do canal, baud, IP e
-porta de cada UTR) abrem cada tabela em janela propria. Em todas:
+Localizacao das UTRs (66 linhas), Canais e Protocolos (banco do SCADA: RANGER_SORTU + RANGER_SOPCP; tipo do canal
+como na base, PCI = serial, TCP = rede; IP e porta na dica da linha e em "Copiar IP e porta") e Cabos (documento
+6006-DC-7199-E R1; um clique, Enter ou Espaco numa linha Laranja/Violeta abre ou fecha os 9 condutores).
 
-- Ordenar: clique no cabecalho da coluna (numeros em ordem numerica, `127,6` inclusive).
-- `Pesquisar`, acima da tabela: filtra as linhas pelo texto digitado, em todas as colunas, sem diferenciar
-  maiusculas de minusculas nem acentos. Campo vazio mostra tudo.
-- Copiar: clique direito (ou tecla de menu / Shift+F10) na tabela, ou o menu `Editar` da janela: `Copiar valor` (a
-  celula), `Copiar linha` (valores separados por TAB: cola em colunas no Excel), `Copiar linha com cabecalho` e
-  `Selecionar tudo` (Ctrl+A). Ctrl+C copia a celula com uma linha selecionada e as linhas com varias; Ctrl+Shift+C
-  copia as linhas; duplo clique copia o valor da celula. TAB ou quebra de linha dentro de um valor vira espaco.
-- Nenhuma coluna e cortada: cada coluna tem a largura do conteudo e do cabecalho; janela estreita rola para o lado. A
-  janela nunca abre maior que a area util da tela (a tabela de UTRs rola em telas baixas).
-- Cores de fios (documento Itaipu 6006-DC-7199-E R1): as linhas de grupo Laranja e Violeta (seta na celula `Par`,
-  `> 37-40` fechado e `v 37-40` aberto na tela; cursor de mao) abrem e fecham os 9 fios do grupo com um clique, Enter
-  ou Espaco. A pesquisa acha um grupo fechado pelo texto de um condutor (ex.: `Ciano` ou o fio `55`). A copia leva
-  o dado sem enfeite: a linha de grupo sai sem `9 condutores` e sem a seta (ex.: `17-20`), a linha de um fio sem o
-  recuo.
-- A tabela de UTRs traz abaixo a observacao sobre UTR506 e UTR506-1 (IEC 60870-5-104). Canais e protocolos: fonte
-  base SCADA NMR5 de 2026-07-14 (RANGER_SORTU + RANGER_SOPCP); tipo do canal como na base (PCI = serial, TCP = rede);
-  baud so em canal serial, IP e porta so em canal TCP.
-
-### Dados externos (CSV, opcional)
-
-Arquivos `data/rtu_rows.csv` (UTRs), `data/cable_rows.csv` (cores) e `data/rtu_channel_rows.csv` (canais), com os
-mesmos nomes e cabecalhos do app C++, substituem as linhas embutidas da tabela correspondente. Onde o app procura, na
-ordem: `data\` na pasta do executavel, `..\data`, `..\share\nmr5-rtu\data` e `data\` da pasta atual. Na pratica:
-
-- zip do Windows: `nmr5-rtu-bitbyte-java\data\`; instalado: `C:\Program Files\NMR5 RTU BitByte (Java)\data\` (criar
-  essa pasta pede administrador); zip do Debian: `nmr5-rtu-bitbyte-java/data/`; `.deb`: `/opt/nmr5-rtu-bitbyte-java/data/`.
-- Exe unico e `.run` nao leem esses arquivos (o app roda da pasta de cache): para usar CSV, use o zip ou o instalador.
-- Cabecalhos exatos (primeira linha): `utr,som,logic,link,localizacao,unidade,cota,eixo` /
-  `cor,pb,par,fio,anilha,corAnilha` / `utr,logic,canal,canal_alternativo,endereco,protocolo,tipo_canal,baud,ip,porta`.
-- UTF-8 (com ou sem BOM, como o Excel grava em "CSV UTF-8"), separador virgula, aspas em valor com virgula (ex.:
-  `"127,6"`). Em `cable_rows.csv`, as 9 primeiras linhas sao o padrao de cores usado para abrir os grupos.
-- Arquivo com cabecalho errado, linha com numero de campos diferente ou sem linhas e ignorado sem aviso na tela: a
-  tabela mostra os dados embutidos.
+- Busca so em Localizacao das UTRs: "Buscar na tabela" filtra as linhas por qualquer coluna, sem diferenciar
+  maiusculas nem acentos ("forca" acha "Casa de Forca" com cedilha); aparece "Filtro ativo"; o "x" do campo limpa.
+  "Ir" (ou Enter) marca as celulas encontradas pela cor do texto; Editar > Copiar copia as marcadas.
+- Ordenar: clique no cabecalho (UTRs, canais e cabos; numeros por valor, `127,6` inclusive); de novo inverte.
+- Copiar: clique numa celula seleciona; duplo clique copia. Clique direito na celula: Copiar valor, Copiar linha,
+  Copiar tabela (e Copiar IP e porta nos canais IEC 104); no cabecalho: Copiar cabecalho, Copiar tabela. TAB ou
+  quebra de linha dentro de um valor vira espaco; as marcas da tela ("*", setas dos grupos) nao vao na copia.
+- Colunas espacadas pelo centro (larguras iguais; a coluna que precisa de mais fica com o que precisa), sem barra de
+  rolagem visivel (a roda do mouse e as teclas rolam). Janela maximizada: o conteudo para em 1240 px, centralizado.
+- Arquivo > Limpar filtros/calculos volta o conversor, a calculadora e a busca ao inicio.
+- Os dados sao os mesmos `data/*.csv` dos apps Rust e Python, embutidos no jar (`resources/data/`).
 
 ### Configuracoes > Tema
 
-Gruvbox (padrao), Escuro, Claro, Cinza, Azul e Dracula, os mesmos nomes e cores dos apps Python e C++. Vale para todas
-as janelas abertas. O tema escolhido fica gravado nas preferencias Java do usuario e volta na proxima execucao: no
-Windows, chave `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\nmr5-rtu-bitbyte-java` do registro; no Linux,
-`~/.java/.userPrefs/nmr5-rtu-bitbyte-java/`. E a unica coisa que o app grava; desinstalar nao apaga essa chave.
+Gruvbox, Escuro, Claro, Cinza, Azul, Dracula e Rust (o padrao numa primeira execucao), os mesmos nomes e cores do
+app Rust; o quadradinho a direita das abas passa para o proximo tema. O tema escolhido fica nas preferencias Java do
+usuario (chave `tema`, valor como no Rust: `rust`, `gruvbox`...) e volta na proxima execucao: no Windows,
+`HKEY_CURRENT_USER\Software\JavaSoft\Prefs\nmr5-rtu-bitbyte-java` do registro; no Linux,
+`~/.java/.userPrefs/nmr5-rtu-bitbyte-java/`. Um tema gravado pela 7.x volta como Rust. Desinstalar nao apaga a chave.
 
 ### Ajuda > Guia NMR5
 
-Abre o guia comum dos apps NMR5 (pontos analogicos BIAS/SCALE, pontos digitais SOSTAT pela Secao 21 do SDRM,
-exemplos resolvidos e glossario, com figuras) em janela propria: nao bloqueia a janela principal, pode ser
-minimizada, e abrir de novo traz a mesma janela para frente. O conteudo (`resources/guia/`) e gerado fora deste
-repositorio, igual nos cinco apps; nao editar aqui.
+Abre o guia comum dos apps NMR5 em janela propria (nao bloqueia a principal; abrir de novo traz a mesma janela), uma
+pagina clara em todos os temas, com "Abrir no navegador" no alto a direita. Ajuda > Guia no navegador grava a copia
+web (texto selecionavel) em `%LOCALAPPDATA%\NMR5\guia` (Linux: `~/.local/state/nmr5/guia`) e abre no navegador. O
+conteudo (`resources/guia/`) e gerado fora deste repositorio, igual nos cinco apps; nao editar aqui.
 
 ### Ajuda > Sobre
 
-Nome, versao, numero e data (UTC) do build (`build dev` fora do build oficial), funcao, autor, licenca, versao do Java e os
-links do codigo no GitHub e no GitLab (clicaveis, abrem o navegador). O titulo da janela principal e curto:
-`NMR5 RTU BitByte <versao> - Java`; menu Iniciar, instalador e pasta continuam `NMR5 RTU BitByte (Java)`.
+Janela propria (600 x 412; OK, Enter ou Esc fecham): nome, "Versao <versao> - commit <hash> - <data>" (so `dev` fora
+do build oficial), funcao, versoes do Java e do FlatLaf, autor, licenca e os links do codigo no GitHub e no GitLab.
+Titulo da janela principal: `NMR5 RTU BitByte <versao> - Java`; das outras: `<nome> - NMR5 RTU BitByte`.
+
+### Registro de erro
+
+O exe nao tem console: um erro interno (hora, versao, thread e pilha) e os avisos do Swing/FlatLaf vao para
+`%LOCALAPPDATA%\NMR5\nmr5-rtu-bitbyte-java-erro.log` (Linux: `$XDG_STATE_HOME/nmr5/` ou `~/.local/state/nmr5/`). O
+app segue; fecha so por falta de memoria, invariante quebrada ou falha antes de abrir a janela.
 
 ## Versoes testadas
 
@@ -227,17 +188,15 @@ links do codigo no GitHub e no GitLab (clicaveis, abrem o navegador). O titulo d
 
 ## Limitacoes conhecidas
 
-- Exe unico e `.run`: nao leem o CSV externo (ver acima).
 - Exe unico: as pastas de cache das versoes ate 7.3.0 em `%LOCALAPPDATA%\NMR5_RTU_cache` (nome
   `nmr5-rtu-bitbyte-java-7.x.x-...`) nao sao apagadas sozinhas; podem ser apagadas a mao com o app fechado.
 - Instalador: pede administrador; sem esse direito, use o exe unico ou o zip. A 7.4.1 usa o mesmo script de
   instalador da 7.4.0, testado acima; o teste de atualizacao nao foi repetido com o instalador 7.4.1.
-- Calculadora: o INT16 calculado e truncado (como nos apps Python e C++). Por isso o INT16 do limite inferior (ex.:
-  6553 para 4 mA em 4-20 mA), digitado de volta como entrada INT16, da 3,99976 mA e aparece `FORA ESCALA`.
-- Conversor: numero com mais de 10 digitos aparece como entrada invalida. A regra nao conhece as excecoes por UTR
-  (ver "Alcance" acima): para elas so o banco responde.
-- Copia: `Copiar valor` e `Copiar linha` levam o texto como esta na celula; na tabela de UTRs a cota leva os espacos
-  de alinhamento (ex.: ` 108 `), e `Copiar linha com cabecalho` leva os espacos dos nomes das colunas.
+- Calculadora: o INT16 calculado e truncado (como nos outros apps). Por isso o INT16 do minimo (ex.: 6553 para
+  4 mA em 4-20 mA), digitado de volta como INT16, da 3,99976 mA e "Fora da escala".
+- Conversor: a regra nao conhece as excecoes por UTR (ver Pontos Digitais): para elas so o banco responde.
+- Teclado: atalhos, Tab entre os campos e os menus pelo mouse e pelas teclas do Swing (F10, setas, Enter, Esc);
+  Alt sozinho segue o comportamento do Swing, nao o do app Rust.
 - Os `.exe` nao tem assinatura de codigo (SmartScreen, ver acima).
 
 ---
@@ -267,7 +226,8 @@ Gradle Wrapper divergirem do manifesto).
 | NSIS | 3.12 (zip portatil, x86) | Instalador `-installer.exe` do Windows | `tools/versions.env` (`NSIS_*`); baixado pelo atalho para `.tools/nsis-<versao>/`; script em `tools/nsis/installer.nsi` | Trocar `NSIS_VERSION`, `NSIS_URL` e `NSIS_SHA256` (calcular do zip do SourceForge) |
 | jlink / jpackage | Os do JDK acima | Runtime minimo / app-image e `.deb` | `scripts/jlink-win.ps1:45`, `scripts/jlink-unix.sh:42` (modulos) | Rodar `jdeps --print-module-deps build/libs/nmr5-rtu-bitbyte-java-<versao>.jar` e ajustar a lista |
 | Gradle Wrapper | 9.9.1 | Build (nunca Gradle global) | `tools/versions.env` (`GRADLE_*`) e `gradle/wrapper/gradle-wrapper.properties` (`distributionUrl`, `distributionSha256Sum`) | `./gradlew wrapper --gradle-version <nova> --gradle-distribution-sha256-sum <sha de services.gradle.org/distributions/gradle-<nova>-bin.zip.sha256>` e repetir no manifesto |
-| JUnit | 6.1.3 (BOM) | Testes | `build.gradle:22` | Trocar a versao do `junit-bom` |
+| FlatLaf | 3.8 (Maven Central, 2026-11-04; jar SHA-256 `8d8489dee6b9512a669be7670fd2d010f6a7dcfb23b622329ce3c61f8529e76b`) | Look and feel da tela (Apache 2.0), dentro do jar, sem a biblioteca nativa | `build.gradle` (`implementation`) e `nmr5.App.FLATLAF_VERSION` (um teste compara) | Trocar a versao nos dois lugares, rodar os testes e capturar os 7 temas |
+| JUnit | 6.1.3 (BOM) | Testes | `build.gradle` (`junit-bom`) | Trocar a versao do `junit-bom` |
 | zip, fakeroot, dpkg-deb, binutils | 3.0 / 1.37 / 1.22 / 2.44 (Debian 13) | `.zip` e `.deb` no Debian; `objcopy` para o `jlink --strip-debug` | Pacotes apt (o atalho confere e imprime a linha `sudo apt install`) | `sudo apt upgrade` |
 | curl (ou wget) | Do sistema | Baixar o JDK no Debian (no Windows: `Invoke-WebRequest`) | -- | -- |
 | Visual Studio / MSVC | VS 2026 (18) Community, toolset 14.5x, x64 + ARM64 | SO para recompilar o launcher `tools/sfx` (opcional) | `tools/sfx/build_launcher.ps1` (acha via vswhere) | Atualizar o VS e rodar `build_launcher.ps1` |
@@ -363,9 +323,9 @@ A pasta `runtimes/` traz os instaladores oficiais do Java (Eclipse Temurin JRE 2
 
 | Tabela | Fonte | Verificacao |
 |---|---|---|
-| Cores de fios (cabos de UTR) | Documento Itaipu `6006-DC-7199-E R1`, "Tabla de correspondencia para diagramas de interconexiones - cables para TADMIC y SCADA", copia em `docs/6006-DC-7199-E_R1.pdf` | `CableTableSourceTest` fixa as linhas agrupadas do documento; em 2026-11-13 o fio do grupo II Laranja foi corrigido de 61-99 para 61-69 |
-| Localizacao das UTRs | Configuracao do SCADA NMR5 (UTRs e seus canais/enlaces de comunicacao); nao ha documento publicado | Logic = `RTUNUM` e Link = `PHYADD` conferidos com a base NMR5 de 2026-07-14 nas UTRs IEC 60870-5-101; UTR506 e UTR506-1 usam IEC 60870-5-104 e mantem o Link historico, com observacao abaixo da tabela. SEMD1 e SEMD3 (66 linhas no total) so tem Logic e Link: os campos de localizacao nao existem na base e aparecem como `-` |
-| Canais e protocolos das UTRs | Base SCADA NMR5 de 2026-07-14 (`docs/nmr5_db4_2026-07-14`: `RANGER_SORTU` + `RANGER_SOPCP`), gerada em `data/rtu_channel_rows.csv` por `uv run --no-project python tools/gen_rtu_channel_table.py data/rtu_channel_rows.csv` e copiada em `TableData.RTU_CHANNEL_DATA` | `RtuChannelTableTest` compara as 66 linhas do app com o CSV e fixa UTR501, UTR506, UTR506-1 e SEMD3 |
+| Cores de fios (cabos de UTR) | Documento Itaipu `6006-DC-7199-E R1`, "Tabla de correspondencia para diagramas de interconexiones - cables para TADMIC y SCADA", copia em `docs/6006-DC-7199-E_R1.pdf`; dados em `resources/data/cable_rows.csv` | `DataTest` fixa as linhas agrupadas e os 54 condutores do documento |
+| Localizacao das UTRs | Configuracao do SCADA NMR5 (UTRs e seus canais/enlaces de comunicacao); nao ha documento publicado; `resources/data/rtu_rows.csv` (o mesmo CSV dos apps Rust e Python) | Logic = `RTUNUM` e Link = `PHYADD` conferidos com o banco do SCADA nas UTRs IEC 60870-5-101; UTR506 e UTR506-1 usam IEC 60870-5-104 e mantem o Link historico. SEMD1 e SEMD3 (66 linhas no total) so tem Logic e Link: os campos de localizacao nao existem no banco e aparecem como `-` |
+| Canais e protocolos das UTRs | Banco do SCADA (`docs/banco_scada`: `RANGER_SORTU` + `RANGER_SOPCP`), gerada em `resources/data/rtu_channel_rows.csv` por `uv run --no-project python tools/gen_rtu_channel_table.py` | `DataTest` compara as 66 linhas com o extrato do banco e fixa UTR501, UTR506, UTR506-1 e SEMD3 |
 
 Ao alterar uma tabela, cite a fonte aqui e atualize o teste correspondente.
 
@@ -373,18 +333,15 @@ Ao alterar uma tabela, cite a fonte aqui e atualize o teste correspondente.
 
 ```
 NMR5_RTU_BitByte_Java/
-|-- src/                          # 23 arquivos .java
-|   |-- bitbyte/MyJFrame.java      # UI principal (Swing)
-|   |-- bitbyte/AnalogCalculatorPanel.java  # Janela da calculadora analogica
-|   |-- bitbyte/AnalogChartPanel.java  # Grafico da calculadora (engenharia x INT16)
-|   |-- bitbyte/AppInfo.java       # Nome de exibicao, slug, versao e texto do Sobre
-|   |-- operacoes/Calculos.java    # Logica de conversao
-|   |-- operacoes/AnalogCalculator.java  # Calculo analogico (Raw Counts BIAS/SCALE)
-|   |-- operacoes/NumberInput.java # Gramatica dos campos numericos
-|   |-- rtu_location/              # Tabelas RTU, canais/protocolos e cores de cabos
-|   `-- utils/                     # Listeners e utilitarios
-|-- data/rtu_channel_rows.csv      # Canais e protocolos das UTRs (saida de tools/gen_rtu_channel_table.py)
-|-- test/                         # Testes (JUnit)
+|-- src/nmr5/                     # Logica sem Swing, modulos do app Rust (App, Analog, Bitbyte, Data, Search,
+|                                 #   Layout, Theme, Display)
+|-- src/nmr5/ui/                  # Tela Swing: Main (janela, menus, abas), AnalogTab, DigitalTab, TableTab,
+|                                 #   DataTable, Chart, About, GuideWindow, Ui (medidas e FlatLaf)
+|-- src/bitbyte, operacoes, rtu_location, utils  # Tela 7.x, fora do build (aguarda aprovacao para remover)
+|-- resources/data/*.csv          # UTRs, canais e cabos (os mesmos CSV dos apps Rust e Python)
+|-- resources/guia/               # Guia NMR5 (guia.html + img; web/ = copia para o navegador)
+|-- test/nmr5/                    # Testes (JUnit): vetores do Rust, extrato do banco, documento 6006
+|-- docs/banco_scada/             # Extrato do banco do SCADA (fonte de rtu_channel_rows.csv)
 |-- scripts/                       # Scripts de build e empacotamento (jlink, jpackage, atalhos)
 |-- tools/versions.env             # Manifesto: versoes, URLs e SHA-256 das ferramentas do build
 |-- tools/sfx/                     # Launcher de arquivo unico (.exe / .run), ver tools/sfx/README.md
@@ -496,7 +453,8 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.4.2 | Gradle Wrapper | 25 | SCALE da calculadora corrigido (valor em INT16 32767, como o SCADA) |
 | v7.5.0 | Gradle Wrapper | 25 | Calculadora no formato da planilha: transdutor, unipolar/bipolar, BIAS/SCALE -> faixa, campos que recalculam sem apagar, tabela de 5 pontos, grafico; titulo curto; Sobre com links |
 | v7.6.0 | Gradle Wrapper | 25 | Conversor digital: quatro blocos de 2 bits inteiros da Secao 21 do SDRM (36086 dava erro), nomes BITBYT/PNTNO do banco, tabela de faixas na tela; licenca GPL v2 ou posterior |
-| **v7.7.0** | **Gradle Wrapper** | **25** | **SCALE = Range sup direto (teste da faixa extrema), textos novos do alcance do SOSTAT, sem rodape com nome, Guia NMR5 revisado, grafico com eixo ENG** |
+| v7.7.0 | Gradle Wrapper | 25 | SCALE = Range sup direto (teste da faixa extrema), textos novos do alcance do SOSTAT, sem rodape com nome, Guia NMR5 revisado, grafico com eixo ENG |
+| **v8.0.0** | **Gradle Wrapper** | **25** | **Interface e estrutura do app Rust 2.0.0: cinco abas, FlatLaf, 7 temas, textos com acentos, dados num CSV embutido, registro de erro; Java 8 em legado_java8/** |
 
 ---
 
@@ -519,8 +477,10 @@ Apos o primeiro build (que baixa dependencias JUnit):
 ## Licenca
 
 Licenca: GPL v2 ou posterior (SPDX `GPL-2.0-or-later`; texto em [LICENSE](LICENSE), que vai tambem no JAR, nos zips,
-no exe unico, no instalador e nos pacotes Debian). O Java embutido mantem a licenca
-dele (ver `runtimes/README.md`).
+no exe unico, no instalador e nos pacotes Debian). O pacote distribuido (jar, exe, zip, instalador, .deb) inclui o
+FlatLaf (Apache License 2.0, `META-INF/LICENSE-flatlaf` no jar), que so combina com a GPL versao 3: por isso o
+pacote e distribuido sob a GPL versao 3 (texto em [LICENSE-GPL-3.0](LICENSE-GPL-3.0), que vai junto). O Java
+embutido mantem a licenca dele (ver `runtimes/README.md`).
 
 ## Regras do Repositorio
 

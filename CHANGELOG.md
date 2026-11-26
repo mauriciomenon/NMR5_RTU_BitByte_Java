@@ -4,6 +4,41 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 8.0.0 - 2026-11-26
+
+Interface e estrutura do app Rust 2.0.0: mesma tela, mesmos textos (com acentos), mesmos dados e mesmos testes de
+referencia dos cinco apps NMR5.
+
+### Mudou
+- Uma janela com cinco abas: Pontos Analogicos, Pontos Digitais, Localizacao das UTRs, Canais e Protocolos e Cabos
+  (antes conversor na janela principal e calculadora, tabelas e grafico em janelas separadas). Menus Arquivo,
+  Editar, Exibir, Configuracoes e Ajuda com os atalhos do Rust (Ctrl+1 a Ctrl+5, Ctrl+G, F1, Ctrl+C,
+  Ctrl+Shift+C, Ctrl+A, Ctrl+Q); separador antes de "Grafico da escala" e de "Copiar IP e porta".
+- Visual FlatLaf 3.8 (antes Nimbus): fonte Segoe UI 14 px, medidas do Rust (linhas de tabela de 32 px, botoes e
+  campos de 33 px, conteudo de no maximo 1240 px centralizado). O pacote com o FlatLaf (Apache 2.0) e distribuido
+  como GPLv3 (texto em LICENSE-GPL-3.0); o codigo do app continua GPL v2 ou posterior.
+- Pontos Analogicos: transdutor 0-20/4-20 mA, Unipolar/Bipolar, oito campos (Valor de ENG minimo/maximo, BIAS,
+  SCALE, Valor de ENG, Corrente, INT16, HEX16), "Dentro da escala"/"Fora da escala (...)", grafico pequeno ao lado
+  dos campos e tabela de 5 pontos com a linha "Atual". Sairam o transdutor "outro", os limites em mA e o "Medido".
+- Grafico da escala em janela propria que acompanha a aba; o ponto vermelho se arrasta com o mouse, contagem a
+  contagem.
+- Pontos Digitais: uma linha por sentido (BITBYTE -> PNTNO e PNTNO -> BITBYTE) com Converter; a unica mensagem e
+  "Entrada invalida."; tabela "Faixas definidas" com S_F, equacoes alinhadas e d em italico; bloco Referencia.
+- Tabelas: colunas espacadas pelo centro (regra dos cinco apps), sem barra de rolagem visivel, sem coluna de numero
+  da linha. Busca so em Localizacao das UTRs, com "Ir" que marca as celulas pela cor do texto. Copia como no Rust
+  (Copiar valor, Copiar linha, Copiar tabela, Copiar cabecalho, Copiar IP e porta); duplo clique copia a celula.
+- Temas: os 7 do Rust (Gruvbox, Escuro, Claro, Cinza, Azul, Dracula e Rust, o padrao) e o quadradinho a direita das
+  abas; a escolha fica nas preferencias Java com a chave do Rust (um tema 7.x gravado volta como Rust).
+- Sobre em janela propria (600 x 412, OK, Enter ou Esc): "Versao 8.0.0 - commit <hash> - <data>" no build oficial,
+  "dev" fora dele.
+- Guia NMR5 da fonte comum (com acentos, sem nome nem data do banco) e Ajuda > Guia no navegador, que grava a copia
+  web em `%LOCALAPPDATA%\NMR5\guia` e abre no navegador.
+- Dados num CSV embutido no jar (`resources/data/*.csv`, os mesmos do Rust e do Python); saiu a leitura de CSV
+  externo. `docs/nmr5_db4_2026-07-14` passou a `docs/banco_scada`.
+- Erros sem console: excecoes nao tratadas e avisos do Swing/FlatLaf vao para
+  `%LOCALAPPDATA%\NMR5\nmr5-rtu-bitbyte-java-erro.log`; o app segue, salvo falta de memoria, invariante quebrada ou
+  falha antes da janela principal.
+- O Java 8 (Bitbyte/, build.xml, nbproject/, jars JDK 8 e XMLs do Launch4j) foi para `legado_java8/`, sem mudanca.
 - Icone novo ("SCADA" sobre "NMR5"; em 16-24 px so "NMR5") no exe, no exe unico, no instalador, no menu do Linux,
   no .app do macOS e nas janelas (antes as janelas mostravam o icone padrao do Java).
 

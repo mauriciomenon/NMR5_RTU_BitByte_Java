@@ -154,6 +154,10 @@ public final class Theme {
 
     /** Keep theme `index` for the next run. Settings that cannot be written only lose the choice (logged). */
     public static void save(int index) {
+        // Capture scripts (-Dnmr5.capture=true) switch themes without touching the user's settings.
+        if (Boolean.getBoolean("nmr5.capture")) {
+            return;
+        }
         try {
             Preferences node = settings();
             node.put(KEY, THEMES.get(index).key());
