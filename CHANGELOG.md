@@ -4,7 +4,7 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
-## 8.0.0 - nao publicada
+## 8.0.0 - 2026-12-25
 
 Interface e estrutura do app Rust 2.0.0: mesma tela, mesmos textos (com acentos), mesmos dados e mesmos testes de
 referencia dos cinco apps NMR5.
