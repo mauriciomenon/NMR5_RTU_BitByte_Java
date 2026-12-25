@@ -79,10 +79,7 @@ CONTROLE*.md
 .github/copilot-instructions.md
 .agents/
 .clawness/
-.claude/
 .codex/
-.copilot/
-.cursor/
 .gemini/
 .opencode/
 docs/local/
