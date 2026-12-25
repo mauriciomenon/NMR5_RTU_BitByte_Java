@@ -404,8 +404,9 @@ public final class Main {
         return row >= 0 && row < rows.size() && col >= 0 && col < rows.get(row).size() ? rows.get(row).get(col) : "";
     }
 
-    private static JTextComponent focusedField() {
-        Component owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
+    /** The text field with the focus, also while a menu is open: the menu holds the focus only for a moment. */
+    static JTextComponent focusedField() {
+        Component owner = KeyboardFocusManager.getCurrentKeyboardFocusManager().getPermanentFocusOwner();
         return owner instanceof JTextComponent field ? field : null;
     }
 

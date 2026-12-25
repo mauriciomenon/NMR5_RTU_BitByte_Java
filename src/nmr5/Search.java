@@ -23,7 +23,7 @@ public final class Search {
 
     /** Indexes of the rows with the (trimmed) text in any cell; every row for an empty text. */
     public static List<Integer> matchingRows(List<List<String>> rows, String text) {
-        String needle = fold(text.strip());
+        String needle = fold(Analog.trimPy(text));
         return IntStream.range(0, rows.size())
             .filter(i -> needle.isEmpty() || rows.get(i).stream().anyMatch(cell -> fold(cell).contains(needle)))
             .boxed().toList();
@@ -31,7 +31,7 @@ public final class Search {
 
     /** "Ir": the cells (row, column) holding the (trimmed) text; none for an empty text. */
     public static Set<Data.Cell> matchingCells(List<List<String>> rows, String text) {
-        String needle = fold(text.strip());
+        String needle = fold(Analog.trimPy(text));
         Set<Data.Cell> cells = new HashSet<>();
         for (int r = 0; !needle.isEmpty() && r < rows.size(); r++) {
             for (int c = 0; c < rows.get(r).size(); c++) {

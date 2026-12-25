@@ -161,6 +161,10 @@ public final class Analog {
         if (x == 0.0) {
             return "0";
         }
+        // A result past the double range (a range field of 300 digits) has no number to show.
+        if (!Double.isFinite(x)) {
+            return Bitbyte.NO_VALUE;
+        }
         BigDecimal exact = new BigDecimal(x);
         BigDecimal rounded = exact.round(new MathContext(precision, RoundingMode.HALF_EVEN));
         int exp = rounded.precision() - rounded.scale() - 1;

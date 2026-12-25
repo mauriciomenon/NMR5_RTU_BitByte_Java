@@ -185,7 +185,8 @@ app segue; fecha so por falta de memoria, invariante quebrada ou falha antes de 
   (com administrador) por cima do 7.3.0; a desinstalacao remove pasta, atalho e entrada do registro. O instalador
   da 8.0.0 usa o mesmo script e nao foi instalado nesta rodada.
 - Java embutido: Eclipse Temurin 25.0.5+8. JAR: Temurin 25.0.5+8.
-- Debian 13 amd64 (WSL): build oficial e testes automaticos; as telas nao foram exercitadas no Linux nesta rodada.
+- Debian 13 amd64 (WSL), 7.x: build oficial e testes automaticos; as telas nao foram exercitadas no Linux. O pacote
+  Debian da 8.0.0 nao foi gerado.
 
 ## Limitacoes conhecidas
 

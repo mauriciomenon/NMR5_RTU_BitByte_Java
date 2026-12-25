@@ -2,8 +2,12 @@ package nmr5.ui;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.Component;
+import java.awt.DefaultKeyboardFocusManager;
+import java.awt.KeyboardFocusManager;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -14,10 +18,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.swing.JComponent;
 import javax.swing.JEditorPane;
+import javax.swing.JRootPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLDocument;
+import nmr5.Bitbyte;
 import org.junit.jupiter.api.Test;
 
 /** Screen tables that need no window (headless): menus and keys, tab names, icons, the guide and its web copy. */
@@ -46,6 +55,51 @@ class UiTest {
         assertEquals("shift ctrl pressed C", Main.KEYS.get(Main.Command.COPY_TABLE).toString());
         assertEquals("pressed F1", Main.KEYS.get(Main.Command.GUIDE).toString());
         assertEquals(11, Main.KEYS.size());
+    }
+
+    // Editar > Copiar with the mouse: the open menu has the focus for a moment, the field keeps the permanent one.
+    @Test
+    void menuActsOnTheFocusedField() {
+        JTextField field = new JTextField("36086");
+        KeyboardFocusManager before = KeyboardFocusManager.getCurrentKeyboardFocusManager();
+        KeyboardFocusManager.setCurrentKeyboardFocusManager(new DefaultKeyboardFocusManager() {
+            @Override
+            public Component getFocusOwner() {
+                return new JRootPane();
+            }
+
+            @Override
+            public Component getPermanentFocusOwner() {
+                return field;
+            }
+        });
+        try {
+            assertSame(field, Main.focusedField());
+        } finally {
+            KeyboardFocusManager.setCurrentKeyboardFocusManager(before);
+        }
+    }
+
+    @Test
+    void tabLeavesATable() {
+        JTable table = new DataTable(null, Main.Tab.RTU, true).table();
+        assertTrue(table.getFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS)
+            .contains(KeyStroke.getKeyStroke("TAB")));
+        assertTrue(table.getFocusTraversalKeys(KeyboardFocusManager.BACKWARD_TRAVERSAL_KEYS)
+            .contains(KeyStroke.getKeyStroke("shift TAB")));
+    }
+
+    // The UTRs the calculation does not hold for are never cut (owner 20/11): the note breaks into more lines.
+    @Test
+    void noteBreaksInANarrowWindow() {
+        JComponent note = Ui.noteLine(Bitbyte.SCOPE_LINE, Bitbyte.EXCEPTIONS, null);
+        note.setBounds(0, 0, 2000, Ui.LINE_12);
+        assertEquals(Ui.LINE_12, note.getPreferredSize().height);
+        note.setBounds(0, 0, 900, Ui.LINE_12);
+        assertTrue(note.getPreferredSize().height >= 2 * Ui.LINE_12);
+        note.setBounds(0, 0, 2000, 2 * Ui.LINE_12);
+        assertEquals(Ui.LINE_12, note.getPreferredSize().height);
+        assertEquals(List.of("aa bb", "cc", "dddddd"), Ui.wrap("aa bb cc dddddd", 5, String::length));
     }
 
     // An error in an event goes to the log and the app goes on; only a critical one closes it.

@@ -292,6 +292,9 @@ class AnalogTest {
         c = calc(MA_4_20, UNIPOLAR, "0", "100");
         c.edit(Field.BIAS, "-1" + "0".repeat(308));
         assertEquals(outOfNumbers, c.status.text());
+        // Finite BIAS and SCALE, but the SCADA value of a row overflows: threw in fmtG.
+        List<String> row = Analog.analogRows(calc(MA_4_20, UNIPOLAR, "0", "9".repeat(305))).get(2);
+        assertEquals(List.of("19660", "--"), List.of(row.get(3), row.get(5)));
         for (String max : new String[] {"0.000000000001", "-0.000000000001", "0.0000000000001", "0"}) {
             assertEquals("M\u00ednimo igual ao m\u00e1ximo.", calc(MA_4_20, UNIPOLAR, "0", max).status.text(), max);
         }

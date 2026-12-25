@@ -15,10 +15,11 @@ import java.awt.LayoutManager;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.ToIntFunction;
-import javax.swing.AbstractButton;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -49,6 +50,8 @@ final class Ui {
     static final int FONT_PX = 14;
     /** Owner 20/11: text under a table, legends, notes and status messages; the Pontos Digitais table one size below 14. */
     static final int NOTE_PX = 12;
+    /** Space between the left and the right text of a note line. */
+    static final int NOTE_GAP = 16;
     static final int RANGES_PX = 13;
     /** GPUI lines are 1.618 x the font size: 23 px for 14 px text, 19 for 12, 21 for 13. */
     static final int LINE_14 = 23;
@@ -202,17 +205,50 @@ final class Ui {
 
     /**
      * One note line under a block (owner 20/11): `left` at the left edge, `right` on the same line ending at the right
-     * edge, in the note size and the `role` color.
+     * edge, in the note size and the `role` color. `right` breaks into more lines, still at the right, when it does not
+     * fit.
      */
     static JComponent noteLine(String left, String right, ToIntFunction<Theme.Palette> role) {
-        JPanel line = new JPanel(new BorderLayout(16, 0));
-        line.setOpaque(false);
-        line.setAlignmentX(Component.LEFT_ALIGNMENT);
-        line.add(text(left, NOTE_PX, Font.PLAIN, role), BorderLayout.WEST);
+        JLabel l = text(left, NOTE_PX, Font.PLAIN, role);
         JLabel r = text(right, NOTE_PX, Font.PLAIN, role);
         r.setHorizontalAlignment(JLabel.RIGHT);
+        JPanel line = new JPanel(new BorderLayout(NOTE_GAP, 0)) {
+            @Override
+            public void setBounds(int x, int y, int width, int height) {
+                super.setBounds(x, y, width, height);
+                List<String> lines = wrap(right, width - l.getPreferredSize().width - NOTE_GAP,
+                    s -> textWidth(r, s, NOTE_PX, Font.PLAIN));
+                String shown = lines.size() < 2 ? right
+                    : "<html><div align='right'>" + String.join("<br>", lines) + "</div></html>";
+                if (width > 0 && !shown.equals(r.getText())) {
+                    r.setText(shown);
+                    fixHeight(this, lines.size() * LINE_12);
+                    revalidate();
+                }
+            }
+        };
+        line.setOpaque(false);
+        line.setAlignmentX(Component.LEFT_ALIGNMENT);
+        line.add(l, BorderLayout.WEST);
         line.add(r, BorderLayout.CENTER);
         return fixHeight(line, LINE_12);
+    }
+
+    /** `text` broken at spaces into lines of at most `room` px; a word wider than that has its own line. */
+    static List<String> wrap(String text, int room, ToIntFunction<String> width) {
+        List<String> lines = new ArrayList<>();
+        String line = "";
+        for (String word : text.split(" ")) {
+            String longer = line.isEmpty() ? word : line + " " + word;
+            if (line.isEmpty() || width.applyAsInt(longer) <= room) {
+                line = longer;
+            } else {
+                lines.add(line);
+                line = word;
+            }
+        }
+        lines.add(line);
+        return lines;
     }
 
     /** One legend line under a table, in the note size: `left`, `tabs` tabs of space, `right`. */
@@ -368,10 +404,6 @@ final class Ui {
     /** Width of `text` in the app font at `px`, measured as Swing draws it. */
     static int textWidth(Component c, String text, int px, int style) {
         return c.getFontMetrics(font(px, style)).stringWidth(text);
-    }
-
-    static void hand(AbstractButton b) {
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
     /**

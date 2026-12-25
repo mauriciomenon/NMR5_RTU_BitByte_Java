@@ -42,6 +42,14 @@ referencia dos cinco apps NMR5.
 - Icone novo ("SCADA" sobre "NMR5"; em 16-24 px so "NMR5") no exe, no exe unico, no instalador, no menu do Linux,
   no .app do macOS e nas janelas (antes as janelas mostravam o icone padrao do Java).
 
+### Corrigido (2026-12-25, antes do lancamento)
+- Editar > Copiar e Editar > Selecionar tudo, pelo menu, valem para o campo de texto com o foco (o menu aberto tirava
+  o foco e copiava a tabela).
+- Tab e Shift+Tab saem das tabelas.
+- Janela estreita: as notas a direita quebram em mais linhas em vez de terminar em "...".
+- Valor de ENG maximo com mais de 300 algarismos: a celula sem numero mostra "--" (dava erro no log a cada tecla).
+- Busca com espaco nao separavel colado encontra a UTR.
+
 ## 7.7.0 - 2026-11-18
 
 Rodada 3 dos cinco apps NMR5: mesmos textos, mesmo calculo e mesmos vetores de teste.
