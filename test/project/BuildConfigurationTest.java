@@ -152,6 +152,8 @@ public class BuildConfigurationTest {
         assertTrue(gradle.contains("'Build-Commit'") && gradle.contains("'Build-Date'"));
         assertTrue(readProjectFile("scripts/build-dist.ps1").contains("-PbuildCommit="));
         assertTrue(readProjectFile("scripts/build-dist.sh").contains("-PbuildCommit="));
+        assertTrue(readProjectFile("scripts/build-dist.ps1").contains("-PbuildDate="));
+        assertTrue(readProjectFile("scripts/build-dist.sh").contains("-PbuildDate="));
     }
 
     // tools/versions.env is the single source of truth for tool versions, URLs and checksums.

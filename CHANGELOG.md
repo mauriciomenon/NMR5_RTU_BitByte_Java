@@ -4,7 +4,7 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
-## 8.0.0 - 2026-11-26
+## 8.0.0 - nao publicada
 
 Interface e estrutura do app Rust 2.0.0: mesma tela, mesmos textos (com acentos), mesmos dados e mesmos testes de
 referencia dos cinco apps NMR5.
@@ -42,7 +42,7 @@ referencia dos cinco apps NMR5.
 - Icone novo ("SCADA" sobre "NMR5"; em 16-24 px so "NMR5") no exe, no exe unico, no instalador, no menu do Linux,
   no .app do macOS e nas janelas (antes as janelas mostravam o icone padrao do Java).
 
-### Corrigido (2026-12-25, antes do lancamento)
+### Corrigido
 - Editar > Copiar e Editar > Selecionar tudo, pelo menu, valem para o campo de texto com o foco (o menu aberto tirava
   o foco e copiava a tabela).
 - Tab e Shift+Tab saem das tabelas.
