@@ -41,15 +41,15 @@ jar {
     manifest {
         attributes(
             'Main-Class': appMainClass,
-            // bitbyte.AppInfo reads the version from here (window title and About).
+            // nmr5.App reads the version from here (window title and Sobre).
             'Implementation-Version': project.version,
             'Bundle-License': 'GPL-2.0-or-later'
         )
-        // Only the official shortcuts (scripts/build-dist.*) pass these; About shows "build dev" without them.
-        def buildNumber = findProperty('buildNumber')
+        // Only the official shortcuts (scripts/build-dist.*) pass these; Sobre shows "dev" without them.
+        def buildCommit = findProperty('buildCommit')
         def buildDate = findProperty('buildDate')
-        if (buildNumber && buildDate) {
-            attributes('Build-Number': buildNumber, 'Build-Date': buildDate)
+        if (buildCommit && buildDate) {
+            attributes('Build-Commit': buildCommit, 'Build-Date': buildDate)
         }
     }
     // The universal jar carries the license text too.
@@ -58,10 +58,15 @@ jar {
 
 apply from: 'distribution.gradle'
 
+// The 7.x screen (packages bitbyte, operacoes, rtu_location, utils) and its tests stay in the tree, out of the
+// build, until the owner approves their removal; the app is nmr5 (logic) and nmr5.ui (screen).
+def oldScreen = ['bitbyte/**', 'operacoes/**', 'rtu_location/**', 'utils/**']
+
 sourceSets {
     main {
         java {
             setSrcDirs(['src'])
+            exclude oldScreen
         }
         resources {
             setSrcDirs(['resources'])
@@ -70,6 +75,7 @@ sourceSets {
     test {
         java {
             setSrcDirs(['test'])
+            exclude oldScreen
         }
         resources {
             setSrcDirs([])

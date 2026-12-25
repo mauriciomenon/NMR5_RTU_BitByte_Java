@@ -30,14 +30,14 @@ if (Test-Path (Join-Path $repo '.git')) {
     }
     Write-Host "Source: $(& git -C $repo describe --tags --always) ($(& git -C $repo rev-parse HEAD))"
 }
-# Build number and UTC date shown in About (jar manifest); without git the app shows "build dev".
+# Commit and UTC date shown in Sobre (jar manifest); without git the app shows "dev".
 $stamp = @()
 if (Test-Path (Join-Path $repo '.git')) {
-    $buildNumber = (& git -C $repo rev-list --count HEAD).Trim()
-    if ($LASTEXITCODE -ne 0) { throw "git rev-list failed ($LASTEXITCODE)" }
+    $buildCommit = (& git -C $repo rev-parse HEAD).Trim()
+    if ($LASTEXITCODE -ne 0) { throw "git rev-parse failed ($LASTEXITCODE)" }
     $buildDate = [DateTime]::UtcNow.ToString('yyyy-MM-dd')
-    $stamp = @("-PbuildNumber=$buildNumber", "-PbuildDate=$buildDate")
-    Write-Host "Build: $buildNumber ($buildDate)"
+    $stamp = @("-PbuildCommit=$buildCommit", "-PbuildDate=$buildDate")
+    Write-Host "Build: $buildCommit ($buildDate)"
 }
 
 # Clean intermediates only. dist\w11\<arch> is replaced only after build, tests and packaging pass;

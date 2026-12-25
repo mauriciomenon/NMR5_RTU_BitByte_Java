@@ -1,4 +1,4 @@
-package bitbyte;
+package nmr5;
 
 import org.junit.jupiter.api.Test;
 
@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** REGRA_X11: the message when Swing cannot reach X11, per distribution family and cause. */
-public class LinuxDisplayTest {
+public class DisplayTest {
 
     private static final String HELP = "Ajuda: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java#linux-x11-e-wayland";
     private static final String DEBIAN = "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\"\nID=debian\n";
@@ -26,51 +26,51 @@ public class LinuxDisplayTest {
     void noXServerOnWaylandAsksForXWayland() {
         assertEquals(lines("X11 indisponivel.", "Servidor X nao definido (DISPLAY)",
             "Debian GNU/Linux 13 (trixie): sudo apt install xwayland", HELP),
-            LinuxDisplay.message(null, "wayland-0", DEBIAN, null));
+            Display.message(null, "wayland-0", DEBIAN, null));
         assertEquals(lines("X11 indisponivel.", "Servidor X nao definido (DISPLAY)",
-            "Arch Linux: sudo pacman -S xorg-xwayland", HELP), LinuxDisplay.message("", "wayland-0", ARCH, null));
+            "Arch Linux: sudo pacman -S xorg-xwayland", HELP), Display.message("", "wayland-0", ARCH, null));
         assertEquals(lines("X11 indisponivel.", "Servidor X nao responde (DISPLAY=:0)",
             "Fedora Linux 43 (Workstation Edition): sudo dnf install xorg-x11-server-Xwayland", HELP),
-            LinuxDisplay.message(":0", "wayland-0", FEDORA, null));
+            Display.message(":0", "wayland-0", FEDORA, null));
     }
 
     @Test
     void noServerAndNoWaylandHasNoCommand() {
         assertEquals(lines("X11 indisponivel.", "Servidor X nao definido (DISPLAY)", HELP),
-            LinuxDisplay.message(null, null, DEBIAN, null));
+            Display.message(null, null, DEBIAN, null));
     }
 
     @Test
     void missingLibraryNamesThePackageOfTheFamily() {
         assertEquals(lines("X11 indisponivel.", "libXtst.so.6 nao instalada", "Ubuntu 24.04.3 LTS: sudo apt install libxtst6",
-            HELP), LinuxDisplay.message(":0", null, UBUNTU, "libXtst.so.6"));
+            HELP), Display.message(":0", null, UBUNTU, "libXtst.so.6"));
         assertEquals(lines("X11 indisponivel.", "libXi.so.6 nao instalada",
             "Fedora Linux 43 (Workstation Edition): sudo dnf install libXi", HELP),
-            LinuxDisplay.message(":0", null, FEDORA, "libXi.so.6"));
+            Display.message(":0", null, FEDORA, "libXi.so.6"));
         assertEquals(lines("X11 indisponivel.", "libXext.so.6 nao instalada", "Rocky Linux 10.0: sudo dnf install libXext",
-            HELP), LinuxDisplay.message(":0", null, ROCKY, "libXext.so.6"));
+            HELP), Display.message(":0", null, ROCKY, "libXext.so.6"));
         assertEquals(lines("X11 indisponivel.", "libXrender.so.1 nao instalada", "Arch Linux: sudo pacman -S libxrender",
-            HELP), LinuxDisplay.message(":0", null, ARCH, "libXrender.so.1"));
+            HELP), Display.message(":0", null, ARCH, "libXrender.so.1"));
         assertEquals(lines("X11 indisponivel.", "libX11.so.6 nao instalada",
             "openSUSE Tumbleweed: sudo zypper install libX11-6", HELP),
-            LinuxDisplay.message(":0", null, OPENSUSE, "libX11.so.6"));
+            Display.message(":0", null, OPENSUSE, "libX11.so.6"));
     }
 
     @Test
     void otherDistributionListsTheLibraryWithoutCommand() {
         assertEquals(lines("X11 indisponivel.", "libXtst.so.6 nao instalada", HELP),
-            LinuxDisplay.message(":0", null, GENTOO, "libXtst.so.6"));
+            Display.message(":0", null, GENTOO, "libXtst.so.6"));
         assertEquals(lines("X11 indisponivel.", "Servidor X nao definido (DISPLAY)", HELP),
-            LinuxDisplay.message(null, "wayland-0", "", null));
+            Display.message(null, "wayland-0", "", null));
     }
 
     @Test
     void missingLibraryIsReadFromTheLinkError() {
         UnsatisfiedLinkError link = new UnsatisfiedLinkError("/opt/nmr5-rtu-bitbyte-java/lib/runtime/lib/libawt_xawt.so:"
             + " libXtst.so.6: cannot open shared object file: No such file or directory");
-        assertEquals("libXtst.so.6", LinuxDisplay.missingLibrary(link));
-        assertEquals("libXtst.so.6", LinuxDisplay.missingLibrary(new ExceptionInInitializerError(link)));
-        assertNull(LinuxDisplay.missingLibrary(new java.awt.AWTError("Can't connect to X11 window server using ':0'")));
+        assertEquals("libXtst.so.6", Display.missingLibrary(link));
+        assertEquals("libXtst.so.6", Display.missingLibrary(new ExceptionInInitializerError(link)));
+        assertNull(Display.missingLibrary(new java.awt.AWTError("Can't connect to X11 window server using ':0'")));
     }
 
 }

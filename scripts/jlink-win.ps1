@@ -42,7 +42,7 @@ if ($parent) {
 
 # Module set reported by jdeps for the app jar. No --module-path: jlink uses JAVA_HOME\jmods when
 # present, otherwise links from the run-time image (Temurin 24+ ships without jmods).
-$MODULES = @('java.base', 'java.desktop', 'java.logging')
+$MODULES = @('java.base', 'java.desktop', 'java.logging', 'java.prefs')
 
 & $jlink `
   --add-modules ($MODULES -join ',') `

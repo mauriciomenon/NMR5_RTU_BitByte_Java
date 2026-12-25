@@ -3,12 +3,14 @@
 ## Identity
 - Display name: NMR5 RTU BitByte (Java) (window title, About, Start menu, installer, .desktop)
 - Slug: nmr5-rtu-bitbyte-java (jar, exe, asset prefix, .deb Package, Linux command, cache id prefix)
-- Both live in src/bitbyte/AppInfo.java and distribution.gradle (appName, appDisplayName); a test compares them
+- Both live in src/nmr5/App.java and distribution.gradle (appName, appDisplayName); a test compares them
 - "BitByte" alone is the SCADA address format the app converts (NOT BiByte -- historical typo, corrected)
 - Old names kept on purpose only for upgrades: .deb Conflicts/Replaces/Provides bibyte, bitbyte; installer removes
   the old uninstall key BitByte
-- Java package: bitbyte (lowercase)
-- Main class: bitbyte.MyJFrame
+- Java packages: nmr5 (logic, no Swing, the modules of the Rust app) and nmr5.ui (Swing screen; Look.java draws the Rust look on Metal, no runtime dependency: the package stays GPL v2)
+- Main class: nmr5.ui.Main
+- The 7.x screen (src/bitbyte, operacoes, rtu_location, utils and their tests) stays out of the build
+  (build.gradle exclude) until the owner approves its removal
 - Repo slug: mauriciomenon/NMR5_RTU_BitByte_Java (renamed 2026-11-14 from BiByte_java; the local folder may keep the old name)
 
 ## Branch
@@ -27,9 +29,11 @@
 
 ## Encoding
 - ASCII only in ALL tracked files (no accents, cedillas, special chars)
-- Exceptions: gradlew license text (never modify); docs/nmr5_db4_*/ NMR5 database extracts keep the original
-  Unicode (UTF-8, e.g. degree sign and m3 superscript in units), owner decision 2026-11-13
-- XML files with Latin-1 encoding in Bitbyte/ snapshot: do NOT touch
+- Java sources: ASCII with \u escapes for accents and arrows (screen texts are the Rust ones, with accents)
+- Exceptions: gradlew license text (never modify); docs/banco_scada/ NMR5 database extracts keep the original
+  Unicode (UTF-8, e.g. degree sign and m3 superscript in units), owner decision 2026-11-13; resources/data/*.csv and
+  resources/guia/web/ (copies of the Rust files, UTF-8 with accents), owner decision 2026-11-26
+- XML files with Latin-1 encoding in legado_java8/: do NOT touch
 
 ## Repo Rules
 - Shortcut products land in dist/<os>/<arch>/; Gradle prepareRelease products in build/release/<version>/; both are UPLOADED to the GitHub release
@@ -56,15 +60,14 @@
 - release-notes.gradle: release notes template loader
 - settings.gradle: rootProject.name = nmr5-rtu-bitbyte-java (names the jar)
 - gradle.properties: version, mainClassFqn, JVM args, WSLg cursor fix
-- src/bitbyte/AppInfo.java: display name, slug, repo URL, version (jar manifest), About text
+- src/nmr5/App.java: display name, slug, repo URLs, version (jar manifest), build label of Sobre, error log
 - scripts/variants/bitbyte.sh: Linux/macOS/WSLg launcher of the built jar (dev only)
 - scripts/variants/bitbyte.ps1: Windows PowerShell launcher of the built jar (dev only)
 
 ## Do NOT Touch
-- Bitbyte/ snapshot (legacy NetBeans tree, inactive, name has cedilla in filesystem)
+- legado_java8/: the Java 8 app (Bitbyte/ snapshot, build.xml Ant, nbproject/ NetBeans, release/compilacao/*.jar
+  JDK 8 builds, Launch4j XMLs; one file name has a cedilla), moved there byte for byte, inactive
 - gradlew (Gradle Wrapper binary -- original license)
-- release/compilacao/*.jar (guaranteed JDK 8 builds for legacy compat)
-- nbproject/ (legacy NetBeans config)
 
 ## CI
 - Owner rule (2026-11-14): builds and packages are generated LOCALLY with the root shortcuts; GitHub Actions only

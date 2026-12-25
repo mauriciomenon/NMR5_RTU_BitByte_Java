@@ -52,13 +52,13 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   fi
   echo "Source: $(git describe --tags --always) ($(git rev-parse HEAD))"
 fi
-# Build number and UTC date shown in About (jar manifest); without git the app shows "build dev".
+# Commit and UTC date shown in Sobre (jar manifest); without git the app shows "dev".
 stamp=()
 if git rev-parse --git-dir >/dev/null 2>&1; then
-  build_number="$(git rev-list --count HEAD)"
+  build_commit="$(git rev-parse HEAD)"
   build_date="$(date -u +%Y-%m-%d)"
-  stamp=("-PbuildNumber=${build_number}" "-PbuildDate=${build_date}")
-  echo "Build: ${build_number} (${build_date})"
+  stamp=("-PbuildCommit=${build_commit}" "-PbuildDate=${build_date}")
+  echo "Build: ${build_commit} (${build_date})"
 fi
 
 # Pinned tools (tools/versions.env): exports JAVA_HOME of the repo-local JDK, exit 3 when a manual step is needed.
