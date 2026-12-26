@@ -3,6 +3,7 @@
 
 # Shell scripts always LF (never CRLF)
 *.sh text eol=lf
+gradlew text eol=lf
 # Sourced by bash: a CRLF checkout would put \r in every value
 *.env text eol=lf
 
