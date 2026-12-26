@@ -2,12 +2,19 @@ package nmr5.ui;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.DefaultKeyboardFocusManager;
+import java.awt.Dimension;
 import java.awt.KeyboardFocusManager;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -20,12 +27,15 @@ import java.util.Map;
 import java.util.Set;
 import javax.swing.JComponent;
 import javax.swing.JEditorPane;
+import javax.swing.JPanel;
 import javax.swing.JRootPane;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.text.html.HTML;
 import javax.swing.text.html.HTMLDocument;
+import nmr5.Analog;
 import nmr5.Bitbyte;
 import org.junit.jupiter.api.Test;
 
@@ -78,6 +88,59 @@ class UiTest {
         } finally {
             KeyboardFocusManager.setCurrentKeyboardFocusManager(before);
         }
+    }
+
+    // Ctrl+C on an empty field or cell keeps what was copied before.
+    @Test
+    void copyingNothingKeepsTheClipboard() throws Exception {
+        Clipboard clipboard = new Clipboard("test");
+        for (String[] step : new String[][] {{"36086", "36086"}, {"", "36086"}, {"5798", "5798"}}) {
+            Main.copy(step[0], clipboard);
+            assertEquals(step[1], clipboard.getData(DataFlavor.stringFlavor));
+        }
+    }
+
+    // A selected cell never passes to another point when "Atual" comes, moves or goes.
+    @Test
+    void selectionEndsWhenThePointsMove() {
+        Analog.Calc calc = new Analog.Calc();
+        Main.Selection cell = new Main.Selection(Main.Tab.ANALOG, 2, 1);
+        Main.Selection all = new Main.Selection(Main.Tab.ANALOG, -1, 0);
+        Main.Selection other = new Main.Selection(Main.Tab.RTU, 2, 1);
+        Main.Shown before = analogTable(calc);
+        calc.edit(Analog.Field.ENG, "30");
+        Main.Shown now = analogTable(calc);
+        assertEquals("Atual", now.rows().get(2).get(0));
+        assertNull(Main.kept(cell, Main.Tab.ANALOG, before, now));
+        assertSame(all, Main.kept(all, Main.Tab.ANALOG, before, now));
+        assertSame(other, Main.kept(other, Main.Tab.ANALOG, before, now));
+        calc.edit(Analog.Field.ENG, "31");
+        assertSame(cell, Main.kept(cell, Main.Tab.ANALOG, now, analogTable(calc)));
+    }
+
+    private static Main.Shown analogTable(Analog.Calc calc) {
+        return Main.Shown.of(Analog.ANALOG_HEADERS, Analog.analogRows(calc));
+    }
+
+    // The wheel over a table that does not scroll moves the page (small screens).
+    @Test
+    void wheelOverAFixedTableScrollsThePage() {
+        JPanel content = new JPanel(new BorderLayout());
+        DataTable table = new DataTable(null, Main.Tab.ANALOG, false);
+        content.add(table);
+        content.setPreferredSize(new Dimension(100, 1000));
+        JScrollPane page = Ui.scrolled(content);
+        page.setSize(100, 200);
+        page.doLayout();
+        page.getViewport().doLayout();
+        table.dispatchEvent(new MouseWheelEvent(table, MouseEvent.MOUSE_WHEEL, 0, 0, 5, 5, 0, false,
+            MouseWheelEvent.WHEEL_UNIT_SCROLL, 1, 1));
+        assertTrue(page.getViewport().getViewPosition().y > 0);
+        // High enough: the content fills the page and nothing scrolls.
+        page.setSize(100, 1200);
+        page.doLayout();
+        page.getViewport().doLayout();
+        assertEquals(1200, page.getViewport().getView().getHeight());
     }
 
     @Test

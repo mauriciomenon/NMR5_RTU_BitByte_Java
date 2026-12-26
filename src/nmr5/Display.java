@@ -10,8 +10,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Linux: Swing draws only through X11 (this JDK has no Wayland backend, XWayland serves Wayland desktops). When
- * AWT cannot start, main prints a short message (what is missing, the install command of the distribution, the
+ * Linux and FreeBSD: Swing draws only through X11 (this JDK has no Wayland backend, XWayland serves Wayland desktops).
+ * When AWT cannot start, main prints a short message (what is missing, the install command of the distribution, the
  * README section) to stderr and exits with 2, instead of a Java stack trace. Owner rule REGRA_X11, 2026-11-18.
  */
 public final class Display {
@@ -29,14 +29,16 @@ public final class Display {
         "libXi.so.6", new String[] {"libxi6", "libXi", "libxi", "libXi6"},
         "libXrender.so.1", new String[] {"libxrender1", "libXrender", "libxrender", "libXrender1"},
         "libXtst.so.6", new String[] {"libxtst6", "libXtst", "libxtst", "libXtst6"});
-    private static final Pattern MISSING = Pattern.compile("(lib[\\w+-]+\\.so[.\\d]*): cannot open shared object file");
+    // The loader of Linux: "libX.so.N: cannot open shared object file"; of FreeBSD: Shared object "libX.so.N" not found.
+    private static final Pattern MISSING =
+        Pattern.compile("(lib[\\w+-]+\\.so[.\\d]*)(?:: cannot open shared object file|\" not found)");
 
     private Display() {
     }
 
-    /** null when the display works (or the system is not Linux); otherwise the message for stderr. */
+    /** null when the display works (or the system is not Linux nor FreeBSD); otherwise the message for stderr. */
     public static String check() {
-        if (!System.getProperty("os.name", "").toLowerCase().contains("linux")) {
+        if (!List.of("Linux", "FreeBSD").contains(System.getProperty("os.name"))) {
             return null;
         }
         String display = System.getenv("DISPLAY");
@@ -103,7 +105,7 @@ public final class Display {
         return -1;
     }
 
-    /** The library named by "libX.so.N: cannot open shared object file" in the error or its causes, or null. */
+    /** The library the loader did not find (MISSING), named in the error or its causes, or null. */
     static String missingLibrary(Throwable failure) {
         for (Throwable t = failure; t != null; t = t.getCause()) {
             Matcher m = MISSING.matcher(String.valueOf(t.getMessage()));

@@ -10,8 +10,11 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
+import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
+import java.awt.KeyboardFocusManager;
 import java.awt.LayoutManager;
+import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.net.URI;
@@ -24,12 +27,16 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.JToggleButton;
+import javax.swing.Scrollable;
 import javax.swing.UIManager;
 import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
@@ -299,13 +306,20 @@ final class Ui {
         return link;
     }
 
-    /** Opens an address in the default browser; a failure only goes to the log. */
+    /** Opens an address in the default browser; a failure shows it, to be opened by hand. */
     static void browse(URI uri) {
         try {
             Desktop.getDesktop().browse(uri);
         } catch (Exception e) {
             App.log("---- navegador: " + uri + ": " + e);
+            warn("N\u00e3o foi poss\u00edvel abrir o navegador:\n" + uri);
         }
+    }
+
+    /** A short message with OK over the window in use: something the user asked for was not done. */
+    static void warn(String message) {
+        JOptionPane.showMessageDialog(KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow(), message,
+            App.APP_SHORT_NAME, JOptionPane.PLAIN_MESSAGE);
     }
 
     /** "Unidades de Engenharia" over every label or header holding "ENG". */
@@ -377,6 +391,60 @@ final class Ui {
         JMenuItem item = new JMenuItem(label);
         item.addActionListener(e -> Main.copy(text));
         return item;
+    }
+
+    /** Sizes `frame` for a content of w x h px, no larger than the screen without its taskbar. */
+    static void pack(JFrame frame, int w, int h) {
+        frame.getRootPane().setPreferredSize(new Dimension(w, h));
+        frame.pack();
+        Rectangle area = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        frame.setSize(Math.min(frame.getWidth(), area.width), Math.min(frame.getHeight(), area.height));
+    }
+
+    /**
+     * `page` as high as its room; it scrolls only where that is lower than its content (small screens), with the wheel
+     * and the keys, without a visible bar (as the tables, owner 23/11).
+     */
+    static JScrollPane scrolled(JComponent page) {
+        JScrollPane scroll = new JScrollPane(new Page(page));
+        scroll.getVerticalScrollBar().setPreferredSize(new Dimension(0, 0));
+        scroll.setBorder(pad(0, 0, 0, 0));
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        return scroll;
+    }
+
+    private static final class Page extends JPanel implements Scrollable {
+        Page(JComponent page) {
+            super(new BorderLayout());
+            setOpaque(false);
+            add(page);
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(Rectangle visible, int orientation, int direction) {
+            return CONTROL_H;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(Rectangle visible, int orientation, int direction) {
+            return visible.height;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return getParent().getHeight() >= getPreferredSize().height;
+        }
     }
 
     /**

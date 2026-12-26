@@ -75,7 +75,8 @@ final class DigitalTab extends JPanel {
 
         @Override
         public Dimension preferredLayoutSize(Container parent) {
-            return new Dimension(0, max);
+            java.awt.Insets in = parent.getInsets();
+            return new Dimension(0, parent.getComponent(0).getPreferredSize().height + in.top + in.bottom);
         }
 
         @Override

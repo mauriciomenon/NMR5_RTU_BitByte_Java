@@ -84,7 +84,7 @@ final class Look {
             "TextArea.foreground", "TabbedPane.foreground", "Table.foreground", "TableHeader.foreground",
             "MenuBar.foreground", "Menu.foreground", "MenuItem.foreground", "RadioButtonMenuItem.foreground",
             "Menu.selectionForeground", "MenuItem.selectionForeground", "RadioButtonMenuItem.selectionForeground",
-            "ToolTip.foreground");
+            "ToolTip.foreground", "OptionPane.messageForeground");
         put(p.menu(), "MenuBar.background", "Menu.background", "MenuItem.background", "RadioButtonMenuItem.background",
             "PopupMenu.background", "Separator.background", "ToolTip.background");
         put(p.hover(), "MenuItem.selectionBackground", "RadioButtonMenuItem.selectionBackground");

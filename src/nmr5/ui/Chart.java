@@ -9,6 +9,7 @@ import java.awt.FontMetrics;
 import java.awt.Frame;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -23,6 +24,7 @@ import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import nmr5.Analog;
@@ -83,10 +85,8 @@ final class Chart {
     }
 
     private static Geometry geometry(Calc calc, double w, double h) {
-        Scaling scaling;
-        try {
-            scaling = calc.scaling();
-        } catch (Analog.Failure e) {
+        Scaling scaling = calc.scaling;
+        if (scaling == null) {
             return null;
         }
         Analog.BiasScale bs = scaling.biasScale();
@@ -150,7 +150,8 @@ final class Chart {
         FontMetrics m = g.getFontMetrics();
         double line = Math.round(px * 1.618);
         int tw = m.stringWidth(text);
-        double tx = align > 0 ? x + w - tw : align == 0 ? x + (w - tw) / 2 : x;
+        // A number wider than its room takes the gap on the right: its first characters are never cut.
+        double tx = align > 0 ? x + Math.max(w - tw, 0) : align == 0 ? x + (w - tw) / 2 : x;
         double base = y + (line - m.getAscent() - m.getDescent()) / 2 + m.getAscent();
         g.drawString(text, (float) tx, (float) base);
     }
@@ -227,10 +228,8 @@ final class Chart {
         g.setFont(Ui.font(axisPx, Font.PLAIN));
         FontMetrics m = g.getFontMetrics();
         double firstW = labeled.isEmpty() ? 0 : Math.max(m.stringWidth(Long.toString((long) labeled.get(0)[0])),
-            m.stringWidth(Analog.fmt4(labeled.get(0)[2])));
+            m.stringWidth(Analog.fmtAxis(labeled.get(0)[2])));
         double namesRight = Math.max(LEFT - firstW / 2 - 12, 0);
-        g.setClip(null);
-        g.clipRect(0, 0, w, h);
         // Vertical axis title (owner 20/11: "Valor no SCADA").
         label(g, LEFT, 6, w, "Valor no SCADA", Ui.semibold(Ui.FONT_PX), c.text(), -1);
         label(g, 0, h - BOTTOM + 6, namesRight, "INT16", axisPx, Font.PLAIN, c.text(), true);
@@ -240,11 +239,11 @@ final class Chart {
             if (keepX[i]) {
                 label(g, plot.x(l[0]) - 50, h - BOTTOM + 6, 100, Long.toString((long) l[0]), axisPx, Font.PLAIN,
                     c.text(), false);
-                label(g, plot.x(l[0]) - 50, h - BOTTOM + 6 + rowGap, 100, Analog.fmt4(l[2]), axisPx, Font.PLAIN,
+                label(g, plot.x(l[0]) - 50, h - BOTTOM + 6 + rowGap, 100, Analog.fmtAxis(l[2]), axisPx, Font.PLAIN,
                     c.muted(), false);
             }
             if (keepY[i]) {
-                label(g, 0, plot.y(l[1]) - axisPx * 0.65, LEFT - 8, Analog.fmt4(l[3]), axisPx, Font.PLAIN, c.text(),
+                label(g, 0, plot.y(l[1]) - axisPx * 0.65, LEFT - 8, Analog.fmtAxis(l[3]), axisPx, Font.PLAIN, c.text(),
                     true);
             }
         }
@@ -291,7 +290,15 @@ final class Chart {
             if (caption != null) {
                 // Owner 20/11: "BIAS: b   SCALE: s   (x, y)" right under the chart, bold, centered on the plot.
                 Graphics2D t = Ui.textGraphics(g0);
-                label(t, LEFT, Ui.SMALL_CHART_H - 18, w - LEFT - RIGHT, caption, Ui.NOTE_PX, Font.BOLD,
+                // A long one takes the whole width of the chart, cut with "..." only past it.
+                FontMetrics m = t.getFontMetrics(Ui.font(Ui.NOTE_PX, Font.BOLD));
+                int plot = w - LEFT - RIGHT;
+                Rectangle room = m.stringWidth(caption) <= plot ? new Rectangle(LEFT, 0, plot, Ui.LINE_12)
+                    : new Rectangle(0, 0, w, Ui.LINE_12);
+                String shown = SwingUtilities.layoutCompoundLabel(m, caption, null, SwingConstants.CENTER,
+                    SwingConstants.CENTER, SwingConstants.CENTER, SwingConstants.CENTER, room, new Rectangle(),
+                    new Rectangle(), 0);
+                label(t, room.x, Ui.SMALL_CHART_H - 18, room.width, shown, Ui.NOTE_PX, Font.BOLD,
                     Theme.palette().text(), false);
                 t.dispose();
             }
@@ -453,7 +460,8 @@ final class Chart {
                         List.of(pair("HEX16:", Analog.hex16((long) cur[0]), true)),
                         List.of(pair("SCADA:", Analog.fmt4(cur[1]), true)))));
                 } else {
-                    JLabel invalid = Ui.text(Analog.Status.invalid(Field.INT16).text(), Ui.FONT_PX, Font.PLAIN, null);
+                    JLabel invalid = Ui.text(calc.status.text(), Ui.FONT_PX, Font.PLAIN, null);
+                    invalid.setHorizontalAlignment(JLabel.CENTER);
                     invalid.setAlignmentX(Component.CENTER_ALIGNMENT);
                     lines.add(invalid);
                 }

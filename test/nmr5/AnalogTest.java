@@ -56,28 +56,39 @@ class AnalogTest {
     @Test
     void fmt4KeepsAtMostFourDecimals() {
         double[] x = {-0.0015259255, 24.996948, -2760.0842, 100.0, -0.00001, -0.00004, 0.123456, -0.000049};
-        String[] want = {"-0.0015", "24.9969", "-2760.08", "100", "-1e-05", "-4e-05", "0.1235", "-4.9e-05"};
+        String[] want = {"-0.0015", "24.9969", "-2760.0842", "100", "-0.00001", "-0.00004", "0.1235", "-0.000049"};
         for (int i = 0; i < x.length; i++) {
             assertEquals(want[i], Analog.fmt4(x[i]), Double.toString(x[i]));
         }
     }
 
+    // Rounded as Python "%.10g" (the table: "%.6g" when small), but never written with an exponent.
     @Test
     void numberTextIsPythonG6() {
         assertEquals("-25", Analog.fmtNum(-25.0));
         assertEquals("37.5", Analog.fmtNum(37.5));
-        assertEquals("3.99976", Analog.fmtNum(3.999755851924192));
-        assertEquals("11.9999", Analog.fmtNum(11.99987792596851));
+        assertEquals("3.999755852", Analog.fmtNum(3.999755851924192));
+        assertEquals("11.99987793", Analog.fmtNum(11.99987792596851));
         assertEquals("-0.0001526", Analog.fmtNum(-0.0001526));
-        assertEquals("1.23457e+06", Analog.fmtNum(1234567.0));
-        assertEquals("1e-05", Analog.fmtNum(0.00001));
-        assertEquals("10", Analog.fmtNum(9.9999995));
+        assertEquals("1234567", Analog.fmtNum(1234567.0));
+        assertEquals("0.00001", Analog.fmtNum(0.00001));
+        assertEquals("10", Analog.fmtNum(9.99999999995));
         assertEquals("0", Analog.fmtNum(-0.0));
-        assertEquals("-36", Analog.fmtG(-36.0, 10));
+        assertEquals("-36", Analog.fmtNum(-36.0, 10));
         // Python ties: the exact binary value decides (0.125 is a tie, 2.675 is below it), never half up.
-        assertEquals("0.12", Analog.fmtG(0.125, 2));
-        assertEquals("2.67", Analog.fmtG(2.675, 3));
-        assertEquals("1e+16", Analog.fmtNum(1e16));
+        assertEquals("0.12", Analog.fmtNum(0.125, 2));
+        assertEquals("2.67", Analog.fmtNum(2.675, 3));
+        assertEquals("10000000000000000", Analog.fmtNum(1e16));
+    }
+
+    // The room left of the plot takes about 10 characters.
+    @Test
+    void axisTextIsShort() {
+        double[] x = {-1000000000, 123456.789, 99999.94, -12345.6789, 37.49808, 0.00001234567, 0};
+        String[] want = {"-1000000000", "123457", "99999.9", "-12345.7", "37.4981", "0.0000123457", "0"};
+        for (int i = 0; i < x.length; i++) {
+            assertEquals(want[i], Analog.fmtAxis(x[i]), Double.toString(x[i]));
+        }
     }
 
     @Test
@@ -103,8 +114,8 @@ class AnalogTest {
     void extremeRangeScaleIsRangeSupExactly() {
         assertEquals(0.1, biasScale(MA_4_20, UNIPOLAR, -1e16, 0.1)[1]);
         assertEquals(0.1, biasScale(MA_0_20, BIPOLAR, -1e16, 0.1)[1]);
-        assertEquals("0.1", calc(MA_4_20, UNIPOLAR, "-10000000000000000", "0.1").text(Field.SCALE));
-        assertEquals("0.1", calc(MA_0_20, BIPOLAR, "-10000000000000000", "0.1").text(Field.SCALE));
+        assertEquals("0.1", calc(MA_4_20, UNIPOLAR, "-1000000000", "0.1").text(Field.SCALE));
+        assertEquals("0.1", calc(MA_0_20, BIPOLAR, "-1000000000", "0.1").text(Field.SCALE));
     }
 
     @Test
@@ -115,7 +126,8 @@ class AnalogTest {
         assertArrayEquals(new double[] {0, 80}, biasScale(MA_0_20, BIPOLAR, -80, 80));
         assertEquals(80.0 / 32767 * -32768, Analog.table(MA_0_20, BIPOLAR, -80, 80).get(0).scadaEng(), 1e-9);
         Scaling s = Scaling.of(MA_0_20, BIPOLAR, -80, 80);
-        assertTrue(Analog.table(MA_0_20, BIPOLAR, -80, 80).stream().noneMatch(r -> s.outOfScale(r.ma(), r.int16())));
+        assertTrue(Analog.table(MA_0_20, BIPOLAR, -80, 80).stream()
+            .noneMatch(r -> s.maOutOfScale(r.ma()) || s.countOutOfScale(r.int16())));
     }
 
     @Test
@@ -175,7 +187,7 @@ class AnalogTest {
         assertArrayEquals(new String[] {"12", "19660", "0x4ccc"}, texts(c, Field.MA, Field.INT16, Field.HEX16));
         assertArrayEquals(new String[] {"-20", "80"}, texts(c, Field.BIAS, Field.SCALE));
         c.edit(Field.INT16, "6553");
-        assertArrayEquals(new String[] {"3.99976", "0x1999", "6553"}, texts(c, Field.MA, Field.HEX16, Field.INT16));
+        assertArrayEquals(new String[] {"3.999755852", "0x1999", "6553"}, texts(c, Field.MA, Field.HEX16, Field.INT16));
         c.edit(Field.MAX, "100");
         assertArrayEquals(new String[] {"6553", "-25", "100"}, texts(c, Field.INT16, Field.BIAS, Field.SCALE));
         assertEquals(Field.INT16, c.source);
@@ -232,8 +244,11 @@ class AnalogTest {
         c.edit(Field.MAX, "100");
         c.edit(Field.BIAS, "100");
         assertEquals("BIAS igual a SCALE.", c.status.text());
-        // 50 of 0..100 is 12 mA: INT(12 / 20 * 32767) = INT(19660.2).
+        // The error stays until the range is valid again.
         c.edit(Field.ENG, "50");
+        assertEquals("BIAS igual a SCALE.", c.status.text());
+        // 50 of 0..100 is 12 mA: INT(12 / 20 * 32767) = INT(19660.2).
+        c.edit(Field.BIAS, "-25");
         assertEquals(Status.IN_SCALE, c.status);
         assertEquals("19660", c.text(Field.INT16));
         c.setPolarity(BIPOLAR);
@@ -273,32 +288,110 @@ class AnalogTest {
     void numericOverflowAndZeroSpan() {
         String outOfNumbers = "Resultado fora da faixa num\u00e9rica.";
         Calc c = calc(MA_4_20, UNIPOLAR, "0", "0.00000000001");
-        c.edit(Field.ENG, "1" + "0".repeat(308)); // 1e308 * 16 / 1e-11 overflows
-        assertEquals(outOfNumbers, c.status.text());
-        // ENG 1e17 of 0..100 is 2.6e19 counts, past a long: no saturated 9223372036854775807 in the INT16 field.
-        c = calc(MA_4_20, UNIPOLAR, "0", "100");
-        c.edit(Field.ENG, "100000000000000000");
+        // ENG 1e9 of 0..1e-11 is 2.6e24 counts, past a long: no saturated 9223372036854775807 in the INT16 field.
+        c.edit(Field.ENG, "1000000000");
         assertEquals(outOfNumbers, c.status.text());
         assertEquals("6553", c.text(Field.INT16));
-        // A range or a BIAS near Double.MAX_VALUE gives an infinite result: the same message.
-        c = calc(MA_4_20, UNIPOLAR, "0", "100");
-        c.edit(Field.MAX, "1" + "0".repeat(308));
-        assertEquals(outOfNumbers, c.status.text());
-        // The BIAS field keeps its value; a value typed next draws no table nor chart with an infinite BIAS.
-        assertEquals("-25", c.text(Field.BIAS));
-        c.edit(Field.ENG, "5");
-        assertEquals(outOfNumbers, c.status.text());
-        assertEquals(Optional.empty(), c.table());
-        c = calc(MA_4_20, UNIPOLAR, "0", "100");
-        c.edit(Field.BIAS, "-1" + "0".repeat(308));
-        assertEquals(outOfNumbers, c.status.text());
-        // Finite BIAS and SCALE, but the SCADA value of a row overflows: threw in fmtG.
-        List<String> row = Analog.analogRows(calc(MA_4_20, UNIPOLAR, "0", "9".repeat(305))).get(2);
-        assertEquals(List.of("19660", "--"), List.of(row.get(3), row.get(5)));
+        String limit = " fora de -1000000000 a 1000000000.";
+        for (String past : new String[] {"1000000001", "-1000000000.5", "1" + "0".repeat(308), "9".repeat(400)}) {
+            c = calc(MA_4_20, UNIPOLAR, "0", "100");
+            c.edit(Field.ENG, past);
+            assertEquals("Valor de ENG" + limit, c.status.text());
+            c = calc(MA_4_20, UNIPOLAR, "0", "100");
+            c.edit(Field.MAX, past);
+            assertEquals("Valor de ENG m\u00e1ximo" + limit, c.status.text());
+            // The BIAS field keeps its value; a value typed next draws no table nor chart.
+            assertEquals("-25", c.text(Field.BIAS));
+            c.edit(Field.ENG, "5");
+            assertEquals("Valor de ENG m\u00e1ximo" + limit, c.status.text());
+            assertEquals(Optional.empty(), c.table());
+            assertEquals(List.of(), Analog.analogRows(c));
+        }
+        // BIAS is checked by the range it gives, also an infinite one.
+        for (String bias : new String[] {"-1" + "0".repeat(308), "1" + "0".repeat(308)}) {
+            c = calc(MA_4_20, UNIPOLAR, "0", "100");
+            c.edit(Field.BIAS, bias);
+            assertEquals("Valor de ENG m\u00ednimo" + limit, c.status.text());
+        }
         for (String max : new String[] {"0.000000000001", "-0.000000000001", "0.0000000000001", "0"}) {
             assertEquals("M\u00ednimo igual ao m\u00e1ximo.", calc(MA_4_20, UNIPOLAR, "0", max).status.text(), max);
         }
         assertEquals(Status.IN_SCALE, calc(MA_4_20, UNIPOLAR, "0", "0.000000000002").status);
+    }
+
+    // Float noise lost one count: x * 20 / x is not always 20, and 9083 came as 9082.999999999998.
+    @Test
+    void int16IsTheExactCountOfTheValue() {
+        Calc c = calc(MA_0_20, UNIPOLAR, "0", "0.94");
+        c.edit(Field.ENG, "0.94");
+        assertArrayEquals(new String[] {"20", "32767"}, texts(c, Field.MA, Field.INT16));
+        c = calc(MA_0_20, BIPOLAR, "0", "42.28");
+        c.edit(Field.ENG, "27.0");
+        assertEquals("9083", c.text(Field.INT16));
+    }
+
+    // BIAS 0 came as -1.38778e-17 and 0.00008 as 8e-05, which the fields refuse.
+    @Test
+    void theAppAcceptsEveryNumberItWrites() {
+        Calc c = calc(MA_0_20, UNIPOLAR, "0", "0.11");
+        c.edit(Field.SCALE, "0.2");
+        assertEquals(List.of("0", "0.2", "Dentro da escala"), List.of(c.text(Field.BIAS), c.text(Field.MAX), c.status.text()));
+        c = calc(MA_4_20, UNIPOLAR, "0", "0.00005");
+        c.edit(Field.BIAS, "0");
+        assertEquals("0.00005", c.text(Field.SCALE));
+        assertTrue(c.table().isPresent());
+        c = new Calc();
+        c.edit(Field.BIAS, "-1,2499");
+        c.edit(Field.SCALE, "5");
+        assertArrayEquals(new String[] {"0.00008", "5"}, texts(c, Field.MIN, Field.MAX));
+        assertTrue(c.table().isPresent());
+        // The residue is of the sum, not of the range: the small end of a large range stays.
+        c = calc(MA_0_20, UNIPOLAR, "0.0001", "1000000000");
+        c.edit(Field.INT16, "0");
+        assertArrayEquals(new String[] {"0.0001", "0.0001"}, texts(c, Field.BIAS, Field.ENG));
+        assertEquals("0.0001", Analog.analogRows(c).get(0).get(1));
+        // Editing BIAS keeps the maximum typed, also with more digits than a field writes.
+        for (String max : new String[] {"123456.7", "1234567", "123456789.55"}) {
+            c = calc(MA_4_20, UNIPOLAR, "0", max);
+            c.edit(Field.BIAS, "-30000");
+            assertEquals(max, c.text(Field.MAX));
+            assertEquals(Double.parseDouble(max), c.scaling.max());
+        }
+        // The largest range: its BIAS in 4-20 mA is past the limit and is still the app's own number.
+        c = calc(MA_4_20, UNIPOLAR, "-1000000000", "1000000000");
+        assertEquals("-1500000000", c.text(Field.BIAS));
+        c.edit(Field.SCALE, "1000000000");
+        assertArrayEquals(new String[] {"-1000000000", "1000000000"}, texts(c, Field.MIN, Field.MAX));
+        assertEquals(Status.IN_SCALE, c.status);
+        assertEquals("-500000000", Analog.analogRows(c).get(1).get(1));
+    }
+
+    @Test
+    void invalidRangeOrValueShowsNoResult() {
+        Calc c = new Calc();
+        c.edit(Field.SCALE, "x");
+        c.edit(Field.ENG, "50");
+        assertEquals("SCALE inv\u00e1lido.", c.status.text());
+        assertEquals(List.of(), Analog.analogRows(c));
+        assertEquals(Optional.empty(), Analog.caption(c));
+        c.edit(Field.SCALE, "100");
+        assertEquals(OptionalLong.of(19660), c.int16());
+        // The chart, its line of text and the table do not keep the value before.
+        c.edit(Field.ENG, "abc");
+        assertEquals(OptionalLong.empty(), c.int16());
+        assertEquals(Optional.of("BIAS: -25   SCALE: 100"), Analog.caption(c));
+        assertEquals(5, Analog.analogRows(c).size());
+    }
+
+    // 4 mA is 6553.4 counts and the RTU sends 6553, the count ENG 0 gives; one less is below 4 mA.
+    @Test
+    void firstCountOf420IsInsideTheScale() {
+        String[][] typed = {{"6553", "IN_SCALE"}, {"32767", "IN_SCALE"}, {"6552", "OUT_OF_SCALE"}};
+        for (String[] t : typed) {
+            Calc c = new Calc();
+            c.edit(Field.INT16, t[0]);
+            assertEquals(Status.Kind.valueOf(t[1]), c.status.kind(), t[0]);
+        }
     }
 
     // The spreadsheet assumes min 0; the apps add min.
@@ -333,6 +426,8 @@ class AnalogTest {
         // Default calculator: 4-20 mA, 0..100, ENG 0 (INT16 6553).
         Calc c = new Calc();
         assertEquals(Optional.of("BIAS: -25   SCALE: 100   (6553, 0)"), Analog.caption(c));
+        c.edit(Field.INT16, "16383");
+        assertEquals(Optional.of("BIAS: -25   SCALE: 100   (16383, 37.4981)"), Analog.caption(c));
         c.edit(Field.INT16, "abc");
         assertEquals(Optional.of("BIAS: -25   SCALE: 100"), Analog.caption(c));
     }
