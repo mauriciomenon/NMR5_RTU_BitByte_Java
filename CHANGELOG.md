@@ -4,6 +4,32 @@ Formato: secoes por versao, mais recente primeiro. Versao: `gradle.properties`, 
 
 ## Nao lancado
 
+## 8.0.1 - 2026-12-25
+
+Correcoes de calculo da calculadora de Pontos Analogicos, as mesmas nas cinco versoes (Java, Python, C++, Rust e Web),
+e defeitos de tela do Java.
+
+### Corrigido
+- INT16 saia 1 a menos em alguns valores (0-20 mA, maximo 0,94, ENG 0,94: 32766 em vez de 32767).
+- O app recusava numero que ele mesmo escrevia com expoente (`8e-05`, `1e+06`, `-1.38778e-17`): os campos saem com ate
+  10 algarismos, sem expoente, e a sobra de arredondamento vira 0. A tabela e o grafico tambem nao usam mais expoente.
+- "Dentro da escala" aparecia com BIAS ou SCALE invalido na tela: o erro fica, sem tabela nem grafico, ate a escala
+  valer.
+- Editar o BIAS mudava o Valor de ENG maximo digitado (123456,7 virava 123457).
+- Valor invalido (ENG `abc`) deixava o ponto anterior no grafico e na legenda.
+- INT16 6553 em 4-20 mA (a contagem de ENG no minimo) dizia "Fora da escala".
+- Copiar com o campo ou a celula vazia apagava a area de transferencia.
+- A celula selecionada na tabela da calculadora apontava para outro ponto quando a linha "Atual" entrava ou saia.
+- Tela pequena (ex.: 1920x1080 a 150%): a janela principal e a do guia abriam maiores que a tela. Agora abrem na area
+  util, e as abas Pontos Analogicos e Pontos Digitais rolam com a roda do mouse.
+- Linux e FreeBSD: os rotulos "Valor de ENG minimo" e "maximo" saiam cortados com fontes mais largas.
+- FreeBSD sem X11: mensagem curta no terminal, como no Linux, em vez da pilha de erro do Java.
+
+### Mudou
+- Valores aceitos de -1000000000 a 1000000000; fora disso, "Valor de ENG maximo fora de -1000000000 a 1000000000."
+- Navegador que nao abre, guia que nao pode ser gravado e area de transferencia ocupada mostram um aviso na tela (antes
+  so o log registrava).
+
 ## 8.0.0 - 2026-12-25
 
 Interface e estrutura do app Rust 2.0.0: mesma tela, mesmos textos (com acentos), mesmos dados e mesmos testes de

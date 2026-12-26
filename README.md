@@ -11,7 +11,7 @@ Python, C++, Rust e Web (`nmr5-rtu-bitbyte-python`, `nmr5-rtu-bitbyte-cpp`, `nmr
 `nmr5-rtu-bitbyte-web`), com as mesmas funcoes: sao cinco apps NMR5. As versoes Java, Python e C++ podem ficar
 instaladas juntas.
 
-Versao atual: 8.0.0 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
+Versao atual: 8.0.1 (fonte unica: `gradle.properties`, chave `projVersion`; um teste falha se o README divergir).
 Historico: [CHANGELOG.md](CHANGELOG.md).
 
 ## Build rapido
@@ -54,12 +54,14 @@ Pagina de download: https://github.com/mauriciomenon/NMR5_RTU_BitByte_Java/relea
   `jpackage`. O instalador e os pacotes Debian usam o minimo.
 
 Requisitos: Windows 11 x64 (sem Java, sem administrador, exceto o instalador) ou Debian 13 amd64 com area de
-trabalho grafica. Para o JAR, Java 25 ou mais novo. Tela de 1366x768 ou maior.
+trabalho grafica. Para o JAR, Java 25 ou mais novo. Tela de 1366x768 ou maior; em area menor (ex.: 1280x720, ou
+1920x1080 a 150%) a janela abre do tamanho da area util e as abas rolam com a roda do mouse.
 
 ## Linux: X11 e Wayland
 
 O Java (Swing) desenha so por X11; numa sessao Wayland ele usa o XWayland. Sem X11, o app nao abre janela: escreve
-no terminal o que falta e o comando da distribuicao, e sai com codigo 2. Exemplo (Debian sem XWayland):
+no terminal o que falta e o comando da distribuicao, e sai com codigo 2 (no FreeBSD, a mesma mensagem sem o comando).
+Exemplo (Debian sem XWayland):
 
 ```
 X11 indisponivel.
@@ -96,8 +98,9 @@ ENG maximo`, `BIAS` e `SCALE` (os dois ultimos com borda de resultado); secao Va
 (mA)`, `INT16` e `HEX16`. ENG = Unidades de Engenharia (dica sobre cada rotulo). Qualquer campo recalcula os outros;
 o campo digitado nunca e reescrito e um valor invalido so mostra o erro. Status: "Dentro da escala" (verde) ou "Fora
 da escala (4-20 mA Unipolar)" (vermelho); erros curtos ("Valor de ENG invalido.", "INT16 fora de -32768 a 32767.",
-"HEX16 fora de 0x0000 a 0xffff.", "Minimo igual ao maximo.", "BIAS igual a SCALE.", "Resultado fora da faixa
-numerica."). Na tela os textos tem acentos.
+"HEX16 fora de 0x0000 a 0xffff.", "Minimo igual ao maximo.", "BIAS igual a SCALE.", "Valor de ENG maximo fora de
+-1000000000 a 1000000000.", "Resultado fora da faixa numerica."). Com a escala invalida nao ha tabela nem grafico.
+Na tela os textos tem acentos.
 
 Regra do SCADA NMR5 (planilha "Escala de conversao entre a UTR e o SCADA" e banco RANGER_SOANLG):
 
@@ -108,10 +111,13 @@ Regra do SCADA NMR5 (planilha "Escala de conversao entre a UTR e o SCADA" e banc
   Escolher Bipolar seleciona 0-20 mA; escolher 4-20 mA volta para Unipolar.
 - INT16 como a planilha: positivo INT(mA/20*32767); negativo no Bipolar ROUNDDOWN(mA/20*32768). Por isso
   eng -> INT16 -> eng pode diferir em 1 contagem. Digitar BIAS e SCALE (do banco) da minimo e maximo.
+- Fora da escala: corrente fora da faixa do transdutor, ou INT16 digitado fora das contagens da faixa (6553 a 32767 em
+  4-20 mA, 0 a 32767 em 0-20 mA). Fora de 16 bits o HEX16 mostra `--`.
 - Exemplo do banco: 4-20 mA, 0..100 -> BIAS -25, SCALE 100 (abre assim).
 - Grafico pequeno a direita dos campos (acompanha a calculadora) com "BIAS: b   SCALE: s   (INT16, Valor de ENG)"
   embaixo. Tabela: pontos 0% a 100% da faixa e a linha "Atual" na ordem do INT16, no maximo 4 casas decimais.
-- Numeros como os outros apps (Python "%.6g"); HEX16 em minusculas; virgula ou ponto decimal; HEX16 com ou sem 0x.
+- Campos com ate 10 algarismos, como os outros apps, nunca com expoente; HEX16 em minusculas; virgula ou
+  ponto decimal; HEX16 com ou sem 0x.
 
 ### Grafico da escala
 
@@ -195,7 +201,7 @@ app segue; fecha so por falta de memoria, invariante quebrada ou falha antes de 
 - Instalador: pede administrador; sem esse direito, use o exe unico ou o zip. A 7.4.1 usa o mesmo script de
   instalador da 7.4.0, testado acima; o teste de atualizacao nao foi repetido com o instalador 7.4.1.
 - Calculadora: o INT16 calculado e truncado (como nos outros apps). Por isso o INT16 do minimo (ex.: 6553 para
-  4 mA em 4-20 mA), digitado de volta como INT16, da 3,99976 mA e "Fora da escala".
+  4 mA em 4-20 mA), digitado de volta como INT16, da 3,999755852 mA (dentro da escala).
 - Conversor: a regra nao conhece as excecoes por UTR (ver Pontos Digitais): para elas so o banco responde.
 - Teclado: atalhos, Tab entre os campos e os menus pelo mouse e pelas teclas do Swing (F10, setas, Enter, Esc);
   Alt sozinho segue o comportamento do Swing, nao o do app Rust.
@@ -455,7 +461,8 @@ leves no Linux; nenhum workflow empacota sozinho, nem roda em Windows, macOS ou 
 | v7.5.0 | Gradle Wrapper | 25 | Calculadora no formato da planilha: transdutor, unipolar/bipolar, BIAS/SCALE -> faixa, campos que recalculam sem apagar, tabela de 5 pontos, grafico; titulo curto; Sobre com links |
 | v7.6.0 | Gradle Wrapper | 25 | Conversor digital: quatro blocos de 2 bits inteiros da Secao 21 do SDRM (36086 dava erro), nomes BITBYT/PNTNO do banco, tabela de faixas na tela; licenca GPL v2 ou posterior |
 | v7.7.0 | Gradle Wrapper | 25 | SCALE = Range sup direto (teste da faixa extrema), textos novos do alcance do SOSTAT, sem rodape com nome, Guia NMR5 revisado, grafico com eixo ENG |
-| **v8.0.0** | **Gradle Wrapper** | **25** | **Interface e estrutura do app Rust 2.0.0: cinco abas, visual proprio sobre o Swing, 7 temas, textos com acentos, dados num CSV embutido, registro de erro; Java 8 em legado_java8/** |
+| v8.0.0 | Gradle Wrapper | 25 | Interface e estrutura do app Rust 2.0.0: cinco abas, visual proprio sobre o Swing, 7 temas, textos com acentos, dados num CSV embutido, registro de erro; Java 8 em legado_java8/ |
+| **v8.0.1** | **Gradle Wrapper** | **25** | **Correcoes de calculo da calculadora, as mesmas nas cinco versoes, e defeitos de tela: ver `CHANGELOG.md`** |
 
 ---
 
