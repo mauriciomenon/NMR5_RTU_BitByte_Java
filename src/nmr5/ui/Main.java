@@ -7,6 +7,7 @@ import java.awt.Image;
 import java.awt.KeyboardFocusManager;
 import java.awt.Taskbar;
 import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
@@ -168,8 +169,8 @@ public final class Main {
         cableTab = new TableTab(this, Tab.CABLES, Data.CABLE_TITLE, List.of());
         for (Tab tab : Tab.values()) {
             JComponent page = switch (tab) {
-                case ANALOG -> analog;
-                case BITBYTE -> digital;
+                case ANALOG -> Ui.scrolled(analog);
+                case BITBYTE -> Ui.scrolled(digital);
                 case RTU -> rtuTab;
                 case CHANNELS -> channelTab;
                 case CABLES -> cableTab;
@@ -193,8 +194,7 @@ public final class Main {
         frame.setJMenuBar(menuBar);
         frame.setIconImages(ICONS);
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        frame.getRootPane().setPreferredSize(new Dimension(1060, 760));
-        frame.pack();
+        Ui.pack(frame, 1060, 760);
         frame.setLocationRelativeTo(null);
     }
 
@@ -389,6 +389,19 @@ public final class Main {
         changed();
     }
 
+    /**
+     * The selection after table `tab` went from `before` to `now`: none when a point of the calculator came, went or
+     * moved ("Atual"), since the index of the selected row would point to another one.
+     */
+    static Selection kept(Selection s, Tab tab, Shown before, Shown now) {
+        boolean cell = s != null && s.tab() == tab && s.row() >= 0;
+        return cell && !points(before).equals(points(now)) ? null : s;
+    }
+
+    private static List<String> points(Shown table) {
+        return table.rows().stream().map(List::getFirst).toList();
+    }
+
     /** Opens or closes cable group `group`: the rows below it move, so the selected cell would point elsewhere. */
     void toggleGroup(int group) {
         if (!openGroups.remove(group)) {
@@ -446,11 +459,20 @@ public final class Main {
     }
 
     static void copy(String text) {
+        copy(text, Toolkit.getDefaultToolkit().getSystemClipboard());
+    }
+
+    /** Nothing to copy (an empty field or cell) keeps what the clipboard holds. */
+    static void copy(String text, Clipboard clipboard) {
+        if (text.isEmpty()) {
+            return;
+        }
         try {
-            Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(text), null);
+            clipboard.setContents(new StringSelection(text), null);
         } catch (IllegalStateException busy) {
             // Another program holds the clipboard: the copy is lost, the app goes on.
             App.log("---- copiar: " + busy);
+            Ui.warn("Nada copiado: \u00e1rea de transfer\u00eancia ocupada por outro programa.");
         }
     }
 
@@ -634,7 +656,7 @@ public final class Main {
     public static void main(String[] argv) {
         Thread.setDefaultUncaughtExceptionHandler(Main::uncaught);
         logWarnings();
-        // Linux without a working X11: a short message instead of a Java stack trace.
+        // Linux or FreeBSD without a working X11: a short message instead of a Java stack trace.
         String noDisplay = Display.check();
         if (noDisplay != null) {
             System.err.println(noDisplay);

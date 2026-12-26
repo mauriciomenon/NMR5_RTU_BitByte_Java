@@ -16,6 +16,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.AbstractAction;
@@ -26,6 +27,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.KeyStroke;
 import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.border.Border;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.JTableHeader;
@@ -184,6 +186,17 @@ final class DataTable extends JScrollPane {
         }
     }
 
+    /** A table that does not scroll gives the wheel to the page it is in (JScrollPane would swallow it). */
+    @Override
+    protected void processMouseWheelEvent(MouseWheelEvent e) {
+        if (isWheelScrollingEnabled()) {
+            super.processMouseWheelEvent(e);
+        } else {
+            Component page = SwingUtilities.getAncestorOfClass(JScrollPane.class, this);
+            page.dispatchEvent(SwingUtilities.convertMouseEvent(this, e, page));
+        }
+    }
+
     /** The 1 px table border in the line color of the theme on screen. */
     static final class Outline implements Border {
         @Override
@@ -229,6 +242,7 @@ final class DataTable extends JScrollPane {
     void refresh() {
         Main.Shown next = main.table(tab);
         boolean sameShape = next.headers().equals(shown.headers());
+        main.selection = Main.kept(main.selection, tab, shown, next);
         shown = next;
         List<List<String>> rows = new ArrayList<>();
         for (int n = 0; n < shown.rows().size(); n++) {

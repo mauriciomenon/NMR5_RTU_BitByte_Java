@@ -70,6 +70,8 @@ public class DisplayTest {
             + " libXtst.so.6: cannot open shared object file: No such file or directory");
         assertEquals("libXtst.so.6", Display.missingLibrary(link));
         assertEquals("libXtst.so.6", Display.missingLibrary(new ExceptionInInitializerError(link)));
+        assertEquals("libXtst.so.6", Display.missingLibrary(new UnsatisfiedLinkError("/opt/lib/libawt_xawt.so: "
+            + "Shared object \"libXtst.so.6\" not found, required by \"libawt_xawt.so\"")), "FreeBSD");
         assertNull(Display.missingLibrary(new java.awt.AWTError("Can't connect to X11 window server using ':0'")));
     }
 

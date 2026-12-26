@@ -3,6 +3,7 @@ package nmr5.ui;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Font;
+import java.util.Arrays;
 import java.util.List;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -29,6 +30,8 @@ final class AnalogTab extends JPanel {
 
     /** Height of a field label. */
     private static final int LABEL_H = 22;
+    /** The 8 fields equally wide: Ui.FIELD_W, or the longest label where the system font is wider (Linux). */
+    private final int fieldW;
     private final Main main;
     Analog.Calc calc = new Analog.Calc();
     /** One per field, in Field order (field.ordinal()). */
@@ -46,6 +49,8 @@ final class AnalogTab extends JPanel {
         setOpaque(false);
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(Ui.pad(Ui.TAB_GAP, 0, 0, 0));
+        fieldW = Arrays.stream(Field.values()).mapToInt(f -> Ui.textWidth(this, f.label(), Ui.FONT_PX, Font.PLAIN))
+            .reduce(Ui.FIELD_W, Math::max);
         // Options row, the Grafico button at its right edge (aligned with the table below).
         for (Transducer t : Transducer.values()) {
             transducers[t.ordinal()] = option(t.label(), () -> calc.setTransducer(t));
@@ -72,7 +77,7 @@ final class AnalogTab extends JPanel {
             fieldRow(Field.MIN, Field.MAX, Field.BIAS, Field.SCALE), Ui.gap(16, BoxLayout.Y_AXIS),
             Ui.section("Valor"), Ui.gap(8, BoxLayout.Y_AXIS),
             fieldRow(Field.ENG, Field.MA, Field.INT16, Field.HEX16), Ui.gap(8, BoxLayout.Y_AXIS), status);
-        int leftW = 4 * Ui.FIELD_W + 3 * 12;
+        int leftW = 4 * fieldW + 3 * 12;
         Ui.fixSize(left, leftW, left.getPreferredSize().height);
         // Owner 19/11: a small chart beside the fields that follows the calculation, at the right edge.
         chart = new Chart.Small(main, leftW + 24);
@@ -145,7 +150,7 @@ final class AnalogTab extends JPanel {
         });
         fields[f.ordinal()] = field;
         JPanel box = Ui.box(BoxLayout.Y_AXIS, label, Ui.gap(4, BoxLayout.Y_AXIS), field);
-        return Ui.fixSize(box, Ui.FIELD_W, LABEL_H + 4 + Ui.CONTROL_H);
+        return Ui.fixSize(box, fieldW, LABEL_H + 4 + Ui.CONTROL_H);
     }
 
     /** Show the computed texts (the field being typed already holds its own), the options and the status. */

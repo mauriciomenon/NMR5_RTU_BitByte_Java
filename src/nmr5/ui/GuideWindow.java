@@ -2,7 +2,6 @@ package nmr5.ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.Frame;
 import java.io.IOException;
 import java.io.InputStream;
@@ -53,15 +52,15 @@ final class GuideWindow extends JFrame {
         bar.setBackground(Color.WHITE);
         bar.setBorder(Ui.pad(16, 24, 0, 24));
         JScrollPane scroll = new JScrollPane(pane());
-        scroll.setBorder(null);
+        // Not null: a theme change would put the border of the look back.
+        scroll.setBorder(Ui.pad(0, 0, 0, 0));
         scroll.getVerticalScrollBar().setUnitIncrement(16);
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Color.WHITE);
         root.add(bar, BorderLayout.NORTH);
         root.add(scroll, BorderLayout.CENTER);
         setContentPane(root);
-        getRootPane().setPreferredSize(new Dimension(840, 760));
-        pack();
+        Ui.pack(this, 840, 760);
     }
 
     /** The guide page, read-only, on its own white paper, internal links working. */
@@ -117,8 +116,8 @@ final class GuideWindow extends JFrame {
         try {
             Ui.browse(writeWeb(dir).toUri());
         } catch (IOException | RuntimeException e) {
-            // Rare (folder not writable): the native guide still works, so only the log records it.
             App.log("---- guia no navegador: " + dir + ": " + e);
+            Ui.warn("N\u00e3o foi poss\u00edvel gravar o guia em:\n" + dir);
         }
     }
 
